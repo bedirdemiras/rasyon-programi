@@ -2279,7 +2279,12 @@
         </div>
 
         <div class="rounded-lg bg-[#f8fafc] border border-slate-200 p-3.5 space-y-2">
-          <p class="font-bold text-[#0f172a]">2. Otomatik JSON Bağlantısı (Canlı Sunucu / GitHub)</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-bold text-[#0f172a]">2. Otomatik JSON Bağlantısı (Canlı Sunucu / GitHub)</p>
+            <button id="btn-refresh-live-prices" type="button" class="px-2.5 py-1 rounded-md bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 text-[11px] font-bold transition whitespace-nowrap">
+              Canlı fiyatlar.json Yenile
+            </button>
+          </div>
           <p class="text-slate-600">Sayfa açıldığında aynı klasördeki <code>fiyatlar.json</code> dosyasını otomatik okumayı dener. Farklı bir adres varsa aşağıdan çekebilirsiniz:</p>
           <div class="flex gap-2">
             <input id="price-json-url" type="url" placeholder="https://.../fiyatlar.json" class="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
@@ -5066,12 +5071,19 @@
       return count;
     }
 
-    async function tryAutoFetchPrices(url, silent = false) {
+    async function tryAutoFetchPrices(url, silent = false, clearOverrides = false) {
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const n = applyPriceMap(data, data.updatedAt ? `Otomatik çekildi: ${data.updatedAt}` : 'JSON bağlantısından güncellendi', silent, !silent);
+        if (clearOverrides && data && typeof data === 'object' && state.userPriceOverrides) {
+          const map = data.prices || data;
+          Object.keys(map).forEach(id => delete state.userPriceOverrides[id]);
+        }
+        const label = (data && data.updatedAt)
+          ? (data.source ? `${data.source} (${data.updatedAt})` : `Otomatik çekildi: ${data.updatedAt}`)
+          : 'JSON bağlantısından güncellendi';
+        const n = applyPriceMap(data, label, silent, !silent && !clearOverrides);
         if (!silent) toast(n > 0 ? `${n} yemin fiyatı güncellendi.` : 'Geçersiz fiyat şeması veya eşleşen yem anahtarı bulunamadı.');
       } catch (err) {
         if (!silent) toast('Fiyat JSON dosyası okunamadı (CORS veya adres hatası).');
@@ -5094,6 +5106,13 @@
       const n = applyPriceMap(MARKET_PRICES_DEC2026, MARKET_PRICES_DEC2026.source, false, true);
       toast(`${n} yemin fiyatı Aralık 2026 referansıyla güncellendi.`);
       document.getElementById('price-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-refresh-live-prices').addEventListener('click', () => {
+      if (window.location.protocol === 'file:') {
+        toast('Canlı yenileme yalnızca web sunucusunda (GitHub Pages) çalışır; yerel kullanımda JSON Dosyası Yükle seçebilirsiniz.');
+        return;
+      }
+      tryAutoFetchPrices('./fiyatlar.json', false, true);
     });
     document.getElementById('btn-fetch-url').addEventListener('click', () => {
       const url = document.getElementById('price-json-url').value.trim();

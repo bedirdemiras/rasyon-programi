@@ -1,0 +1,42 @@
+name: Otomatik Yem Fiyat Güncelleme
+
+on:
+  schedule:
+    # Hafta içi her gün 09:00 ve 17:00 TSİ (UTC+3)
+    - cron: '0 6 * * 1-5'
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Güncel fiyatları çek ve fiyatlar.json dosyasını güncelle
+        run: python scripts/update_prices.py --file fiyatlar.json --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Değişiklik varsa commit ve push yap
+        run: |
+          if git diff --quiet fiyatlar.json; then
+            echo "fiyatlar.json dosyasında değişiklik yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fiyatlar.json
+          git commit -m "chore(prices): otomatik yem fiyat güncellemesi ($(date -u +%Y-%m-%d))"
+          git push
