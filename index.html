@@ -10,7 +10,7 @@
     /* Self-contained offline utility stylesheet (zero CDN dependency) */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
     html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-    body { margin: 0; line-height: inherit; color: #0f172a; background: #f6f8fb; }
+    body { margin: 0; line-height: inherit; color: #0f172a; background: #f4f7f5; }
     h1,h2,h3,h4,h5,h6 { font-size: inherit; font-weight: inherit; margin: 0; }
     p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
     ul, ol { list-style: none; }
@@ -72,7 +72,7 @@
     .mx-auto { margin-left: auto; margin-right: auto; } .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
     .ml-2 { margin-left: 0.5rem; } .mr-1 { margin-right: 0.25rem; }
     .mt-0\.5 { margin-top: 0.125rem; } .mt-1 { margin-top: 0.25rem; } .mt-1\.5 { margin-top: 0.375rem; } .mt-2 { margin-top: 0.5rem; }
-    .mb-1 { margin-bottom: 0.25rem; } .mb-2\.5 { margin-bottom: 0.625rem; }
+    .mb-1 { margin-bottom: 0.25rem; } .mb-1\.5 { margin-bottom: 0.375rem; } .mb-2\.5 { margin-bottom: 0.625rem; }
     .p-1 { padding: 0.25rem; } .p-1\.5 { padding: 0.375rem; } .p-3 { padding: 0.75rem; } .p-3\.5 { padding: 0.875rem; } .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; } .p-6 { padding: 1.5rem; }
     .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; } .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
     .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; } .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
@@ -96,7 +96,7 @@
     .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
     .text-2xl { font-size: 1.5rem; line-height: 2rem; }
     .font-normal { font-weight: 400; } .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
-    .font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    .font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; }
     .uppercase { text-transform: uppercase; } .italic { font-style: italic; }
     .tracking-tight { letter-spacing: -0.025em; } .tracking-wide { letter-spacing: 0.025em; } .tracking-wider { letter-spacing: 0.05em; }
     .leading-tight { line-height: 1.25; } .leading-snug { line-height: 1.375; } .leading-relaxed { line-height: 1.625; }
@@ -125,6 +125,7 @@
     .bg-\[\#059669\] { background-color: #059669; } .bg-\[\#10b981\] { background-color: #10b981; } .bg-\[\#34d399\] { background-color: #34d399; }
     .bg-\[\#4f46e5\] { background-color: #4f46e5; } .bg-\[\#b45309\] { background-color: #b45309; }
     .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#059669\] { background-image: linear-gradient(to right, #0f172a, #059669); }
+    .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#065f46\] { background-image: linear-gradient(to right, #0f172a, #065f46); }
     .bg-gradient-to-br.from-\[\#0f172a\].via-\[\#111827\].to-\[\#064e3b\] { background-image: linear-gradient(to bottom right, #0f172a, #111827, #064e3b); }
     .text-white { color: #ffffff; } .text-slate-200 { color: #e2e8f0; } .text-slate-200\/90 { color: rgba(226,232,240,0.9); }
     .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; } .text-slate-500 { color: #64748b; }
@@ -232,37 +233,52 @@
     .max-w-\[12rem\] { max-width: 12rem; }
     @media (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
-      .rt-del { min-width: 28px; min-height: 28px; display: inline-flex; align-items: center; justify-content: center; }
     }
+    .w-1\.5 { width: 0.375rem; } .h-1\.5 { height: 0.375rem; }
+    .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
+    .pb-3\.5 { padding-bottom: 0.875rem; }
+    .bg-amber-50\/70 { background-color: rgba(255,251,235,0.7); }
+    .hover\:bg-\[\#f0fdf7\]:hover { background-color: #f0fdf7; }
     @media print { .no-print { display: none !important; } }
+    .print-only { display: none; }
+    .lab-badge { background: #eef2ff; color: #4f46e5; border: 1px solid rgba(79,70,229,0.28); }
+    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
   </style>
   <style>
     :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #f8faf9;
+      --surface-tint: #ecfdf5;
       --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #475569;
+      --emerald-deep: #065f46;
       --accent: #059669;
       --accent-bright: #10b981;
       --accent-soft: #ecfdf5;
       --secondary: #4f46e5;
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --border: #e2e8f0;
+      --border: #dce6e0;
+      --border-strong: #cbd5e1;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -8px rgba(6, 95, 70, 0.08);
+      --shadow-card-hover: 0 10px 26px -10px rgba(6, 95, 70, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; }
 
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.06), transparent 36%),
-                        radial-gradient(circle at 88% 4%, rgba(79, 70, 229, 0.05), transparent 34%);
+      background-image: radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.07), transparent 38%),
+                        radial-gradient(circle at 90% 4%, rgba(6, 95, 70, 0.045), transparent 34%);
       color: var(--ink);
       font-size: 14px;
       line-height: 1.5;
     }
 
     .font-serif-academic {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      letter-spacing: -0.02em;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      letter-spacing: -0.025em;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -271,12 +287,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 1rem;
-      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
+    /* Compact Modern Header & Pill Navigation */
     .modern-header {
-      background: linear-gradient(135deg, #0b1120 0%, #0f172a 52%, #064e3b 100%);
+      background: linear-gradient(135deg, #0b1320 0%, #0f172a 55%, #065f46 100%);
       position: relative;
       overflow: hidden;
     }
@@ -284,26 +301,301 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 82% -10%, rgba(52, 211, 153, 0.25), transparent 46%),
-                  radial-gradient(circle at 14% 110%, rgba(99, 102, 241, 0.18), transparent 42%);
+      background: radial-gradient(circle at 86% -12%, rgba(16, 185, 129, 0.22), transparent 46%),
+                  radial-gradient(circle at 14% 110%, rgba(16, 185, 129, 0.08), transparent 40%);
       pointer-events: none;
     }
 
+    .pill-nav-wrap {
+      position: relative;
+      max-width: 100%;
+    }
+    .pill-nav {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.3rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .pill-nav::-webkit-scrollbar { display: none; }
+
     .tab-btn {
       transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 0.65rem;
+      border-radius: 9999px;
       border-bottom: none;
+      min-height: 36px;
+      padding: 0.45rem 0.9rem;
       color: #cbd5e1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25;
     }
     .tab-btn:hover {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
     }
     .tab-btn.active {
-      color: #064e3b;
-      background: #34d399;
+      background: #10b981;
+      color: #052e22;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(52, 211, 153, 0.3);
+      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    @media (max-width: 767px) {
+      .pill-nav-wrap::after {
+        content: "";
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        bottom: 1px;
+        width: 24px;
+        border-radius: 0 9999px 9999px 0;
+        background: linear-gradient(to right, transparent, rgba(6, 78, 59, 0.85));
+        pointer-events: none;
+      }
+      .pill-nav .tab-btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+      }
+    }
+
+    /* 7-Card Responsive KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+    .kpi-card {
+      border-top: 3px solid #10b981;
+      padding: 0.875rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .kpi-card-cost {
+      grid-column: span 2 / span 2;
+      background: #f0fdf7;
+      border-color: rgba(16, 185, 129, 0.4);
+      border-top-color: #059669;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.375rem;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      line-height: 1.25;
+    }
+    .kpi-card-cost .kpi-label {
+      color: #065f46;
+    }
+    .kpi-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.35;
+    }
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-milk-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem;
+      line-height: 1.2;
+    }
+    .kpi-milk-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #475569;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      margin-top: 0.2rem;
+    }
+    .kpi-card-cost .kpi-sub {
+      color: #047857;
+    }
+    .kpi-progress-track {
+      height: 5px;
+      width: 100%;
+      border-radius: 9999px;
+      background: #e6eeea;
+      overflow: hidden;
+    }
+    .kpi-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .kpi-bar-ok { background: linear-gradient(90deg, #059669, #10b981); }
+    .kpi-bar-low { background: linear-gradient(90deg, #dc2626, #ef4444); }
+    .kpi-bar-high { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .kpi-bar-neutral { background: #cbd5e1; }
+
+    /* Ration & Data Tables */
+    .rt-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+    }
+    .rt-table thead tr {
+      background: #f4f7f5;
+      border-bottom: 1px solid #dce6e0;
+    }
+    .rt-table thead th {
+      padding: 0.75rem 0.625rem;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .rt-table tbody tr {
+      border-top: 1px solid #edf2ef;
+    }
+    .rt-table tbody tr:first-child {
+      border-top-width: 0;
+    }
+    .rt-table tbody tr:hover {
+      background-color: #f0fdf7;
+    }
+    .rt-table tbody td {
+      padding: 0.625rem 0.625rem;
+      vertical-align: middle;
+    }
+    .rt-table tfoot tr {
+      background: #065f46;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .rt-table tfoot td {
+      padding: 0.75rem 0.625rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rt-feed, .rt-kg, .rt-price, .rt-freight {
+      min-height: 36px;
+      padding: 0.4375rem 0.625rem;
+      font-size: 0.8125rem;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .rt-feed { min-width: 220px; width: 100%; font-weight: 600; color: var(--ink); }
+    .rt-kg { width: 5.5rem; text-align: right; font-weight: 700; color: #065f46; font-variant-numeric: tabular-nums; }
+    .rt-price { width: 5.5rem; text-align: right; font-weight: 600; color: var(--ink); background: #f8faf9; font-variant-numeric: tabular-nums; }
+    .rt-freight { width: 5rem; text-align: right; font-weight: 600; color: #047857; background: #f0fdf7; border-color: rgba(16, 185, 129, 0.45); font-variant-numeric: tabular-nums; }
+
+    .rt-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 0.5rem;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      background: transparent;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .rt-del:hover {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #e11d48;
+    }
+    .rt-lab, .rt-buy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0 0.55rem;
+      border-radius: 0.45rem;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .rt-toolbar button,
+    .rt-toolbar label {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+    }
+
+    /* Chart containers */
+    .chart-box-bar {
+      position: relative;
+      min-height: 272px;
+      height: 272px;
+    }
+    .chart-box-donut {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 240px;
+    }
+
+    /* Warning & Advisory Boxes */
+    .advisory-warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0.875rem;
+      padding: 0.875rem 1rem;
+      color: #78350f;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+    }
+    .advisory-analysis {
+      background: #f0fdf7;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #10b981;
+      border-radius: 0.875rem;
+      padding: 1rem;
+      color: #1e293b;
+      font-size: 0.8125rem;
+      line-height: 1.6;
     }
 
     .status-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
@@ -327,13 +619,34 @@
     }
 
     .formula-box {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f8faf9;
+      border: 1px solid var(--border);
       border-left: 3px solid #10b981;
       color: #0f172a;
       border-radius: 0.65rem;
+    }
+
+    /* Form Controls, Contrast & Focus Rings */
+    #tab-animal label,
+    #custom-feed-form label,
+    #freight-calc-panel label,
+    #lab-modal label {
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+    #tab-animal input[type=number],
+    #tab-animal select,
+    #custom-feed-form input,
+    #custom-feed-form select,
+    #freight-calc-panel input,
+    #lab-modal input {
+      min-height: 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.55rem;
+      background: #ffffff;
     }
 
     input[type=number], select, input[type=text], input[type=search], input[type=url] {
@@ -342,30 +655,135 @@
     }
     input[type=number]:focus, select:focus, input[type=text]:focus, input[type=search]:focus, input[type=url]:focus {
       outline: none;
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    .tab-btn:focus-visible,
+    input[type="checkbox"]:focus-visible,
+    input[type="radio"]:focus-visible {
+      outline: 2px solid #10b981;
+      outline-offset: 2px;
+    }
+
+    /* Modal & Help Readability */
+    #tab-help .guide-chapter p,
+    #tab-help .guide-chapter li,
+    #tab-help .guide-chapter td,
+    #price-modal p,
+    #lab-modal p {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+    #tab-help .guide-chapter p.uppercase,
+    #lab-modal p[id$="-def"],
+    #lab-modal p.uppercase {
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Toast Polish */
+    #toast {
+      border-left: 4px solid #10b981;
+      border-color: rgba(16, 185, 129, 0.45);
+      border-left-color: #10b981;
+      box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(16, 185, 129, 0.2);
     }
 
     .modal-backdrop {
       background: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
+    /* Responsive Mobile Touch & Form Stack */
+    @media (max-width: 640px) {
+      #tab-animal input[type=number],
+      #tab-animal select,
+      #custom-feed-form input,
+      #custom-feed-form select,
+      #freight-calc-panel input,
+      #lab-modal input {
+        min-height: 42px;
+        font-size: 16px !important;
+      }
+      .rt-feed, .rt-kg, .rt-price, .rt-freight {
+        min-height: 44px;
+        font-size: 16px !important;
+        padding: 0.5rem 0.625rem;
+      }
+      .rt-del {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        min-height: 38px;
+      }
+      .rt-lab, .rt-buy {
+        min-height: 36px;
+        padding: 0 0.65rem;
+      }
+      .rt-toolbar button,
+      .rt-toolbar label {
+        min-height: 40px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #tab-animal .grid-cols-12 {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+        padding: 0.65rem 0;
+      }
+      #tab-animal .grid-cols-12 > * {
+        grid-column: span 1 / span 1;
+      }
+    }
+
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      body { background: #ffffff !important; color: #000000 !important; font-size: 11px; }
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 10px; padding: 0 !important; margin: 0 !important; background-image: none !important; }
+      body > *:not(#print-report) { display: none !important; }
       .no-print { display: none !important; }
-      .academic-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
-      header { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .tab-panel { display: block !important; }
+      #print-report { display: block !important; width: 100%; }
+      #print-report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pr-header { border-bottom: 2px solid #065f46; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+      .pr-title { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2; }
+      .pr-sub { font-size: 9.5px; color: #475569; margin-top: 2px; }
+      .pr-meta { text-align: right; font-size: 9px; color: #334155; line-height: 1.35; }
+      .pr-section { margin-bottom: 10px; break-inside: avoid; }
+      .pr-section-table { margin-bottom: 10px; }
+      .pr-h2 { font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 0 0 6px 0; }
+      .pr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .pr-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+      .pr-kv { border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; background: #f8fafc; }
+      .pr-kv-k { font-size: 7.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.03em; }
+      .pr-kv-v { font-size: 10.5px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; margin-top: 1px; }
+      .pr-kv-s { font-size: 7.5px; color: #475569; font-variant-numeric: tabular-nums; }
+      .pr-table { width: 100%; border-collapse: collapse; font-size: 8.5px; font-variant-numeric: tabular-nums; }
+      .pr-table th { background: #0f172a; color: #ffffff; padding: 4px 4px; text-align: left; font-weight: 700; border: 1px solid #0f172a; font-size: 7.8px; }
+      .pr-table th.num, .pr-table td.num { text-align: right; }
+      .pr-table th.ctr, .pr-table td.ctr { text-align: center; }
+      .pr-table td { padding: 3px 4px; border: 1px solid #cbd5e1; color: #0f172a; }
+      .pr-table tbody tr:nth-child(even) td { background: #f8fafc; }
+      .pr-table tfoot td { background: #ecfdf5; font-weight: 800; border: 1px solid #065f46; color: #064e3b; }
+      .pr-table tr { break-inside: avoid; }
+      .pr-badge { display: inline-block; padding: 1px 4px; border-radius: 3px; font-size: 7.5px; font-weight: 700; }
+      .pr-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+      .pr-low { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+      .pr-high { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+      .pr-notes { border: 1px solid #cbd5e1; border-left: 3px solid #059669; background: #f8fafc; border-radius: 4px; padding: 6px 8px; font-size: 8.5px; line-height: 1.45; }
+      .pr-notes ul { list-style: disc; list-style-position: inside; margin: 0; padding: 0; }
+      .pr-footer { margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 7.5px; color: #64748b; display: flex; justify-content: space-between; }
     }
   </style>
   <style id="ui-animations">
     @keyframes tabFadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes modalScaleIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      from { opacity: 0; transform: translateY(12px) scale(0.975); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes backdropFade {
@@ -376,22 +794,23 @@
       from { opacity: 0; transform: translateY(14px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes softPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.28); }
-      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
-    }
 
     /* Smooth tab panel entrance */
     .tab-panel:not(.hidden) {
-      animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: tabFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Subtle tactile cards & KPI hover */
     .academic-card {
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .academic-card:hover {
-      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.16);
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.42);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .academic-card:not(.kpi-card):hover {
+      box-shadow: var(--shadow-card-hover);
     }
 
     /* Smooth button & tab pill interactions */
@@ -400,9 +819,6 @@
     }
     button:active, .tab-btn:active {
       transform: scale(0.97);
-    }
-    .tab-btn.active {
-      box-shadow: 0 4px 12px -4px rgba(6, 95, 70, 0.35);
     }
 
     /* Table row hover smoothness */
@@ -414,21 +830,21 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     /* Modals */
-    #library-modal:not(.hidden), #price-modal:not(.hidden) {
-      animation: backdropFade 0.18s ease;
+    #library-modal:not(.hidden), #price-modal:not(.hidden), #lab-modal:not(.hidden) {
+      animation: backdropFade 0.18s ease-out;
     }
-    #library-modal:not(.hidden) > div, #price-modal:not(.hidden) > div {
+    #library-modal:not(.hidden) > div, #price-modal:not(.hidden) > div, #lab-modal:not(.hidden) > div {
       animation: modalScaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Toast notification pop */
     #toast:not(.hidden) {
-      animation: toastPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: toastPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Status badge micro-hover */
@@ -442,10 +858,14 @@
 
     /* Respect user reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+      }
+      .kpi-card:hover, button:active, .tab-btn:active, .status-ok:hover, .status-low:hover, .status-high:hover {
+        transform: none !important;
       }
     }
   </style>
@@ -453,86 +873,154 @@
 <body class="min-h-screen antialiased pb-12">
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-lg bg-[#0f172a] text-white px-4 py-2.5 text-xs font-semibold shadow-xl border border-[#10b981]/60 no-print"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-xl bg-[#0f172a] text-white px-4 py-3 text-xs font-semibold shadow-xl border border-[#10b981]/60 no-print"></div>
 
-  <!-- Academic Header (navy + gold design language only, zero institutional text) -->
+  <!-- Compact Modern Header (zero institutional branding) -->
   <header class="modern-header text-white shadow-lg">
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-4 flex flex-col gap-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-3.5 flex flex-col gap-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <div class="flex items-center">
           <div>
-            <h1 class="font-serif-academic text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
+            <h1 class="font-serif-academic text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
               Süt Sığırı Rasyon Analiz ve Formülasyon Sistemi
             </h1>
-            <p class="text-xs text-slate-200/90 mt-0.5 tracking-wide">
-              NASEM (2021) Temelli Besin Madde Gereksinim ve Denge Hesaplama Modeli
+            <p class="inline-flex items-center gap-2 text-xs text-slate-300 mt-0.5 tracking-wide">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" aria-hidden="true"></span>
+              <span>NASEM (2021) Temelli Besin Madde Gereksinim ve Denge Hesaplama Modeli</span>
             </p>
           </div>
         </div>
-
-
       </div>
 
-      <!-- Navigation Tabs (7 Dedicated Tabs) -->
-      <nav class="inline-flex gap-1 p-1 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 overflow-x-auto max-w-full no-print" aria-label="Bölümler">
-        <button type="button" class="tab-btn active px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="animal">
-          1. Hayvan ve Ortam
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="ration">
-          2. Rasyon Bileşenleri
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="summary">
-          3. Rasyon Özeti ve Analiz
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="library">
-          4. Yem Veri Tabanı (118)
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="presets">
-          5. Referanslar
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="model">
-          6. Model ve Kaynakça
-        </button>
-        <button type="button" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap" data-tab="help">
-          7. Yardım &amp; Kılavuz
-        </button>
-      </nav>
+      <!-- Modern Pill Tab Bar (7 Dedicated Tabs) -->
+      <div class="pill-nav-wrap no-print">
+        <nav class="pill-nav no-print" aria-label="Bölümler">
+          <button type="button" class="tab-btn active" data-tab="animal" aria-current="page">
+            1. Hayvan ve Ortam
+          </button>
+          <button type="button" class="tab-btn" data-tab="ration">
+            2. Rasyon Bileşenleri
+          </button>
+          <button type="button" class="tab-btn" data-tab="summary">
+            3. Rasyon Özeti ve Analiz
+          </button>
+          <button type="button" class="tab-btn" data-tab="library">
+            4. Yem Veri Tabanı (118)
+          </button>
+          <button type="button" class="tab-btn" data-tab="presets">
+            5. Referanslar
+          </button>
+          <button type="button" class="tab-btn" data-tab="model">
+            6. Model ve Kaynakça
+          </button>
+          <button type="button" class="tab-btn" data-tab="help">
+            7. Yardım &amp; Kılavuz
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 space-y-6">
 
-    <!-- KPI Strip (Always visible summary) -->
-    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="academic-card p-3.5 border-t-[3px] border-t-[#059669]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">KM Tüketimi (DMI)</p>
-        <p id="kpi-dm" class="text-xl font-extrabold tabular-nums text-[#0f172a] mt-0.5">0,00 kg</p>
-        <p id="kpi-dm-sub" class="text-[11px] text-slate-500 tabular-nums mt-0.5">Hedef: —</p>
+    <!-- 7-Card KPI Strip (Always visible summary) -->
+    <section class="kpi-grid" aria-label="Özet Göstergeler">
+      <!-- 1. KM Tüketimi (DMI) -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">KM Tüketimi (DMI)</p>
+          <span id="kpi-dm-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-dm" class="kpi-value">0,00 kg</p>
+          <p id="kpi-dm-sub" class="kpi-sub">Hedef: —</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-dm-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
-      <div class="academic-card p-3.5 border-t-[3px] border-t-[#059669]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">NEl Arzı (Mcal/gün)</p>
-        <p id="kpi-nel" class="text-xl font-extrabold tabular-nums text-[#0f172a] mt-0.5">0,00</p>
-        <p id="kpi-nel-sub" class="text-[11px] text-slate-500 tabular-nums mt-0.5">Hedef: —</p>
+
+      <!-- 2. NEl Arzı -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">NEl Arzı (Mcal/gün)</p>
+          <span id="kpi-nel-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-nel" class="kpi-value">0,00</p>
+          <p id="kpi-nel-sub" class="kpi-sub">Hedef: —</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-nel-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
-      <div class="academic-card p-3.5 border-t-[3px] border-t-[#059669]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">MP Arzı (g/gün)</p>
-        <p id="kpi-mp" class="text-xl font-extrabold tabular-nums text-[#0f172a] mt-0.5">0</p>
-        <p id="kpi-mp-sub" class="text-[11px] text-slate-500 tabular-nums mt-0.5">Hedef: —</p>
+
+      <!-- 3. MP Arzı -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">MP Arzı (g/gün)</p>
+          <span id="kpi-mp-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-mp" class="kpi-value">0</p>
+          <p id="kpi-mp-sub" class="kpi-sub">Hedef: —</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-mp-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
-      <div class="academic-card p-3.5 border-t-[3px] border-t-[#059669]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">NEl Destekli Süt</p>
-        <p id="kpi-milk-nel" class="text-xl font-extrabold tabular-nums text-[#065f46] mt-0.5">—</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">kg/gün</p>
+
+      <!-- 4. Süt Potansiyeli (NEl / MP) -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">Süt Potansiyeli</p>
+          <span id="kpi-milk-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p class="kpi-milk-row tabular-nums">
+            <span class="kpi-milk-tag">NEl:</span>
+            <span id="kpi-milk-nel" class="text-lg font-extrabold tabular-nums text-[#065f46]">—</span>
+            <span class="text-slate-300 mx-0.5">/</span>
+            <span class="kpi-milk-tag">MP:</span>
+            <span id="kpi-milk-mp" class="text-lg font-extrabold tabular-nums text-[#065f46]">—</span>
+            <span class="text-[11px] font-semibold text-slate-500">kg</span>
+          </p>
+          <p id="kpi-milk-sub" class="kpi-sub">Hedef: —</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-milk-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
-      <div class="academic-card p-3.5 border-t-[3px] border-t-[#059669]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">MP Destekli Süt</p>
-        <p id="kpi-milk-mp" class="text-xl font-extrabold tabular-nums text-[#065f46] mt-0.5">—</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">kg/gün</p>
+
+      <!-- 5. Ham Yağ (EE % KM) -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">Ham Yağ (EE % KM)</p>
+          <span id="kpi-ee-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-ee" class="kpi-value">—</p>
+          <p id="kpi-ee-sub" class="kpi-sub">Üst sınır: ≤ %6,5 KM</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-ee-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
-      <div class="academic-card p-3.5 bg-[#ecfdf5] border-[#10b981]/50 border-t-[3px] border-t-[#10b981]">
-        <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">Günlük Yem Maliyeti</p>
-        <p id="kpi-cost" class="text-xl font-extrabold tabular-nums text-[#0f172a] mt-0.5">0,00 ₺</p>
-        <p id="kpi-cost-sub" class="text-[11px] text-[#047857] tabular-nums mt-0.5">₺/kg süt: —</p>
+
+      <!-- 6. DCAD (mEq/kg KM) -->
+      <div class="academic-card kpi-card">
+        <div class="kpi-head">
+          <p class="kpi-label">DCAD (mEq/kg KM)</p>
+          <span id="kpi-dcad-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-dcad" class="kpi-value">—</p>
+          <p id="kpi-dcad-sub" class="kpi-sub">Hedef: +200…+450 mEq/kg</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-dcad-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
+      </div>
+
+      <!-- 7. Günlük Yem Maliyeti -->
+      <div class="academic-card kpi-card kpi-card-cost">
+        <div class="kpi-head">
+          <p class="kpi-label">Günlük Yem Maliyeti</p>
+          <span id="kpi-cost-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <div>
+          <p id="kpi-cost" class="kpi-value">0,00 ₺</p>
+          <p id="kpi-cost-sub" class="kpi-sub">₺/kg süt: —</p>
+        </div>
+        <div class="kpi-progress-track"><div id="kpi-cost-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
     </section>
 
@@ -826,9 +1314,9 @@
       </section>
 
 
-            <!-- Live Herd Profile Advisory Box (BCS, Yaş, İlk Buzağılama Yaşı, Buzağılama Aralığı) -->
-      <div id="animal-advisory-box" class="hidden rounded-xl border border-amber-300/70 bg-[#fffbeb] px-4 py-3 text-xs text-amber-900 space-y-1.5">
-        <p class="font-bold text-[#b45309] uppercase tracking-wider text-[10px]">Canlı Profil Değerlendirmesi</p>
+      <!-- Live Herd Profile Advisory Box (BCS, Yaş, İlk Buzağılama Yaşı, Buzağılama Aralığı) -->
+      <div id="animal-advisory-box" class="hidden advisory-warn space-y-1.5">
+        <p class="font-bold text-[#b45309] uppercase tracking-wider text-[11px]">Canlı Profil Değerlendirmesi</p>
         <ul id="animal-advisory-list" class="space-y-1 list-disc list-inside leading-relaxed"></ul>
       </div>
 
@@ -847,35 +1335,41 @@
             <h2 class="font-serif-academic text-base sm:text-lg font-bold text-[#0f172a]">Rasyon Bileşenleri ve Maliyet Dağılımı</h2>
             <p class="text-xs text-slate-500">Değerler taze/hava kuru (HB) miktar üzerinden girilir; kuru madde (KM) payı ve maliyet otomatik hesaplanır.</p>
           </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <button id="btn-open-library" type="button" class="px-3.5 py-2 rounded-md text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white transition">
+          <div class="rt-toolbar flex flex-wrap gap-2 no-print">
+            <button id="btn-open-library" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white shadow-sm transition">
               + Kütüphaneden Yem Ekle
             </button>
-            <button id="btn-toggle-custom" type="button" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#065f46] border border-[#059669]/25 transition">
+            <button id="btn-toggle-custom" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#065f46] border border-[#10b981]/35 transition">
               Özel Yem Tanımla
             </button>
-            <button id="btn-open-prices" type="button" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 transition">
+            <button id="btn-open-prices" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 transition">
               Fiyatları Güncelle (JSON)
             </button>
-            <button id="btn-toggle-freight" type="button" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-white hover:bg-slate-50 text-[#065f46] border border-slate-300 transition">
+            <button id="btn-toggle-freight" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#065f46] border border-slate-300 transition">
               Nakliye Hesapla
             </button>
             <div class="hidden sm:block w-px bg-slate-200 mx-0.5 self-stretch"></div>
-            <button id="btn-auto-balance" type="button" title="Mevcut yemleri hayvanın NEl, MP, DMI ve lif gereksinimlerine göre dengeler" class="px-3.5 py-2 rounded-md text-xs font-bold bg-[#0f172a] hover:bg-[#059669] text-white shadow-sm transition whitespace-nowrap">
+            <button id="btn-auto-balance" type="button" title="Mevcut yemleri hayvanın NEl, MP, DMI ve lif gereksinimlerine göre dengeler" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0f172a] hover:bg-[#065f46] text-white shadow-sm transition whitespace-nowrap">
               Optimuma Dön
             </button>
-            <button id="btn-undo-ration" type="button" title="Dengeleme öncesi elle girdiğiniz miktarlara geri dön" class="hidden px-3.5 py-2 rounded-md text-xs font-semibold bg-[#fffbeb] hover:bg-[#fef3c7] text-[#b45309] border border-amber-300 transition whitespace-nowrap">
+            <button id="btn-undo-ration" type="button" title="Dengeleme öncesi elle girdiğiniz miktarlara geri dön" class="hidden px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#fffbeb] hover:bg-[#fef3c7] text-[#b45309] border border-amber-300 transition whitespace-nowrap">
               Geri Al
             </button>
-            <button id="btn-save-ration" type="button" class="px-3.5 py-2 rounded-md text-xs font-semibold bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-300 transition">
+            <button id="btn-save-ration" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-300 transition">
               Rasyon Kaydet
             </button>
-            <label class="cursor-pointer px-3.5 py-2 rounded-md text-xs font-semibold bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-300 transition">
+            <label class="cursor-pointer px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-300 transition">
               Rasyon Yükle
               <input id="input-load-ration" type="file" accept=".json,application/json" class="hidden" />
             </label>
-            <button id="btn-print" type="button" class="px-3.5 py-2 rounded-md text-xs font-bold bg-[#34d399] hover:bg-[#6ee7b7] text-[#064e3b] shadow-sm transition whitespace-nowrap">
-              Raporu Yazdır
+            <button id="btn-print" type="button" class="js-export-print px-3.5 py-2 rounded-lg text-xs font-bold bg-[#34d399] hover:bg-[#6ee7b7] text-[#064e3b] shadow-sm transition whitespace-nowrap">
+              PDF / Yazdır
+            </button>
+            <button id="btn-export-csv" type="button" title="Rasyon özeti ve grup günlük/aylık yem listesini CSV olarak indir (Türkçe Excel uyumlu)" class="js-export-csv px-3 py-2 rounded-lg text-xs font-bold bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 transition whitespace-nowrap">
+              CSV İndir
+            </button>
+            <button id="btn-export-xls" type="button" title="Rasyon özeti ve grup günlük/aylık yem listesini çok sayfalı Excel (.xls) dosyası olarak indir" class="js-export-xls px-3 py-2 rounded-lg text-xs font-bold bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] border border-[#4f46e5]/25 transition whitespace-nowrap">
+              Excel (.xls)
             </button>
           </div>
         </div>
@@ -1035,33 +1529,33 @@
           <p class="text-[11px] text-slate-500">Hesaplanan <strong>Yaş / HB ₺/kg</strong> değerini aşağıdaki tabloda ilgili yemin <strong>Nakliye (₺/kg)</strong> kutusuna yazdığınızda, altında <strong>KM bazlı gerçek nakliye</strong> otomatik hesaplanır.</p>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs tabular-nums">
+        <div class="rt-table-wrap">
+          <table class="rt-table w-full text-xs tabular-nums">
             <thead>
-              <tr class="text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 bg-slate-50/70">
-                <th class="py-2.5 px-2">Sınıf</th>
-                <th class="py-2.5 px-2 min-w-[230px]">Yem Maddesi</th>
-                <th class="py-2.5 px-2 text-right">HB (kg/baş)</th>
-                <th class="py-2.5 px-2 text-right text-[#065f46]">Grup TMR (kg)</th>
-                <th class="py-2.5 px-2 text-right">KM (kg)</th>
-                <th class="py-2.5 px-2 text-right">Pay (% KM)</th>
-                <th class="py-2.5 px-2 text-right">Birim Fiyat (₺/kg)</th>
-                <th class="py-2.5 px-2 text-right text-[#047857]">Nakliye (₺/kg)</th>
-                <th class="py-2.5 px-2 text-right">Günlük Tutar (₺)</th>
-                <th class="py-2.5 px-2 text-center no-print">İşlem</th>
+              <tr class="text-left">
+                <th class="py-3 px-2.5">Sınıf</th>
+                <th class="py-3 px-2.5 min-w-[230px]">Yem Maddesi</th>
+                <th class="py-3 px-2.5 text-right">HB (kg/baş)</th>
+                <th class="py-3 px-2.5 text-right text-[#065f46]">Grup TMR (kg)</th>
+                <th class="py-3 px-2.5 text-right">KM (kg)</th>
+                <th class="py-3 px-2.5 text-right">Pay (% KM)</th>
+                <th class="py-3 px-2.5 text-right">Birim Fiyat (₺/kg)</th>
+                <th class="py-3 px-2.5 text-right text-[#047857]">Nakliye (₺/kg)</th>
+                <th class="py-3 px-2.5 text-right">Günlük Tutar (₺)</th>
+                <th class="py-3 px-2.5 text-center no-print">İşlem</th>
               </tr>
             </thead>
-            <tbody id="ration-tbody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="ration-tbody"></tbody>
             <tfoot>
-              <tr class="bg-[#065f46] text-white font-bold">
-                <td colspan="2" class="py-2.5 px-3">Toplam Rasyon (1 Baş)</td>
-                <td id="foot-asfed" class="py-2.5 px-2 text-right">0,00</td>
-                <td id="foot-tmr" class="py-2.5 px-2 text-right text-[#6ee7b7]">0,00</td>
-                <td id="foot-dm" class="py-2.5 px-2 text-right">0,00</td>
-                <td class="py-2.5 px-2 text-right">%100,0</td>
-                <td class="py-2.5 px-2 text-right text-slate-300">—</td>
-                <td id="foot-freight" class="py-2.5 px-2 text-right text-slate-200">0,00 ₺</td>
-                <td id="foot-cost" class="py-2.5 px-2 text-right text-[#6ee7b7]">0,00 ₺</td>
+              <tr>
+                <td colspan="2" class="py-3 px-3">Toplam Rasyon (1 Baş)</td>
+                <td id="foot-asfed" class="py-3 px-2.5 text-right tabular-nums">0,00</td>
+                <td id="foot-tmr" class="py-3 px-2.5 text-right tabular-nums text-[#6ee7b7]">0,00</td>
+                <td id="foot-dm" class="py-3 px-2.5 text-right tabular-nums">0,00</td>
+                <td class="py-3 px-2.5 text-right tabular-nums">%100,0</td>
+                <td class="py-3 px-2.5 text-right text-slate-300">—</td>
+                <td id="foot-freight" class="py-3 px-2.5 text-right tabular-nums text-slate-200">0,00 ₺</td>
+                <td id="foot-cost" class="py-3 px-2.5 text-right tabular-nums text-[#6ee7b7]">0,00 ₺</td>
                 <td class="no-print"></td>
               </tr>
             </tfoot>
@@ -1104,24 +1598,37 @@
       <!-- Nutrient Balance Table Card -->
       <section class="academic-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-          <h2 class="font-serif-academic text-base font-bold text-[#0f172a]">Besin Madde Gereksinim ve Denge Tablosu</h2>
-          <span id="overall-badge" class="px-2.5 py-0.5 rounded text-xs font-bold status-neutral">—</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-serif-academic text-base font-bold text-[#0f172a]">Besin Madde Gereksinim ve Denge Tablosu</h2>
+            <span id="overall-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold status-neutral">—</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 no-print">
+            <button type="button" class="js-export-print px-3 py-1.5 rounded-md text-xs font-bold bg-[#34d399] hover:bg-[#6ee7b7] text-[#064e3b] shadow-sm transition whitespace-nowrap">
+              PDF / Yazdır
+            </button>
+            <button type="button" class="js-export-csv px-3 py-1.5 rounded-md text-xs font-bold bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 transition whitespace-nowrap">
+              CSV İndir
+            </button>
+            <button type="button" class="js-export-xls px-3 py-1.5 rounded-md text-xs font-bold bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] border border-[#4f46e5]/25 transition whitespace-nowrap">
+              Excel (.xls)
+            </button>
+          </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs tabular-nums">
+        <div class="rt-table-wrap">
+          <table class="rt-table w-full text-xs tabular-nums">
             <thead>
-              <tr class="text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 bg-slate-50/70">
-                <th class="py-2 px-2">Parametre</th>
-                <th class="py-2 px-2 text-right">Birim</th>
-                <th class="py-2 px-2 text-right">Gereksinim / Sınır</th>
-                <th class="py-2 px-2 text-right">Rasyon Arzı</th>
-                <th class="py-2 px-2 text-right">Fark</th>
-                <th class="py-2 px-2 text-right">Karşılama (%)</th>
-                <th class="py-2 px-2 text-center">Değerlendirme</th>
+              <tr class="text-left">
+                <th class="py-3 px-2.5">Parametre</th>
+                <th class="py-3 px-2.5 text-right">Birim</th>
+                <th class="py-3 px-2.5 text-right">Gereksinim / Sınır</th>
+                <th class="py-3 px-2.5 text-right">Rasyon Arzı</th>
+                <th class="py-3 px-2.5 text-right">Fark</th>
+                <th class="py-3 px-2.5 text-right">Karşılama (%)</th>
+                <th class="py-3 px-2.5 text-center">Değerlendirme</th>
               </tr>
             </thead>
-            <tbody id="balance-tbody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="balance-tbody"></tbody>
           </table>
         </div>
 
@@ -1144,9 +1651,9 @@
           </div>
         </div>
 
-        <div class="rounded-lg bg-[#eef2ff] border border-[#059669]/25 p-3.5 space-y-1.5">
+        <div class="advisory-analysis space-y-1.5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-[#065f46]">Analitik Değerlendirme Notları</p>
-          <ul id="academic-notes" class="space-y-1 text-xs text-slate-800 leading-relaxed"></ul>
+          <ul id="academic-notes" class="space-y-1.5 leading-relaxed"></ul>
         </div>
       </section>
 
@@ -1159,7 +1666,7 @@
               <p class="text-[11px] text-slate-500">%100 değeri hedeflenen günlük fizyolojik gereksinime eşittir.</p>
             </div>
           </div>
-          <div class="relative h-64">
+          <div class="chart-box-bar">
             <canvas id="chart-adequacy"></canvas>
           </div>
         </section>
@@ -1169,7 +1676,7 @@
             <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Rasyon Yapısı (% KM)</h3>
             <p class="text-[11px] text-slate-500">Kaba yem, kesif yem ve mineral kuru madde payları.</p>
           </div>
-          <div class="relative flex-1 min-h-[210px]">
+          <div class="chart-box-donut">
             <canvas id="chart-structure"></canvas>
           </div>
         </section>
@@ -1191,9 +1698,12 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <h2 class="font-serif-academic text-base sm:text-lg font-bold text-[#0f172a]">Yem Kompozisyon Veri Tabanı</h2>
-            <p class="text-xs text-slate-500">Tüm kimyasal değerler kuru madde (KM) esasına göredir. Birim fiyatlar düzenlenebilir ve yerel olarak saklanır.</p>
+            <p class="text-xs text-slate-500">Tüm kimyasal değerler kuru madde (KM) esasına göredir. Birim fiyatlar ile EE, NDFD, Na, K, Cl, S laboratuvar analizleri düzenlenebilir ve yerel olarak saklanır.</p>
           </div>
-          <span id="db-total-badge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#eef2ff] text-[#065f46]">118 Kayıt</span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="db-lab-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded lab-badge">0 Lab</span>
+            <span id="db-total-badge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#eef2ff] text-[#065f46]">118 Kayıt</span>
+          </div>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -1214,12 +1724,15 @@
                 <th class="py-2 px-2 text-right">NDF %</th>
                 <th class="py-2 px-2 text-right">ADF %</th>
                 <th class="py-2 px-2 text-right">NFC %</th>
+                <th class="py-2 px-2 text-right">EE %</th>
+                <th class="py-2 px-2 text-right">NDFD %</th>
                 <th class="py-2 px-2 text-right">Ca %</th>
                 <th class="py-2 px-2 text-right">P %</th>
                 <th class="py-2 px-2 text-right">Na %</th>
                 <th class="py-2 px-2 text-right">K %</th>
                 <th class="py-2 px-2 text-right">Mg %</th>
                 <th class="py-2 px-2 text-right">Cl %</th>
+                <th class="py-2 px-2 text-right">S %</th>
                 <th class="py-2 px-2 text-right">₺/kg</th>
                 <th class="py-2 px-2 text-center no-print">İşlem</th>
               </tr>
@@ -1406,7 +1919,6 @@
             </div>
             <p class="text-slate-600">Kalsiyum/Fosfor oranı minimum 1,20:1 kabul edilir; NFC üst sınırı laktasyonda %44 KM, kuru dönemde %36 KM olarak izlenir. Geç gebelik (+190 gün) için eklenen +10 g Ca / +5 g P ve <code>MiCP = min(RDP×0,90; DMI×130)</code> formülleri basitleştirilmiş yaklaşımlardır. <strong>DCAD (mEq/kg KM)</strong> = <code>435×Na% + 256×K% − 282×Cl% − 624×S%</code>. Kondisyon puanı (BCS), yaş, ilk buzağılama yaşı ve buzağılama aralığı hem <strong>1. Hayvan ve Ortam</strong> sekmesindeki canlı profil kutusuna hem de <strong>3. Rasyon Özeti ve Analiz</strong> değerlendirme uyarılarına bağlanmıştır.</p>
           </div>
-        </div>
 
         <div class="border-t border-slate-200 pt-4 space-y-2 text-xs text-slate-700">
           <h3 class="font-bold text-[#0f172a] text-sm">Kaynakça ve Sorumluluk Notu</h3>
@@ -1727,13 +2239,13 @@
 
   <!-- Feed Library Modal -->
   <div id="library-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="library-title">
-    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-[#0f172a] to-[#059669] text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-[#10b981]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981]">
         <div>
           <h3 id="library-title" class="font-serif-academic text-lg font-bold">Yem Kütüphanesinden Ekle</h3>
           <p class="text-[11px] text-slate-200">KM bazlı besin değerleri ile hızlı arama ve rasyona ekleme.</p>
         </div>
-        <button id="btn-close-library" type="button" class="w-8 h-8 rounded bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+        <button id="btn-close-library" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <div class="p-4 bg-[#f8fafc] border-b border-slate-200 space-y-2.5">
         <input id="lib-search" type="search" placeholder="Yem adı ara... (Örn: fiğ, ddgs, pamuk, melas, soda)" class="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm" />
@@ -1749,13 +2261,13 @@
 
   <!-- Price Sync Modal -->
   <div id="price-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
-    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 w-full max-w-lg overflow-hidden">
-      <div class="bg-gradient-to-r from-[#0f172a] to-[#059669] text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-[#10b981]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981]">
         <div>
           <h3 id="price-modal-title" class="font-serif-academic text-base sm:text-lg font-bold">Fiyat Senkronizasyonu ve JSON</h3>
           <p id="price-updated-label" class="text-[11px] text-slate-200">Referans: Aralık 2026 Türkiye Piyasa Verisi</p>
         </div>
-        <button id="btn-close-prices" type="button" class="w-8 h-8 rounded bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+        <button id="btn-close-prices" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
         <div class="rounded-lg bg-[#ecfdf5] border border-[#10b981]/45 p-3.5 space-y-2">
@@ -1789,6 +2301,89 @@
       </div>
     </div>
   </div>
+
+  <!-- Feed Lab Analysis Edit Modal (EE, NDFD, Na, K, Cl, S) -->
+  <div id="lab-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981] shrink-0">
+        <div>
+          <h3 id="lab-modal-title" class="font-serif-academic text-base sm:text-lg font-bold">Laboratuvar Analizi Düzenle</h3>
+          <p id="lab-modal-sub" class="text-[11px] text-slate-200">Kuru madde (KM) esasına göre EE, NDFD, Na, K, Cl ve S değerlerini güncelleyin.</p>
+        </div>
+        <button id="btn-close-lab" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+      </div>
+      <form id="lab-edit-form" class="p-5 space-y-4 text-xs overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f8fafc] border border-slate-200 px-3.5 py-2.5">
+          <div>
+            <p id="lab-feed-name" class="text-sm font-extrabold text-[#0f172a]">—</p>
+            <p id="lab-feed-meta" class="text-[11px] text-slate-500 mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="lab-edited-pill" class="hidden px-2 py-0.5 rounded text-[10px] font-bold lab-badge">Özel Lab Analizi</span>
+            <span id="lab-in-ration-pill" class="hidden px-2 py-0.5 rounded text-[10px] font-bold status-ok">Rasyonda Aktif</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-ee" class="block text-[11px] font-bold text-[#0f172a]">EE / Ham Yağ (% KM)</label>
+            <input id="lab-ee" type="number" step="0.1" min="0" max="100" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-ee-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-ndfd" class="block text-[11px] font-bold text-[#0f172a]">NDFD (% NDF)</label>
+            <input id="lab-ndfd" type="number" step="0.5" min="0" max="100" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-ndfd-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-na" class="block text-[11px] font-bold text-[#0f172a]">Sodyum — Na (% KM)</label>
+            <input id="lab-na" type="number" step="0.01" min="0" max="50" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-na-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-k" class="block text-[11px] font-bold text-[#0f172a]">Potasyum — K (% KM)</label>
+            <input id="lab-k" type="number" step="0.01" min="0" max="60" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-k-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-cl" class="block text-[11px] font-bold text-[#0f172a]">Klor — Cl (% KM)</label>
+            <input id="lab-cl" type="number" step="0.01" min="0" max="70" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-cl-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 space-y-1 bg-white">
+            <label for="lab-s" class="block text-[11px] font-bold text-[#0f172a]">Kükürt — S (% KM)</label>
+            <input id="lab-s" type="number" step="0.01" min="0" max="30" required class="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <p id="lab-s-def" class="text-[10px] text-slate-500 tabular-nums">—</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-[#ecfdf5] border border-[#10b981]/45 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">Bu Yemin DCAD Etkisi (435Na + 256K − 282Cl − 624S)</p>
+            <p class="text-[11px] text-slate-600">Değişiklikler Eq. 2-2 doluluk, MiCP (RDNDF), EE ve DCAD hesaplarına anında yansır.</p>
+          </div>
+          <span id="lab-dcad-preview" class="text-sm font-extrabold text-[#065f46]">0 mEq/kg KM</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <button id="btn-reset-lab" type="button" class="px-3.5 py-1.5 rounded-md bg-[#fffbeb] hover:bg-[#fef3c7] text-[#b45309] border border-amber-300 font-semibold transition">
+            Varsayılana Sıfırla
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-cancel-lab" type="button" class="px-3.5 py-1.5 rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold transition">
+              Vazgeç
+            </button>
+            <button type="submit" class="px-4 py-1.5 rounded-md bg-[#059669] hover:bg-[#065f46] text-white font-bold transition">
+              Analizi Kaydet ve Hesapla
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Printable A4 Report (Hidden on screen, visible on PDF/Print) -->
+  <div id="print-report" class="print-only" aria-hidden="true"></div>
 
   <script>
     const CATEGORIES = [
@@ -2199,12 +2794,37 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     const BASE_FEED_IDS = new Set(FEEDS_BASE.map(f => f.id));
+    const BASE_FEED_MAP = new Map(FEEDS_BASE.map(f => [f.id, f]));
+    const LAB_KEYS = ['ee', 'ndfd', 'na', 'k', 'cl', 's'];
+    const LAB_LIMITS = {
+      ee: { label: 'EE / Ham Yağ (% KM)', min: 0, max: 100, dec: 1 },
+      ndfd: { label: 'NDFD (% NDF)', min: 0, max: 100, dec: 1 },
+      na: { label: 'Na (% KM)', min: 0, max: 50, dec: 2 },
+      k: { label: 'K (% KM)', min: 0, max: 60, dec: 2 },
+      cl: { label: 'Cl (% KM)', min: 0, max: 70, dec: 2 },
+      s: { label: 'S (% KM)', min: 0, max: 30, dec: 2 }
+    };
+    const sanitizeLabMap = (raw) => {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      for (const [fid, val] of Object.entries(raw)) {
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          const clean = {};
+          for (const k of LAB_KEYS) {
+            if (val[k] === true) clean[k] = true;
+          }
+          if (Object.keys(clean).length > 0) out[fid] = clean;
+        }
+      }
+      return out;
+    };
     let state = {
       activeTab: 'animal',
       feeds: deepClone(FEEDS_BASE),
       animal: { ...PRESETS.mid20.animal },
       items: PRESETS.mid20.items.map((x, i) => ({ id: 'it_init_' + i, ...x })),
-      userPriceOverrides: {}
+      userPriceOverrides: {},
+      userLabOverrides: {}
     };
     let libCat = 'all', libQuery = '';
     let dbCat = 'all', dbQuery = '';
@@ -2270,6 +2890,7 @@
             feeds: merged,
             items: validItems,
             userPriceOverrides: (p.userPriceOverrides && typeof p.userPriceOverrides === 'object') ? p.userPriceOverrides : {},
+            userLabOverrides: sanitizeLabMap(p.userLabOverrides),
             priceUpdatedLabel: typeof p.priceUpdatedLabel === 'string' ? p.priceUpdatedLabel : ''
           };
           if (state.priceUpdatedLabel) {
@@ -2409,11 +3030,11 @@
         const rowCp = fDm * ((Number(f.cp) || 0) / 100) * 1000;
         cp += rowCp; rdp += rowCp * ((Number(f.rdpPct) || 0) / 100);
         const fn = fDm * ((Number(f.ndf) || 0) / 100);
-        ndfKg += fn; if (f.isForage) { forageNdfKg += fn; forageRdNdfKg += fn * ((Number(f.ndfd) || 46) / 100); }
+        ndfKg += fn; if (f.isForage) { forageNdfKg += fn; forageRdNdfKg += fn * (numOr(f.ndfd, 46) / 100); }
         adfKg += fDm * ((Number(f.adf) || 0) / 100);
         const rowNfc = fDm * ((Number(f.nfc) || 0) / 100);
         nfcKg += rowNfc;
-        rdNdfKg += fn * ((Number(f.ndfd) || 48) / 100);
+        rdNdfKg += fn * (numOr(f.ndfd, 48) / 100);
         rdStarchKg += rowNfc * (Number(f.stFrac) || 0.30) * (Number(f.rdSt) || 0.72);
         ca += fDm * ((Number(f.ca) || 0) / 100) * 1000;
         p += fDm * ((Number(f.p) || 0) / 100) * 1000;
@@ -2500,7 +3121,21 @@
     }
 
     function renderTabs() {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeBtn = null;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isActive = b.dataset.tab === state.activeTab;
+        b.classList.toggle('active', isActive);
+        if (isActive) {
+          b.setAttribute('aria-current', 'page');
+          activeBtn = b;
+        } else {
+          b.removeAttribute('aria-current');
+        }
+      });
+      if (activeBtn && activeBtn.parentElement && activeBtn.parentElement.scrollWidth > activeBtn.parentElement.clientWidth && activeBtn.scrollIntoView) {
+        activeBtn.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + state.activeTab));
       if (state.activeTab === 'summary') {
         setTimeout(() => { chartAdeq && chartAdeq.resize(); chartStruct && chartStruct.resize(); }, 80);
@@ -2617,31 +3252,38 @@
         const share = totalDm > 0 ? (rowDm / totalDm) * 100 : 0;
         const rowCost = kg * ((Number(f.price) || 0) + (Number(f.freight) || 0));
         const tag = feedTag(f);
+        const labEdited = isLabEdited(f.id);
         return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="py-2 px-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tag.cls}">${tag.txt}</span></td>
-            <td class="py-2 px-2">
-              <select class="rt-feed w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-[#0f172a]" data-id="${esc(it.id)}">
-                ${buildFeedOptgroups(f.id)}
-              </select>
+          <tr>
+            <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${tag.cls}">${tag.txt}</span></td>
+            <td>
+              <div class="flex items-center gap-1.5">
+                <select class="rt-feed" data-id="${esc(it.id)}">
+                  ${buildFeedOptgroups(f.id)}
+                </select>
+                ${labEdited ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold lab-badge shrink-0" title="Elle girilmiş laboratuvar analizi aktif">Lab</span>` : ''}
+              </div>
             </td>
-            <td class="py-2 px-2 text-right">
-              <input type="number" step="${Number.isFinite(Number(f.step)) && Number(f.step) > 0 ? Number(f.step) : 0.5}" min="0" class="rt-kg w-20 rounded border border-slate-300 bg-white px-2 py-1 text-right text-xs font-bold text-[#059669]" data-id="${esc(it.id)}" value="${kg}" />
+            <td class="text-right tabular-nums">
+              <input type="number" step="${Number.isFinite(Number(f.step)) && Number(f.step) > 0 ? Number(f.step) : 0.5}" min="0" class="rt-kg tabular-nums" data-id="${esc(it.id)}" value="${kg}" />
             </td>
-            <td class="py-2 px-2 text-right font-bold text-[#065f46] bg-[#f8fafc]" data-tmr="${esc(it.id)}">${fmt(kg * Math.max(1, Math.round(Number(state.animal.headCount) || 1)), 1)}</td>
-            <td class="py-2 px-2 text-right text-slate-700" data-dm="${esc(it.id)}">${fmt(rowDm, 2)}</td>
-            <td class="py-2 px-2 text-right text-slate-500" data-share="${esc(it.id)}">%${fmt(share, 1)}</td>
-            <td class="py-2 px-2 text-right">
-              <input type="number" step="0.1" min="0" class="rt-price w-20 rounded border border-slate-300 bg-slate-50 px-2 py-1 text-right text-xs font-semibold" data-id="${esc(it.id)}" value="${Number(f.price)}" />
+            <td class="text-right font-bold text-[#065f46] bg-[#f8fafc] tabular-nums" data-tmr="${esc(it.id)}">${fmt(kg * Math.max(1, Math.round(Number(state.animal.headCount) || 1)), 1)}</td>
+            <td class="text-right text-slate-700 tabular-nums" data-dm="${esc(it.id)}">${fmt(rowDm, 2)}</td>
+            <td class="text-right text-slate-500 tabular-nums" data-share="${esc(it.id)}">%${fmt(share, 1)}</td>
+            <td class="text-right tabular-nums">
+              <input type="number" step="0.1" min="0" class="rt-price tabular-nums" data-id="${esc(it.id)}" value="${Number(f.price)}" />
             </td>
-            <td class="py-2 px-2 text-right">
-              <input type="number" step="0.05" min="0" class="rt-freight w-16 rounded border border-[#10b981]/50 bg-[#ecfdf5] px-2 py-1 text-right text-xs font-semibold tabular-nums text-[#047857]" data-id="${esc(it.id)}" value="${Number(f.freight) || 0}" />
+            <td class="text-right tabular-nums">
+              <input type="number" step="0.05" min="0" class="rt-freight tabular-nums" data-id="${esc(it.id)}" value="${Number(f.freight) || 0}" />
               <div class="text-[9px] text-[#047857]/80 font-semibold tabular-nums leading-tight mt-0.5 ${(Number(f.freight) || 0) > 0 ? '' : 'hidden'}" data-freight-dm="${esc(it.id)}">KM: ${fmt((Number(f.freight) || 0) / Math.max(0.05, (Number(f.dm) || 100) / 100), 2)} ₺</div>
             </td>
-            <td class="py-2 px-2 text-right font-bold text-[#0f172a]" data-cost="${esc(it.id)}">${fmt(rowCost, 2)} ₺</td>
-            <td class="py-2 px-2 text-center no-print whitespace-nowrap">
-              <a href="${feedBuyUrl(f.name)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2 py-0.5 rounded bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 text-[10px] font-bold mr-1 transition" title="Piyasada ara / satın al">Ara</a>
-              <button type="button" class="rt-del text-slate-400 hover:text-rose-600 font-bold px-1" data-id="${esc(it.id)}" title="Kaldır">✕</button>
+            <td class="text-right font-bold text-[#0f172a] tabular-nums" data-cost="${esc(it.id)}">${fmt(rowCost, 2)} ₺</td>
+            <td class="text-center no-print whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" class="rt-lab ${labEdited ? 'lab-badge' : 'bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] border border-[#4f46e5]/25'} transition" data-lab-id="${esc(f.id)}" title="EE, NDFD, Na, K, Cl, S laboratuvar analizini düzenle">Lab</button>
+                <a href="${feedBuyUrl(f.name)}" target="_blank" rel="noopener noreferrer" class="rt-buy bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 transition" title="Piyasada ara / satın al">Ara</a>
+                <button type="button" class="rt-del" data-id="${esc(it.id)}" title="Kaldır" aria-label="Kaldır">✕</button>
+              </div>
             </td>
           </tr>
         `;
@@ -2663,6 +3305,9 @@
         const it = state.items.find(x => x.id === e.target.dataset.id);
         if (it) { getFeed(it.feedId).freight = Math.max(0, parseFloat(e.target.value) || 0); save(); renderResults(true); }
       }));
+      tbody.querySelectorAll('.rt-lab').forEach(el => el.addEventListener('click', e => {
+        openLabModal(e.currentTarget.dataset.labId);
+      }));
       tbody.querySelectorAll('.rt-del').forEach(el => el.addEventListener('click', e => {
         state.items = state.items.filter(x => x.id !== e.currentTarget.dataset.id);
         updateAll();
@@ -2671,6 +3316,12 @@
 
     function renderDB() {
       document.getElementById('db-total-badge').textContent = `${state.feeds.length} Kayıt`;
+      const labCount = countLabOverrides();
+      const labBadgeEl = document.getElementById('db-lab-badge');
+      if (labBadgeEl) {
+        labBadgeEl.classList.toggle('hidden', labCount === 0);
+        labBadgeEl.textContent = `${labCount} Lab Düzenleme`;
+      }
       const catsEl = document.getElementById('db-cats');
       catsEl.innerHTML = CATEGORIES.map(c => `<button type="button" data-cat="${c.id}" class="cat-pill px-2.5 py-1 rounded text-xs font-semibold border border-slate-300 ${dbCat === c.id ? 'active' : 'bg-white text-slate-700 hover:border-[#059669]'}">${c.label}</button>`).join('');
       catsEl.querySelectorAll('.cat-pill').forEach(btn => btn.addEventListener('click', () => { dbCat = btn.dataset.cat; renderDB(); }));
@@ -2682,11 +3333,13 @@
       });
 
       const tbody = document.getElementById('db-tbody');
+      const labCellCls = (fid, k) => (state.userLabOverrides && state.userLabOverrides[fid] && state.userLabOverrides[fid][k]) ? 'font-bold text-[#4f46e5] bg-[#eef2ff]' : '';
       tbody.innerHTML = filtered.map(f => {
         const tag = feedTag(f);
+        const labEdited = isLabEdited(f.id);
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2 px-2 font-semibold text-[#0f172a]">${esc(f.name)}</td>
+            <td class="py-2 px-2 font-semibold text-[#0f172a]">${esc(f.name)}${labEdited ? ` <span class="px-1.5 py-0.5 rounded text-[9px] font-bold lab-badge ml-1" title="Özel laboratuvar analizi girildi">Lab</span>` : ''}</td>
             <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tag.cls}">${CAT_MAP[f.cat] || tag.txt}</span></td>
             <td class="py-2 px-2 text-right">${fmt(f.dm, 0)}</td>
             <td class="py-2 px-2 text-right font-semibold">${fmtDash(f.nel, 2)}</td>
@@ -2695,14 +3348,18 @@
             <td class="py-2 px-2 text-right">${fmtDash(f.ndf, 1)}</td>
             <td class="py-2 px-2 text-right">${fmtDash(f.adf, 1)}</td>
             <td class="py-2 px-2 text-right">${fmtDash(f.nfc, 1)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 'ee')}">${fmtDash(f.ee, 1)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 'ndfd')}">${fmtDash(f.ndfd, 0)}</td>
             <td class="py-2 px-2 text-right">${fmtDash(f.ca, 2)}</td>
             <td class="py-2 px-2 text-right">${fmtDash(f.p, 2)}</td>
-            <td class="py-2 px-2 text-right">${fmtDash(f.na, 2)}</td>
-            <td class="py-2 px-2 text-right">${fmtDash(f.k, 2)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 'na')}">${fmtDash(f.na, 2)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 'k')}">${fmtDash(f.k, 2)}</td>
             <td class="py-2 px-2 text-right">${fmtDash(f.mg, 2)}</td>
-            <td class="py-2 px-2 text-right">${fmtDash(f.cl, 2)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 'cl')}">${fmtDash(f.cl, 2)}</td>
+            <td class="py-2 px-2 text-right ${labCellCls(f.id, 's')}">${fmtDash(f.s, 2)}</td>
             <td class="py-2 px-2 text-right font-bold text-[#047857]">${fmt(f.price, 2)}</td>
             <td class="py-2 px-2 text-center no-print whitespace-nowrap">
+              <button type="button" data-lab-id="${esc(f.id)}" class="db-lab px-2 py-1 rounded ${labEdited ? 'lab-badge' : 'bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] border border-[#4f46e5]/25'} text-[10px] font-bold mr-1 transition" title="EE, NDFD, Na, K, Cl, S laboratuvar analizini düzenle">Lab</button>
               <a href="${feedBuyUrl(f.name)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2 py-1 rounded bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 text-[10px] font-bold mr-1 transition" title="Piyasada ara / satın al">Ara</a>
               <button type="button" data-add-id="${esc(f.id)}" class="db-add px-2.5 py-1 rounded bg-[#059669] hover:bg-[#065f46] text-white text-[10px] font-bold transition">+ Ekle</button>${!BASE_FEED_IDS.has(f.id) ? ` <button type="button" data-del-feed="${esc(f.id)}" class="db-del-feed px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition" title="Özel yemi sil">Sil</button>` : ''}
             </td>
@@ -2710,6 +3367,9 @@
         `;
       }).join('');
 
+      tbody.querySelectorAll('.db-lab').forEach(btn => btn.addEventListener('click', () => {
+        openLabModal(btn.dataset.labId);
+      }));
       tbody.querySelectorAll('.db-add').forEach(btn => btn.addEventListener('click', () => {
         const f = getFeed(btn.dataset.addId);
         state.items.push({ id: makeId(), feedId: f.id, kg: f.cat === 'mineral' ? 0.1 : (f.isForage ? 2 : 1) });
@@ -2720,6 +3380,7 @@
         const fid = btn.dataset.delFeed;
         state.feeds = state.feeds.filter(x => x.id !== fid);
         state.items = state.items.filter(x => x.feedId !== fid);
+        if (state.userLabOverrides && state.userLabOverrides[fid]) delete state.userLabOverrides[fid];
         toast('Özel yem silindi.');
         updateAll();
       }));
@@ -2770,24 +3431,166 @@
       }));
     }
 
+    function buildBalanceRows(req, sup, isLact) {
+      const dmSt = evalBadge(sup.dm - req.dmiReq, -0.8, 1.8);
+      const nelSt = evalBadge(sup.nel - req.nelReq, -0.8, 2.2);
+      const mpSt = evalBadge(sup.mp - req.mpReq, -95, 220);
+      const cpSt = evalBadge(sup.cp - req.cpReq, -150, 350);
+      const rdpSt = evalBadge(sup.rdp - req.rdpReq, -100, 240);
+      const fNdfSt = sup.forageNdfPct < req.forageNdfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
+      const ndfSt = sup.ndfPct < req.ndfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
+      const nfcSt = sup.nfcPct > req.nfcMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
+      const eeSt = sup.eePct > req.eeMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
+      const fillSt = !isLact
+        ? { text: '—', cls: 'status-ok' }
+        : (sup.dm > req.dmiFill ? { text: 'Doluluk Sınırı', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' });
+      const caSt = sup.ca < req.caReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
+      const pSt = sup.p < req.pReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
+      const capSt = sup.caPRatio < 1.2 ? { text: 'Düşük', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
+      const dcadTarget = state.animal.type === 'dry' ? 0 : 300;
+      const dcadSt = sup.dm <= 0.01
+        ? { text: 'Veri Yok', cls: 'status-low' }
+        : (state.animal.type === 'dry'
+          ? (sup.dcad < -250 ? { text: 'Çok Düşük!', cls: 'status-low' } : (sup.dcad > 100 ? { text: 'Yüksek (Anyonik?)', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' }))
+          : (sup.dcad < 200 ? { text: 'Düşük', cls: 'status-low' } : (sup.dcad > 450 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' })));
+
+      return [
+        ['Kuru Madde Tüketimi (DMI)', 'kg/gün', req.dmiReq, sup.dm, 2, dmSt],
+        ...(isLact ? [['Fiziksel Doluluk DMI (NASEM Eq. 2-2)', 'kg/gün', req.dmiFill, sup.dm, 2, fillSt]] : []),
+        ['Net Enerji Laktasyon (NEl)', 'Mcal/gün', req.nelReq, sup.nel, 2, nelSt],
+        ['Metabolize Protein (MP)', 'g/gün', req.mpReq, sup.mp, 0, mpSt],
+        ['Ham Protein (CP)', 'g/gün', req.cpReq, sup.cp, 0, cpSt],
+        ['Mikrobiyal Protein (MiCP)', 'g/gün', req.rdpReq * 0.9, sup.micp, 0, evalBadge(sup.micp - req.rdpReq * 0.9, -120, 300)],
+        ['Rumen Bozunabilir Protein (RDP)', 'g/gün', req.rdpReq, sup.rdp, 0, rdpSt],
+        ['Kaba Yem NDF (min)', '% KM', req.forageNdfMin, sup.forageNdfPct, 1, fNdfSt],
+        ['Toplam NDF (min)', '% KM', req.ndfMin, sup.ndfPct, 1, ndfSt],
+        ['NFC (maks)', '% KM', req.nfcMax, sup.nfcPct, 1, nfcSt],
+        ['Ham Yağ / EE (maks)', '% KM', req.eeMax, sup.eePct, 2, eeSt],
+        ['Kalsiyum (Ca)', 'g/gün', req.caReq, sup.ca, 1, caSt],
+        ['Fosfor (P)', 'g/gün', req.pReq, sup.p, 1, pSt],
+        ['Ca / P Oranı (min 1,20)', 'oran', 1.2, sup.caPRatio, 2, capSt],
+        ['DCAD (Na+K−Cl−S)', 'mEq/kg', dcadTarget, sup.dcad, 0, dcadSt]
+      ];
+    }
+
+    function getAnalyticalNotes(req, sup, isLact) {
+      const notes = [];
+      if (sup.nel - req.nelReq < -0.8) notes.push(`NEl açığı (${fmt(sup.nel - req.nelReq, 2)} Mcal/gün): yüksek enerjili tahıl veya nişasta kaynağı artırılmalıdır.`);
+      if (sup.nel - req.nelReq > 2.2) notes.push(`NEl fazlası (+${fmt(sup.nel - req.nelReq, 2)} Mcal/gün): konsantre yem payı optimize edilerek birim maliyet düşürülebilir.`);
+      if (sup.mp - req.mpReq < -95) notes.push(`MP açığı (${fmt(sup.mp - req.mpReq, 0)} g/gün): RUP içeriği yüksek protein kaynağı (soya, DDGS vb.) ilave edilmelidir.`);
+      if (sup.mp - req.mpReq > 220) notes.push(`MP fazlası (+${fmt(sup.mp - req.mpReq, 0)} g/gün): azot atılımını ve maliyeti azaltmak için protein düzeyi dengelenebilir.`);
+      if (sup.forageNdfPct < req.forageNdfMin) notes.push(`Kaba yem NDF düzeyi (%${fmt(sup.forageNdfPct, 1)}) eşik değerin (%${req.forageNdfMin}) altındadır; subakut rumen asidozu (SARA) riski artabilir.`);
+      if (sup.nfcPct > req.nfcMax) notes.push(`NFC oranı (%${fmt(sup.nfcPct, 1)}) üst sınırı (%${req.nfcMax}) aşmaktadır; rumen tamponlayıcı (NaHCO₃) ve yapısal lif kontrol edilmelidir.`);
+      if (sup.caPRatio < 1.2) notes.push(`Ca/P oranı (${fmt(sup.caPRatio, 2)}) önerilen minimum düzeyin (1,20) altındadır.`);
+      const bwScale = Math.max(0.5, (numOr(state.animal.bw, 650)) / 650);
+      const totalNpnKg = state.items.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea' || x.feedId === 'anionic_salt').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+      const totalFatKg = state.items.filter(x => x.feedId === 'veg_oil' || x.feedId === 'bypass_fat').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+      const npnSafeCap = req.dmiReq * 0.005;
+      if (totalNpnKg > npnSafeCap + 0.001) notes.push(`Yüksek üre/NPN (${fmt(totalNpnKg, 2)} kg/gün): güvenli üst sınır DMI'nin %0,5'i (${fmt(npnSafeCap, 3)} kg/gün); amonyak toksisitesi riskine dikkat edin.`);
+      if (totalFatKg > 0.50 * bwScale + 0.01) notes.push(`Yüksek ek yağ (${fmt(totalFatKg, 2)} kg/gün): toplam ek yağ ~${fmt(0.50 * bwScale, 2)} kg/gün üzerine çıktığında rumen lif sindirimi düşebilir.`);
+      if (sup.dm > 0.01 && sup.dcad < -150) notes.push(`Kritik düşük DCAD (${fmt(sup.dcad, 0)} mEq/kg KM): ağır metabolik asidoz riski! Güvenli geçiş dönemi aralığı −100 ile −150 mEq/kg KM arasındadır.`);
+      if (sup.dm > 0.01 && state.animal.type === 'dry' && sup.dcad > 100) notes.push(`Kuru dönemde yüksek DCAD (${fmt(sup.dcad, 0)} mEq/kg KM): doğum sonrası süt humması riski artabilir; anyonik rasyon değerlendirilmelidir.`);
+      if (sup.dm > 0.01 && sup.ndfPct < req.ndfMin) notes.push(`Toplam NDF (%${fmt(sup.ndfPct, 1)}) önerilen minimum düzeyin (%${req.ndfMin}) altındadır.`);
+      if (sup.dm > 0.01 && sup.rdp < req.rdpReq * 0.9) notes.push(`RDP açığı (${fmt(sup.rdp - req.rdpReq, 0)} g/gün): mikrobiyal protein sentezi sınırlanabilir.`);
+      if (sup.dm > 0.01 && sup.ca < req.caReq * 0.9) notes.push(`Kalsiyum (Ca) yetersiz (${fmt(sup.ca, 1)} / ${fmt(req.caReq, 1)} g/gün).`);
+      if (sup.dm > 0.01 && sup.p < req.pReq * 0.9) notes.push(`Fosfor (P) yetersiz (${fmt(sup.p, 1)} / ${fmt(req.pReq, 1)} g/gün).`);
+      for (const hn of getHerdAdvisoryNotes()) notes.push(hn);
+      if (isLact && req.leadFactor > 0) notes.push(`Güvenlik payı (%${req.leadFactor}) aktif: gereksinimler ${fmt(state.animal.milk, 1)} yerine ${fmt(req.targetMilk, 1)} kg/gün süt hedefi üzerinden hesaplandı.`);
+      if (isLact && sup.milkFromNel + 1.5 < req.targetMilk) notes.push(`Enerji sınırlaması: mevcut rasyon ${fmt(sup.milkFromNel, 1)} kg/gün süt üretimini desteklemektedir.`);
+      return notes;
+    }
+
     function renderResults(updateCellsOnly = false) {
       const { req, sup } = calc();
       const isLact = state.animal.type === 'lactating';
+      const clampPct = (v) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
+      const setKpiVisual = (badgeId, barId, st, pct) => {
+        const b = document.getElementById(badgeId);
+        const bar = document.getElementById(barId);
+        const barCls = st.cls === 'status-ok' ? 'kpi-bar-ok' : (st.cls === 'status-low' ? 'kpi-bar-low' : (st.cls === 'status-high' ? 'kpi-bar-high' : 'kpi-bar-neutral'));
+        if (b) { b.textContent = st.text; b.className = `kpi-badge ${st.cls}`; }
+        if (bar) { bar.style.width = `${clampPct(pct).toFixed(1)}%`; bar.className = `kpi-progress-fill ${barCls}`; }
+      };
+      const hasDm = sup.dm > 0.01;
 
-      // KPIs
+      // 1. DMI
       document.getElementById('kpi-dm').textContent = fmt(sup.dm, 2) + ' kg';
       document.getElementById('kpi-dm-sub').textContent = isLact ? `Hedef: ${fmt(req.dmiReq, 2)} · Doluluk: ${fmt(req.dmiFill, 2)} kg` : `Hedef: ${fmt(req.dmiReq, 2)} kg`;
+      const dmSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.dm - req.dmiReq, -0.8, 1.8);
+      const dmPct = hasDm && req.dmiReq > 0 ? (sup.dm / req.dmiReq) * 100 : 0;
+      setKpiVisual('kpi-dm-badge', 'kpi-dm-bar', dmSt, dmPct);
+
+      // 2. NEl
       document.getElementById('kpi-nel').textContent = fmt(sup.nel, 2);
       document.getElementById('kpi-nel-sub').textContent = `Hedef: ${fmt(req.nelReq, 2)} Mcal`;
+      const nelSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.nel - req.nelReq, -0.8, 2.2);
+      const nelPct = hasDm && req.nelReq > 0 ? (sup.nel / req.nelReq) * 100 : 0;
+      setKpiVisual('kpi-nel-badge', 'kpi-nel-bar', nelSt, nelPct);
+
+      // 3. MP
       document.getElementById('kpi-mp').textContent = fmt(sup.mp, 0);
       document.getElementById('kpi-mp-sub').textContent = `Hedef: ${fmt(req.mpReq, 0)} g`;
+      const mpSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.mp - req.mpReq, -95, 220);
+      const mpPct = hasDm && req.mpReq > 0 ? (sup.mp / req.mpReq) * 100 : 0;
+      setKpiVisual('kpi-mp-badge', 'kpi-mp-bar', mpSt, mpPct);
+
+      // 4. Süt Potansiyeli (NEl / MP)
       document.getElementById('kpi-milk-nel').textContent = isLact ? fmt(sup.milkFromNel, 1) : '—';
       document.getElementById('kpi-milk-mp').textContent = isLact ? fmt(sup.milkFromMp, 1) : '—';
+      const minMilk = Math.min(sup.milkFromNel, sup.milkFromMp);
+      const milkSubEl = document.getElementById('kpi-milk-sub');
+      if (milkSubEl) {
+        milkSubEl.textContent = !isLact
+          ? 'Süt dışı dönem'
+          : (req.targetMilk > 0 ? `Hedef: ${fmt(req.targetMilk, 1)} kg · Sınır: ${sup.milkFromNel <= sup.milkFromMp ? 'NEl' : 'MP'}` : 'Hedef: 0 kg/gün');
+      }
+      let milkSt;
+      if (!isLact || req.targetMilk <= 0) milkSt = { text: 'Süt Dışı', cls: 'status-neutral' };
+      else if (!hasDm) milkSt = { text: 'Veri Yok', cls: 'status-neutral' };
+      else if (minMilk - req.targetMilk < -1.5) milkSt = { text: 'Düşük', cls: 'status-low' };
+      else if (Math.abs(sup.milkFromNel - sup.milkFromMp) > 3.0) milkSt = { text: 'NEl/MP Farkı', cls: 'status-high' };
+      else if (minMilk - req.targetMilk > 3.5) milkSt = { text: 'Fazla', cls: 'status-high' };
+      else milkSt = { text: 'Dengede', cls: 'status-ok' };
+      const milkPct = (isLact && hasDm && req.targetMilk > 0) ? (minMilk / req.targetMilk) * 100 : 0;
+      setKpiVisual('kpi-milk-badge', 'kpi-milk-bar', milkSt, milkPct);
+
+      // 5. Ham Yağ (EE % KM)
+      const eeEl = document.getElementById('kpi-ee');
+      const eeSubEl = document.getElementById('kpi-ee-sub');
+      if (eeEl) eeEl.textContent = hasDm ? '%' + fmt(sup.eePct, 2) : '—';
+      if (eeSubEl) eeSubEl.textContent = `Üst sınır: ≤ %${fmt(req.eeMax, 1)} KM`;
+      const eeSt = !hasDm
+        ? { text: 'Veri Yok', cls: 'status-neutral' }
+        : (sup.eePct > req.eeMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' });
+      const eePct = hasDm && req.eeMax > 0 ? (sup.eePct / req.eeMax) * 100 : 0;
+      setKpiVisual('kpi-ee-badge', 'kpi-ee-bar', eeSt, eePct);
+
+      // 6. DCAD (mEq/kg KM)
+      const dcadEl = document.getElementById('kpi-dcad');
+      const dcadSubEl = document.getElementById('kpi-dcad-sub');
+      if (dcadEl) dcadEl.textContent = hasDm ? `${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)} mEq` : '—';
+      if (dcadSubEl) dcadSubEl.textContent = state.animal.type === 'dry' ? 'Kuru hedef: −150…+100' : 'Hedef: +200…+450 mEq/kg';
+      const dcadSt = !hasDm
+        ? { text: 'Veri Yok', cls: 'status-neutral' }
+        : (state.animal.type === 'dry'
+          ? (sup.dcad < -250 ? { text: 'Çok Düşük!', cls: 'status-low' } : (sup.dcad > 100 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' }))
+          : (sup.dcad < 200 ? { text: 'Düşük', cls: 'status-low' } : (sup.dcad > 450 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' })));
+      const dcadPct = !hasDm ? 0 : (state.animal.type === 'dry' ? ((sup.dcad + 250) / 500) * 100 : (sup.dcad / 500) * 100);
+      setKpiVisual('kpi-dcad-badge', 'kpi-dcad-bar', dcadSt, dcadPct);
+
+      // 7. Günlük Yem Maliyeti
       document.getElementById('kpi-cost').textContent = fmt(sup.cost, 2) + ' ₺';
       const heads = req.headCount || 1;
       document.getElementById('kpi-cost-sub').textContent = heads > 1
         ? `Grup (${heads} baş): ${fmt(sup.cost * heads, 0)} ₺`
         : (isLact ? (state.animal.milk > 0 ? `₺/kg süt: ${fmt(sup.cost / state.animal.milk, 2)}` : 'Süt verimi: 0 kg') : 'Süt dışı dönem');
+      const dmCost = hasDm ? sup.cost / sup.dm : 0;
+      const freightShare = sup.cost > 0 ? (sup.freightCost / sup.cost) * 100 : 0;
+      const costSt = (!hasDm || sup.cost <= 0)
+        ? { text: 'Yem Yok', cls: 'status-neutral' }
+        : (freightShare >= 15 ? { text: `Nakliye %${Math.round(freightShare)}`, cls: 'status-high' } : { text: `${fmt(dmCost, 2)} ₺/kg KM`, cls: 'status-ok' });
+      const costPct = (!hasDm || sup.cost <= 0) ? 0 : (sup.feedCost / sup.cost) * 100;
+      setKpiVisual('kpi-cost-badge', 'kpi-cost-bar', costSt, costPct);
 
       document.getElementById('foot-tmr').textContent = fmt(sup.asFed * heads, 1);
       document.getElementById('grp-heads').textContent = `${heads} baş`;
@@ -2838,92 +3641,32 @@
       }
 
       // Balance table
-      const dmSt = evalBadge(sup.dm - req.dmiReq, -0.8, 1.8);
-      const nelSt = evalBadge(sup.nel - req.nelReq, -0.8, 2.2);
-      const mpSt = evalBadge(sup.mp - req.mpReq, -95, 220);
-      const cpSt = evalBadge(sup.cp - req.cpReq, -150, 350);
-      const rdpSt = evalBadge(sup.rdp - req.rdpReq, -100, 240);
-      const fNdfSt = sup.forageNdfPct < req.forageNdfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const ndfSt = sup.ndfPct < req.ndfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const nfcSt = sup.nfcPct > req.nfcMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
-      const eeSt = sup.eePct > req.eeMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
-      const fillSt = !isLact
-        ? { text: '—', cls: 'status-ok' }
-        : (sup.dm > req.dmiFill ? { text: 'Doluluk Sınırı', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' });
-      const caSt = sup.ca < req.caReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const pSt = sup.p < req.pReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const capSt = sup.caPRatio < 1.2 ? { text: 'Düşük', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const dcadTarget = state.animal.type === 'dry' ? 0 : 300;
-      const dcadSt = sup.dm <= 0.01
-        ? { text: 'Veri Yok', cls: 'status-low' }
-        : (state.animal.type === 'dry'
-          ? (sup.dcad < -250 ? { text: 'Çok Düşük!', cls: 'status-low' } : (sup.dcad > 100 ? { text: 'Yüksek (Anyonik?)', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' }))
-          : (sup.dcad < 200 ? { text: 'Düşük', cls: 'status-low' } : (sup.dcad > 450 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' })));
-
-      const rows = [
-        ['Kuru Madde Tüketimi (DMI)', 'kg/gün', req.dmiReq, sup.dm, 2, dmSt],
-        ...(isLact ? [['Fiziksel Doluluk DMI (NASEM Eq. 2-2)', 'kg/gün', req.dmiFill, sup.dm, 2, fillSt]] : []),
-        ['Net Enerji Laktasyon (NEl)', 'Mcal/gün', req.nelReq, sup.nel, 2, nelSt],
-        ['Metabolize Protein (MP)', 'g/gün', req.mpReq, sup.mp, 0, mpSt],
-        ['Ham Protein (CP)', 'g/gün', req.cpReq, sup.cp, 0, cpSt],
-        ['Mikrobiyal Protein (MiCP)', 'g/gün', req.rdpReq * 0.9, sup.micp, 0, evalBadge(sup.micp - req.rdpReq * 0.9, -120, 300)],
-        ['Rumen Bozunabilir Protein (RDP)', 'g/gün', req.rdpReq, sup.rdp, 0, rdpSt],
-        ['Kaba Yem NDF (min)', '% KM', req.forageNdfMin, sup.forageNdfPct, 1, fNdfSt],
-        ['Toplam NDF (min)', '% KM', req.ndfMin, sup.ndfPct, 1, ndfSt],
-        ['NFC (maks)', '% KM', req.nfcMax, sup.nfcPct, 1, nfcSt],
-        ['Ham Yağ / EE (maks)', '% KM', req.eeMax, sup.eePct, 2, eeSt],
-        ['Kalsiyum (Ca)', 'g/gün', req.caReq, sup.ca, 1, caSt],
-        ['Fosfor (P)', 'g/gün', req.pReq, sup.p, 1, pSt],
-        ['Ca / P Oranı (min 1,20)', 'oran', 1.2, sup.caPRatio, 2, capSt],
-        ['DCAD (Na+K−Cl−S)', 'mEq/kg', dcadTarget, sup.dcad, 0, dcadSt]
-      ];
+      const rows = buildBalanceRows(req, sup, isLact);
       document.getElementById('balance-tbody').innerHTML = rows.map(([name, unit, r, v, dec, st]) => {
         const diff = (v - r >= 0 ? '+' : '') + fmt(v - r, dec);
         const pct = r > 0 ? Math.round((v / r) * 100) : 0;
-        return `<tr class="hover:bg-slate-50/70">
-          <td class="py-2 px-2 font-medium text-slate-800">${name}</td>
-          <td class="py-2 px-2 text-right text-slate-500">${unit}</td>
-          <td class="py-2 px-2 text-right text-slate-600">${fmt(r, dec)}</td>
-          <td class="py-2 px-2 text-right font-bold text-[#0f172a]">${fmt(v, dec)}</td>
-          <td class="py-2 px-2 text-right text-slate-600">${diff}</td>
-          <td class="py-2 px-2 text-right font-semibold text-slate-700">%${pct}</td>
-          <td class="py-2 px-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${st.cls}">${st.text}</span></td>
+        return `<tr class="hover:bg-[#f0fdf7]">
+          <td class="py-2.5 px-2.5 font-medium text-slate-800">${name}</td>
+          <td class="py-2.5 px-2.5 text-right text-slate-500">${unit}</td>
+          <td class="py-2.5 px-2.5 text-right text-slate-600 tabular-nums">${fmt(r, dec)}</td>
+          <td class="py-2.5 px-2.5 text-right font-bold text-[#0f172a] tabular-nums">${fmt(v, dec)}</td>
+          <td class="py-2.5 px-2.5 text-right text-slate-600 tabular-nums">${diff}</td>
+          <td class="py-2.5 px-2.5 text-right font-semibold text-slate-700 tabular-nums">%${pct}</td>
+          <td class="py-2.5 px-2.5 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.text}</span></td>
         </tr>`;
       }).join('');
 
       // Academic analytical notes
-      const notes = [];
-      if (sup.nel - req.nelReq < -0.8) notes.push(`NEl açığı (${fmt(sup.nel - req.nelReq, 2)} Mcal/gün): yüksek enerjili tahıl veya nişasta kaynağı artırılmalıdır.`);
-      if (sup.nel - req.nelReq > 2.2) notes.push(`NEl fazlası (+${fmt(sup.nel - req.nelReq, 2)} Mcal/gün): konsantre yem payı optimize edilerek birim maliyet düşürülebilir.`);
-      if (sup.mp - req.mpReq < -95) notes.push(`MP açığı (${fmt(sup.mp - req.mpReq, 0)} g/gün): RUP içeriği yüksek protein kaynağı (soya, DDGS vb.) ilave edilmelidir.`);
-      if (sup.mp - req.mpReq > 220) notes.push(`MP fazlası (+${fmt(sup.mp - req.mpReq, 0)} g/gün): azot atılımını ve maliyeti azaltmak için protein düzeyi dengelenebilir.`);
-      if (sup.forageNdfPct < req.forageNdfMin) notes.push(`Kaba yem NDF düzeyi (%${fmt(sup.forageNdfPct, 1)}) eşik değerin (%${req.forageNdfMin}) altındadır; subakut rumen asidozu (SARA) riski artabilir.`);
-      if (sup.nfcPct > req.nfcMax) notes.push(`NFC oranı (%${fmt(sup.nfcPct, 1)}) üst sınırı (%${req.nfcMax}) aşmaktadır; rumen tamponlayıcı (NaHCO₃) ve yapısal lif kontrol edilmelidir.`);
-      if (sup.caPRatio < 1.2) notes.push(`Ca/P oranı (${fmt(sup.caPRatio, 2)}) önerilen minimum düzeyin (1,20) altındadır.`);
-      const bwScale = Math.max(0.5, (numOr(state.animal.bw, 650)) / 650);
-      const totalNpnKg = state.items.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea' || x.feedId === 'anionic_salt').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
-      const totalFatKg = state.items.filter(x => x.feedId === 'veg_oil' || x.feedId === 'bypass_fat').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
-      const npnSafeCap = req.dmiReq * 0.005;
-      if (totalNpnKg > npnSafeCap + 0.001) notes.push(`Yüksek üre/NPN (${fmt(totalNpnKg, 2)} kg/gün): güvenli üst sınır DMI'nin %0,5'i (${fmt(npnSafeCap, 3)} kg/gün); amonyak toksisitesi riskine dikkat edin.`);
-      if (totalFatKg > 0.50 * bwScale + 0.01) notes.push(`Yüksek ek yağ (${fmt(totalFatKg, 2)} kg/gün): toplam ek yağ ~${fmt(0.50 * bwScale, 2)} kg/gün üzerine çıktığında rumen lif sindirimi düşebilir.`);
-      if (sup.dm > 0.01 && sup.dcad < -150) notes.push(`Kritik düşük DCAD (${fmt(sup.dcad, 0)} mEq/kg KM): ağır metabolik asidoz riski! Güvenli geçiş dönemi aralığı −100 ile −150 mEq/kg KM arasındadır.`);
-      if (sup.dm > 0.01 && state.animal.type === 'dry' && sup.dcad > 100) notes.push(`Kuru dönemde yüksek DCAD (${fmt(sup.dcad, 0)} mEq/kg KM): doğum sonrası süt humması riski artabilir; anyonik rasyon değerlendirilmelidir.`);
-      if (sup.dm > 0.01 && sup.ndfPct < req.ndfMin) notes.push(`Toplam NDF (%${fmt(sup.ndfPct, 1)}) önerilen minimum düzeyin (%${req.ndfMin}) altındadır.`);
-      if (sup.dm > 0.01 && sup.rdp < req.rdpReq * 0.9) notes.push(`RDP açığı (${fmt(sup.rdp - req.rdpReq, 0)} g/gün): mikrobiyal protein sentezi sınırlanabilir.`);
-      if (sup.dm > 0.01 && sup.ca < req.caReq * 0.9) notes.push(`Kalsiyum (Ca) yetersiz (${fmt(sup.ca, 1)} / ${fmt(req.caReq, 1)} g/gün).`);
-      if (sup.dm > 0.01 && sup.p < req.pReq * 0.9) notes.push(`Fosfor (P) yetersiz (${fmt(sup.p, 1)} / ${fmt(req.pReq, 1)} g/gün).`);
-      for (const hn of getHerdAdvisoryNotes()) notes.push(hn);
-      if (isLact && req.leadFactor > 0) notes.push(`Güvenlik payı (%${req.leadFactor}) aktif: gereksinimler ${fmt(state.animal.milk, 1)} yerine ${fmt(req.targetMilk, 1)} kg/gün süt hedefi üzerinden hesaplandı.`);
-      if (isLact && sup.milkFromNel + 1.5 < req.targetMilk) notes.push(`Enerji sınırlaması: mevcut rasyon ${fmt(sup.milkFromNel, 1)} kg/gün süt üretimini desteklemektedir.`);
+      const notes = getAnalyticalNotes(req, sup, isLact);
 
       const overall = document.getElementById('overall-badge');
       if (notes.length === 0) {
         overall.textContent = 'Rasyon Dengeli (Optimal)';
-        overall.className = 'px-2.5 py-0.5 rounded text-xs font-bold status-ok';
+        overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-ok';
         document.getElementById('academic-notes').innerHTML = '<li>Tüm temel enerji (NEl), metabolize protein (MP), yapısal lif (NDF) ve makro mineral (Ca, P) kısıtları NASEM (2021) referans aralıkları içerisindedir.</li>';
       } else {
         overall.textContent = `${notes.length} Parametre İncelenmeli`;
-        overall.className = 'px-2.5 py-0.5 rounded text-xs font-bold status-high';
+        overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-high';
         document.getElementById('academic-notes').innerHTML = notes.map(n => `<li class="flex gap-2"><span class="text-[#059669] font-bold">▪</span><span>${n}</span></li>`).join('');
       }
 
@@ -2931,80 +3674,193 @@
       updateCharts(req, sup);
     }
 
-    // Zero-dependency offline HTML5 Canvas Chart engine (replaces Chart.js CDN)
+    // Zero-dependency offline HTML5 Canvas Chart engine (HiDPI crisp rendering)
     function drawBarChart(canvas, labels, vals, colors) {
       if (!canvas || !canvas.getContext) return;
       const parent = canvas.parentElement;
       const w = Math.max(260, parent ? parent.clientWidth : 480);
-      const h = Math.max(200, parent ? parent.clientHeight : 230);
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      const h = Math.max(240, parent ? parent.clientHeight : 272);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const pad = { top: 12, right: 44, bottom: 26, left: 48 };
-      const cw = w - pad.left - pad.right;
-      const ch = h - pad.top - pad.bottom;
-      const maxVal = Math.max(140, ...vals.map(v => Number(v) || 0));
-      const ticks = [0, 50, 100, Math.round(maxVal / 20) * 20];
+      const fontSans = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+      const pad = { top: 26, right: 52, bottom: 28, left: 52 };
+      const cw = Math.max(80, w - pad.left - pad.right);
+      const ch = Math.max(120, h - pad.top - pad.bottom);
+      const rawMax = Math.max(...vals.map(v => Number(v) || 0), 0);
+      const maxVal = Math.max(140, Math.ceil(rawMax / 25) * 25);
 
-      // Grid lines & x ticks
-      ctx.font = '500 10.5px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      for (const t of ticks) {
-        if (t > maxVal) continue;
-        const x = pad.left + (t / maxVal) * cw;
-        ctx.strokeStyle = t === 100 ? '#94a3b8' : '#e2e8f0';
-        ctx.lineWidth = t === 100 ? 1.2 : 1;
-        ctx.setLineDash(t === 100 ? [4, 3] : []);
-        ctx.beginPath();
-        ctx.moveTo(x, pad.top);
-        ctx.lineTo(x, pad.top + ch);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = t === 100 ? '#0f172a' : '#64748b';
-        ctx.fillText('%' + t, x, pad.top + ch + 6);
+      // Clean non-overlapping X-axis ticks
+      const ticks = [0, 50, 100];
+      if (maxVal >= 150) {
+        const step = maxVal > 300 ? 100 : 50;
+        for (let t = 150; t < maxVal; t += step) {
+          if (maxVal - t >= 25) ticks.push(t);
+        }
+        if (maxVal - ticks[ticks.length - 1] >= 25) ticks.push(maxVal);
+      } else if (maxVal - 100 >= 25) {
+        ticks.push(maxVal);
       }
 
-      // Horizontal bars
+      // Grid lines & X-axis labels (non-100 lines first)
+      ctx.font = `600 10.5px ${fontSans}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      let lastLabelX = -1e9;
+      for (const t of ticks) {
+        if (t > maxVal) continue;
+        const x = Math.round(pad.left + (t / maxVal) * cw) + 0.5;
+        if (t !== 100) {
+          ctx.strokeStyle = t === 0 ? '#cbd5e1' : '#e6eeea';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + ch);
+          ctx.stroke();
+        }
+        if (t === 100 || x - lastLabelX >= 36) {
+          ctx.fillStyle = t === 100 ? '#065f46' : '#64748b';
+          ctx.font = `${t === 100 ? '700' : '600'} 10.5px ${fontSans}`;
+          ctx.fillText('%' + t, x, pad.top + ch + 7);
+          lastLabelX = x;
+        }
+      }
+
+      // Horizontal bars with background tracks
       const n = labels.length;
       const rowH = ch / Math.max(1, n);
-      const barH = Math.min(22, rowH * 0.62);
+      const barH = Math.min(20, rowH * 0.58);
+      const barLayouts = [];
       for (let i = 0; i < n; i++) {
-        const y = pad.top + i * rowH + (rowH - barH) / 2;
+        const y = Math.round(pad.top + i * rowH + (rowH - barH) / 2);
         const v = Math.max(0, Number(vals[i]) || 0);
-        const bw = Math.max(2, (v / maxVal) * cw);
-        const r = Math.min(6, barH / 2, bw / 2);
+        const bw = Math.max(v > 0 ? 4 : 0, Math.min(cw, (v / maxVal) * cw));
+        const trackR = Math.min(6, barH / 2);
 
-        // Label
-        ctx.fillStyle = '#1e293b';
-        ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+        // Y-axis label
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 11.5px ${fontSans}`;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(labels[i], pad.left - 8, y + barH / 2);
+        ctx.fillText(labels[i], pad.left - 10, y + barH / 2);
 
-        // Rounded bar
-        ctx.fillStyle = colors[i] || '#10b981';
+        // Full-width subtle rounded track
+        ctx.fillStyle = '#eef3f0';
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
-        ctx.lineTo(pad.left + bw - r, y);
-        ctx.quadraticCurveTo(pad.left + bw, y, pad.left + bw, y + r);
-        ctx.lineTo(pad.left + bw, y + barH - r);
-        ctx.quadraticCurveTo(pad.left + bw, y + barH, pad.left + bw - r, y + barH);
+        ctx.lineTo(pad.left + cw - trackR, y);
+        ctx.quadraticCurveTo(pad.left + cw, y, pad.left + cw, y + trackR);
+        ctx.lineTo(pad.left + cw, y + barH - trackR);
+        ctx.quadraticCurveTo(pad.left + cw, y + barH, pad.left + cw - trackR, y + barH);
         ctx.lineTo(pad.left, y + barH);
         ctx.closePath();
         ctx.fill();
 
-        // Value text
-        ctx.fillStyle = '#334155';
-        ctx.font = '700 10.5px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('%' + Math.round(v), pad.left + bw + 6, y + barH / 2);
+        // Filled bar with subtle horizontal gradient & right-end rounded caps
+        if (bw > 0) {
+          const r = Math.min(6, barH / 2, bw / 2);
+          const baseCol = colors[i] || (v < 95 ? '#dc2626' : (v > 125 ? '#d97706' : '#10b981'));
+          const lightCol = v < 95 ? '#f87171' : (v > 125 ? '#fbbf24' : '#34d399');
+          const grad = ctx.createLinearGradient(pad.left, y, pad.left + bw, y);
+          grad.addColorStop(0, lightCol);
+          grad.addColorStop(1, baseCol);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + bw - r, y);
+          ctx.quadraticCurveTo(pad.left + bw, y, pad.left + bw, y + r);
+          ctx.lineTo(pad.left + bw, y + barH - r);
+          ctx.quadraticCurveTo(pad.left + bw, y + barH, pad.left + bw - r, y + barH);
+          ctx.lineTo(pad.left, y + barH);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        barLayouts.push({ y, bw, v });
+      }
+
+      // Crisp %100 reference line drawn over tracks/bars, BEFORE value labels
+      const x100 = Math.round(pad.left + (100 / maxVal) * cw) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = '#065f46';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x100, pad.top - 4);
+      ctx.lineTo(x100, pad.top + ch);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Top pill callout (%100 Hedef)
+      const badgeTxt = '%100 Hedef';
+      ctx.font = `700 10px ${fontSans}`;
+      const btw = ctx.measureText(badgeTxt).width;
+      const bwPill = Math.ceil(btw + 12);
+      const bhPill = 16;
+      const bx = Math.max(4, Math.min(w - bwPill - 4, Math.round(x100 - bwPill / 2)));
+      const by = 3;
+      const br = 8;
+      ctx.fillStyle = '#ecfdf5';
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + br, by);
+      ctx.lineTo(bx + bwPill - br, by);
+      ctx.quadraticCurveTo(bx + bwPill, by, bx + bwPill, by + br);
+      ctx.lineTo(bx + bwPill, by + bhPill - br);
+      ctx.quadraticCurveTo(bx + bwPill, by + bhPill, bx + bwPill - br, by + bhPill);
+      ctx.lineTo(bx + br, by + bhPill);
+      ctx.quadraticCurveTo(bx, by + bhPill, bx, by + bhPill - br);
+      ctx.lineTo(bx, by + br);
+      ctx.quadraticCurveTo(bx, by, bx + br, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#065f46';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeTxt, bx + bwPill / 2, by + bhPill / 2 + 0.5);
+      ctx.restore();
+
+      // Right-side semantic value labels drawn AFTER %100 dashed line with crisp pill backdrop
+      ctx.font = `700 11px ${fontSans}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (const b of barLayouts) {
+        const valTxt = '%' + Math.round(b.v);
+        const tw = ctx.measureText(valTxt).width;
+        const valX = Math.min(w - Math.ceil(tw) - 6, pad.left + b.bw + 7);
+        const cy = b.y + barH / 2;
+        const px = valX - 3;
+        const py = Math.round(cy - 7.5);
+        const pw = Math.ceil(tw) + 6;
+        const ph = 15;
+        const pr = 4;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(px + pr, py);
+        ctx.lineTo(px + pw - pr, py);
+        ctx.quadraticCurveTo(px + pw, py, px + pw, py + pr);
+        ctx.lineTo(px + pw, py + ph - pr);
+        ctx.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
+        ctx.lineTo(px + pr, py + ph);
+        ctx.quadraticCurveTo(px, py + ph, px, py + ph - pr);
+        ctx.lineTo(px, py + pr);
+        ctx.quadraticCurveTo(px, py, px + pr, py);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = b.v < 95 ? '#b91c1c' : (b.v > 125 ? '#b45309' : '#065f46');
+        ctx.fillText(valTxt, valX, cy + 0.5);
       }
     }
 
@@ -3012,32 +3868,35 @@
       if (!canvas || !canvas.getContext) return;
       const parent = canvas.parentElement;
       const w = Math.max(220, parent ? parent.clientWidth : 300);
-      const h = Math.max(200, parent ? parent.clientHeight : 230);
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      const h = Math.max(240, parent ? parent.clientHeight : 240);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const total = vals.reduce((a, b) => a + Math.max(0, Number(b) || 0), 0);
-      const legendH = 38;
+      const fontSans = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+      const cleanVals = vals.map(v => Math.max(0, Number(v) || 0));
+      const total = cleanVals.reduce((a, b) => a + b, 0);
+      const activeSliceCount = cleanVals.filter(v => v > 0).length;
+      const legendH = 52;
       const cx = w / 2;
-      const cy = (h - legendH) / 2 + 4;
-      const radius = Math.max(36, Math.min(w, h - legendH) * 0.42);
-      const innerR = radius * 0.58;
+      const cy = (h - legendH) / 2 + 2;
+      const radius = Math.max(40, Math.min(w - 24, h - legendH - 12) * 0.44);
+      const innerR = radius * 0.64;
 
       if (total <= 0) {
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#e6eeea';
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
       } else {
         let angle = -Math.PI / 2;
-        for (let i = 0; i < vals.length; i++) {
-          const v = Math.max(0, Number(vals[i]) || 0);
+        for (let i = 0; i < cleanVals.length; i++) {
+          const v = cleanVals[i];
           if (v <= 0) continue;
           const slice = (v / total) * Math.PI * 2;
           ctx.fillStyle = colors[i];
@@ -3046,9 +3905,11 @@
           ctx.arc(cx, cy, radius, angle, angle + slice);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          if (activeSliceCount > 1) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
           angle += slice;
         }
       }
@@ -3059,31 +3920,62 @@
       ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Center caption
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+      // High-contrast center readout
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('KM Payı', cx, cy - 5);
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 10px system-ui, -apple-system, sans-serif';
-      ctx.fillText('%100', cx, cy + 9);
+      if (total > 0) {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 15px ${fontSans}`;
+        ctx.fillText(`%${Math.round(cleanVals[0] || 0)}/${Math.round(cleanVals[1] || 0)}`, cx, cy - 6);
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 10.5px ${fontSans}`;
+        ctx.fillText('Kaba / Kesif', cx, cy + 11);
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.font = `700 12px ${fontSans}`;
+        ctx.fillText('Veri Yok', cx, cy);
+      }
 
-      // Legend bottom
-      const legY = h - 18;
-      ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
-      ctx.textBaseline = 'middle';
+      // Clean 3-column two-line legend (zero overlap even on narrow widths)
+      const legY = h - 22;
       const itemW = w / Math.max(1, labels.length);
       for (let i = 0; i < labels.length; i++) {
         const lx = i * itemW + itemW / 2;
-        const txt = `${labels[i]} %${fmt(vals[i], 0)}`;
-        const tw = ctx.measureText(txt).width;
-        const startX = lx - (tw + 14) / 2;
+        const lbl = labels[i];
+        ctx.font = `600 10.5px ${fontSans}`;
+        const tw = ctx.measureText(lbl).width;
+        const sw = 8;
+        const gap = 5;
+        const startX = lx - (sw + gap + tw) / 2;
+        const sy = legY - 13;
+        const sr = 2.5;
+
+        // Rounded swatch
         ctx.fillStyle = colors[i];
-        ctx.fillRect(startX, legY - 5, 10, 10);
-        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(startX + sr, sy);
+        ctx.lineTo(startX + sw - sr, sy);
+        ctx.quadraticCurveTo(startX + sw, sy, startX + sw, sy + sr);
+        ctx.lineTo(startX + sw, sy + sw - sr);
+        ctx.quadraticCurveTo(startX + sw, sy + sw, startX + sw - sr, sy + sw);
+        ctx.lineTo(startX + sr, sy + sw);
+        ctx.quadraticCurveTo(startX, sy + sw, startX, sy + sw - sr);
+        ctx.lineTo(startX, sy + sr);
+        ctx.quadraticCurveTo(startX, sy, startX + sr, sy);
+        ctx.closePath();
+        ctx.fill();
+
+        // Line 1: label
+        ctx.fillStyle = '#475569';
         ctx.textAlign = 'left';
-        ctx.fillText(txt, startX + 14, legY);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, startX + sw + gap, sy + sw / 2 + 0.5);
+
+        // Line 2: bold percentage value
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 11.5px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`%${fmt(cleanVals[i] || 0, 1)}`, lx, legY + 7);
       }
     }
 
@@ -3091,19 +3983,638 @@
     function updateCharts(req, sup) {
       const pct = (v, r) => r > 0 ? Math.round((v / r) * 100) : 0;
       const vals = [pct(sup.dm, req.dmiReq), pct(sup.nel, req.nelReq), pct(sup.mp, req.mpReq), pct(sup.rdp, req.rdpReq), pct(sup.ndfPct, req.ndfMin), pct(sup.ca, req.caReq), pct(sup.p, req.pReq)];
-      const colors = vals.map(v => v < 95 ? '#dc2626' : (v > 125 ? '#f59e0b' : '#10b981'));
+      const colors = vals.map(v => v < 95 ? '#dc2626' : (v > 125 ? '#d97706' : '#10b981'));
       const structData = [Number(sup.foragePct.toFixed(1)), Number(sup.concPct.toFixed(1)), Number(sup.minPct.toFixed(1))];
-      _lastChartData = { vals, colors, structData };
+      const structColors = ['#10b981', '#4f46e5', '#64748b'];
+      _lastChartData = { vals, colors, structData, structColors };
       const c1 = document.getElementById('chart-adequacy');
       const c2 = document.getElementById('chart-structure');
       drawBarChart(c1, ['DMI', 'NEl', 'MP', 'RDP', 'NDF', 'Ca', 'P'], vals, colors);
-      drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], structData, ['#10b981', '#4f46e5', '#94a3b8']);
+      drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], structData, structColors);
       chartAdeq = { resize: () => c1 && _lastChartData && drawBarChart(c1, ['DMI', 'NEl', 'MP', 'RDP', 'NDF', 'Ca', 'P'], _lastChartData.vals, _lastChartData.colors) };
-      chartStruct = { resize: () => c2 && _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, ['#10b981', '#4f46e5', '#94a3b8']) };
+      chartStruct = { resize: () => c2 && _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors) };
     }
     window.addEventListener('resize', () => {
       if (state.activeTab === 'summary') { chartAdeq && chartAdeq.resize(); chartStruct && chartStruct.resize(); }
     });
+
+    // Lab Analysis Override Helpers (all 118 base feeds + custom feeds)
+    let _activeLabFeedId = null;
+    function getDefaultLabValues(feed) {
+      if (!feed) return { vals: { ee: 0, ndfd: 0, na: 0, k: 0, cl: 0, s: 0 }, src: { ee: 'cat', ndfd: 'cat', elect: 'cat' } };
+      const base = BASE_FEED_MAP.get(feed.id);
+      if (base) {
+        return {
+          vals: { ee: base.ee, ndfd: base.ndfd, na: base.na, k: base.k, cl: base.cl, s: base.s },
+          src: {
+            ee: Object.prototype.hasOwnProperty.call(EE_EXACT, base.id) ? 'exact' : 'cat',
+            ndfd: Object.prototype.hasOwnProperty.call(CARB_EXACT, base.id) ? 'exact' : 'cat',
+            elect: Object.prototype.hasOwnProperty.call(ELECT_EXACT, base.id) ? 'exact' : 'cat'
+          }
+        };
+      }
+      const cat = feed.cat || (feed.isForage ? 'forage' : 'byproduct');
+      const e = ELECT_CAT[cat] || ELECT_CAT.byproduct;
+      const cb = CARB_CAT[cat] || CARB_CAT.byproduct;
+      const ee = EE_CAT[cat] ?? 2.5;
+      return {
+        vals: { ee, ndfd: cb.ndfd, na: e.na, k: e.k, cl: e.cl, s: e.s },
+        src: { ee: 'cat', ndfd: 'cat', elect: 'cat' }
+      };
+    }
+    function isLabEdited(feedId) {
+      const m = state.userLabOverrides && state.userLabOverrides[feedId];
+      return Boolean(m && Object.keys(m).length > 0);
+    }
+    function countLabOverrides() {
+      if (!state.userLabOverrides) return 0;
+      return Object.keys(state.userLabOverrides).filter(id => isLabEdited(id)).length;
+    }
+    function updateLabDcadPreview() {
+      const na = numOr(document.getElementById('lab-na').value, 0);
+      const k = numOr(document.getElementById('lab-k').value, 0);
+      const cl = numOr(document.getElementById('lab-cl').value, 0);
+      const s = numOr(document.getElementById('lab-s').value, 0);
+      const dcad = 435 * na + 256 * k - 282 * cl - 624 * s;
+      const el = document.getElementById('lab-dcad-preview');
+      if (el) el.textContent = `${dcad >= 0 ? '+' : ''}${fmt(dcad, 0)} mEq/kg KM`;
+    }
+    function openLabModal(feedId) {
+      const f = state.feeds.find(x => x.id === feedId);
+      if (!f) return;
+      _activeLabFeedId = f.id;
+      const def = getDefaultLabValues(f);
+      const isBase = BASE_FEED_IDS.has(f.id);
+      const inRationKg = state.items.filter(it => it.feedId === f.id).reduce((s, it) => s + Math.max(0, Number(it.kg) || 0), 0);
+      document.getElementById('lab-feed-name').textContent = f.name;
+      document.getElementById('lab-feed-meta').textContent = `${CAT_MAP[f.cat] || (f.isForage ? 'Kaba Yem' : 'Kesif Yem')} · KM %${fmt(f.dm, 0)} · HP %${fmt(f.cp, 1)} · NDF %${fmt(f.ndf, 1)}${isBase ? ' · Standart Veri Tabanı' : ' · Özel Yem'}`;
+      document.getElementById('lab-edited-pill').classList.toggle('hidden', !isLabEdited(f.id));
+      const inRationPill = document.getElementById('lab-in-ration-pill');
+      inRationPill.classList.toggle('hidden', inRationKg <= 0);
+      if (inRationKg > 0) inRationPill.textContent = `Rasyonda: ${fmt(inRationKg, 2)} kg/gün`;
+
+      const srcLabel = (s) => s === 'exact' ? 'Referans' : 'Kategori ort.';
+      for (const k of LAB_KEYS) {
+        const inp = document.getElementById('lab-' + k);
+        const defEl = document.getElementById('lab-' + k + '-def');
+        const lim = LAB_LIMITS[k];
+        if (inp) inp.value = Number.isFinite(Number(f[k])) ? Number(f[k]) : def.vals[k];
+        if (defEl) {
+          const srcKey = k === 'ee' ? 'ee' : (k === 'ndfd' ? 'ndfd' : 'elect');
+          const edited = Boolean(state.userLabOverrides && state.userLabOverrides[f.id] && state.userLabOverrides[f.id][k]);
+          defEl.textContent = `Varsayılan: ${fmt(def.vals[k], lim.dec)} % (${srcLabel(def.src[srcKey])})${edited ? ' · Düzenlendi' : ''}`;
+          defEl.className = `text-[10px] tabular-nums ${edited ? 'text-[#4f46e5] font-semibold' : 'text-slate-500'}`;
+        }
+      }
+      document.getElementById('btn-reset-lab').classList.toggle('hidden', !isBase && !isLabEdited(f.id));
+      document.getElementById('btn-reset-lab').disabled = !isLabEdited(f.id);
+      document.getElementById('btn-reset-lab').classList.toggle('opacity-50', !isLabEdited(f.id));
+      updateLabDcadPreview();
+      document.getElementById('lab-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('lab-ee').focus(), 40);
+    }
+    function closeLabModal() {
+      _activeLabFeedId = null;
+      document.getElementById('lab-modal').classList.add('hidden');
+    }
+
+    // Export Engine (Shared single source of truth for PDF Print, CSV, and Multi-Sheet Excel .xls)
+    const TYPE_LABELS = { lactating: 'Sağmal İnek', dry: 'Kuruda İnek', heifer: 'Gebe Düve' };
+    const STRESS_LABELS = { none: 'Yok', mild: 'Hafif', moderate: 'Orta', severe: 'Ağır' };
+    const COAT_LABELS = { clean: 'Temiz / Kuru', mud_lower: 'Çamurlu (alt kısım)', mud_wet: 'Çamurlu ve nemli', wet_matted: 'Islak / Keçeleşmiş' };
+
+    const downloadTextBlob = (filename, content, mimeType) => {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const csvSafeText = (s) => {
+      const str = String(s ?? '');
+      return /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+    };
+    const csvCell = (val, dec = 2) => {
+      const str = typeof val === 'number'
+        ? (Number.isFinite(val) ? val.toFixed(dec).replace('.', ',') : '')
+        : csvSafeText(val);
+      return /[;"\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    };
+    const xmlEsc = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
+
+    function buildExportData() {
+      const { req, sup } = calc();
+      const a = state.animal;
+      const br = BREEDS[a.breed] || BREEDS.holstein;
+      const isLact = a.type === 'lactating';
+      const heads = req.headCount || 1;
+      const now = new Date();
+      const dateIso = now.toISOString().slice(0, 10);
+      const dateTr = now.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+
+      const feedRows = state.items.map(it => {
+        const f = getFeed(it.feedId);
+        const kg = Math.max(0, Number(it.kg) || 0);
+        const dmPct = Number(f.dm) || 0;
+        const dmKg = kg * (dmPct / 100);
+        const sharePct = sup.dm > 0 ? (dmKg / sup.dm) * 100 : 0;
+        const price = Number(f.price) || 0;
+        const freight = Number(f.freight) || 0;
+        const dayFeedCost1 = kg * price;
+        const dayFreightCost1 = kg * freight;
+        const dayCost1 = dayFeedCost1 + dayFreightCost1;
+        const grpDayKg = kg * heads;
+        const grpMonthKg = grpDayKg * 30;
+        const grpDayCost = dayCost1 * heads;
+        const grpMonthCost = grpDayCost * 30;
+        return {
+          id: f.id,
+          name: f.name,
+          classLabel: feedTag(f).txt,
+          catLabel: CAT_MAP[f.cat] || feedTag(f).txt,
+          labEdited: isLabEdited(f.id),
+          dmPct,
+          kgHead: kg,
+          dmHead: dmKg,
+          sharePct,
+          grpDayKg,
+          grpMonthKg,
+          grpMonthTon: grpMonthKg / 1000,
+          price,
+          freight,
+          dayCostHead: dayCost1,
+          grpDayFeedCost: dayFeedCost1 * heads,
+          grpDayFreightCost: dayFreightCost1 * heads,
+          grpDayCost,
+          grpMonthCost
+        };
+      });
+
+      const balanceRows = buildBalanceRows(req, sup, isLact).map(([name, unit, r, v, dec, st]) => ({
+        name, unit, reqVal: r, supVal: v, diff: v - r, pct: r > 0 ? Math.round((v / r) * 100) : 0, dec, status: st.text, cls: st.cls
+      }));
+      const notes = getAnalyticalNotes(req, sup, isLact);
+
+      const labRows = state.feeds
+        .filter(f => isLabEdited(f.id))
+        .map(f => {
+          const flags = state.userLabOverrides[f.id] || {};
+          const def = getDefaultLabValues(f);
+          const dcad = 435 * numOr(f.na, 0) + 256 * numOr(f.k, 0) - 282 * numOr(f.cl, 0) - 624 * numOr(f.s, 0);
+          return {
+            id: f.id,
+            name: f.name,
+            inRation: state.items.some(it => it.feedId === f.id && (Number(it.kg) || 0) > 0),
+            editedKeys: Object.keys(flags).filter(k => flags[k]).map(k => k.toUpperCase()).join(', '),
+            ee: numOr(f.ee, def.vals.ee),
+            ndfd: numOr(f.ndfd, def.vals.ndfd),
+            na: numOr(f.na, def.vals.na),
+            k: numOr(f.k, def.vals.k),
+            cl: numOr(f.cl, def.vals.cl),
+            s: numOr(f.s, def.vals.s),
+            dcad
+          };
+        });
+
+      const totals = {
+        kgHead: sup.asFed,
+        dmHead: sup.dm,
+        grpDayKg: sup.asFed * heads,
+        grpMonthKg: sup.asFed * heads * 30,
+        grpMonthTon: (sup.asFed * heads * 30) / 1000,
+        dayCostHead: sup.cost,
+        grpDayFeedCost: sup.feedCost * heads,
+        grpDayFreightCost: sup.freightCost * heads,
+        grpDayCost: sup.cost * heads,
+        grpMonthCost: sup.cost * heads * 30,
+        costPerDm: sup.dm > 0 ? sup.cost / sup.dm : 0,
+        costPerMilk: (isLact && Number(a.milk) > 0) ? sup.cost / Number(a.milk) : 0
+      };
+
+      const animalSummary = [
+        ['Tip', TYPE_LABELS[a.type] || a.type],
+        ['Irk', br.label],
+        ['Canlı Ağırlık', `${fmt(numOr(a.bw, br.bw), 0)} kg`],
+        ['Yaş / Laktasyon No', `${fmt(numOr(a.age, 54), 0)} ay / ${a.lactNo || 3}. lakt.`],
+        ['Sağım Günü (DIM) / Gebelik', `${fmt(numOr(a.dim, 0), 0)} gün / ${fmt(numOr(a.preg, 0), 0)} gün`],
+        ['Kondisyon Puanı (BCS)', fmt(numOr(a.bcs, 3), 2)],
+        ['Süt Verimi (Baz / Hedef)', isLact ? `${fmt(numOr(a.milk, 0), 1)} / ${fmt(req.targetMilk, 1)} kg/gün` : '0 kg/gün (Süt dışı)'],
+        ['Süt İçeriği (Y / P / L)', `%${fmt(numOr(a.fat, br.fat), 1)} / %${fmt(numOr(a.prot, br.prot), 1)} / %${fmt(numOr(a.lac, br.lac), 1)}`],
+        ['Grup Büyüklüğü', `${heads} baş`],
+        ['Güvenlik Payı (Lead Factor)', `%${fmt(req.leadFactor, 0)}`],
+        ['Ortam / Sıcaklık Stresi', `${fmt(numOr(a.temp, 20), 0)} °C · ${STRESS_LABELS[a.stress] || 'Yok'}${a.nightCooling ? ' (Gece serinletme)' : ''}`],
+        ['Deri / Otlama', `${COAT_LABELS[a.coatCond] || 'Temiz'}${a.grazing ? ` · Mera (${numOr(a.grazeDist, 0)}m × ${numOr(a.grazeTrips, 0)} tur)` : ' · Ahır içi'}`]
+      ];
+
+      return { req, sup, isLact, heads, dateIso, dateTr, feedRows, balanceRows, notes, labRows, totals, animalSummary };
+    }
+
+    function buildPrintReport() {
+      const container = document.getElementById('print-report');
+      if (!container) return;
+      const d = buildExportData();
+      const prBadgeCls = (cls) => cls === 'status-ok' ? 'pr-ok' : (cls === 'status-low' ? 'pr-low' : 'pr-high');
+      const labSection = d.labRows.length > 0 ? `
+        <div class="pr-section">
+          <h2 class="pr-h2">Düzenlenmiş Laboratuvar Analizleri (${d.labRows.length} Yem)</h2>
+          <table class="pr-table">
+            <thead>
+              <tr>
+                <th>Yem Adı</th>
+                <th>Düzenlenen Alanlar</th>
+                <th class="num">EE %</th>
+                <th class="num">NDFD %</th>
+                <th class="num">Na %</th>
+                <th class="num">K %</th>
+                <th class="num">Cl %</th>
+                <th class="num">S %</th>
+                <th class="num">DCAD</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.labRows.map(r => `<tr>
+                <td>${esc(r.name)}${r.inRation ? ' ★' : ''}</td>
+                <td>${esc(r.editedKeys)}</td>
+                <td class="num">${fmt(r.ee, 1)}</td>
+                <td class="num">${fmt(r.ndfd, 1)}</td>
+                <td class="num">${fmt(r.na, 2)}</td>
+                <td class="num">${fmt(r.k, 2)}</td>
+                <td class="num">${fmt(r.cl, 2)}</td>
+                <td class="num">${fmt(r.s, 2)}</td>
+                <td class="num">${fmt(r.dcad, 0)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '';
+
+      container.innerHTML = `
+        <div class="pr-header">
+          <div>
+            <h1 class="pr-title">Süt Sığırı Rasyon Özeti ve Grup Yem Listesi</h1>
+            <p class="pr-sub">NASEM (2021) Temelli Besin Madde Gereksinim, Denge ve Maliyet Raporu</p>
+          </div>
+          <div class="pr-meta">
+            <div><strong>Tarih:</strong> ${esc(d.dateTr)}</div>
+            <div><strong>Grup:</strong> ${d.heads} baş · <strong>Dönem:</strong> ${esc(TYPE_LABELS[state.animal.type] || state.animal.type)}</div>
+            <div><strong>Durum:</strong> ${d.notes.length === 0 ? 'Dengeli (Optimal)' : `${d.notes.length} Parametre İncelenmeli`}</div>
+          </div>
+        </div>
+
+        <div class="pr-section">
+          <h2 class="pr-h2">1. Hayvan, Grup ve Ortam Profili</h2>
+          <div class="pr-grid">
+            ${d.animalSummary.map(([k, v]) => `<div class="pr-kv"><div class="pr-kv-k">${esc(k)}</div><div class="pr-kv-v">${esc(v)}</div></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="pr-section">
+          <h2 class="pr-h2">2. Özet Göstergeler ve Grup Maliyeti</h2>
+          <div class="pr-grid-5">
+            <div class="pr-kv"><div class="pr-kv-k">KM Tüketimi (DMI)</div><div class="pr-kv-v">${fmt(d.sup.dm, 2)} kg/gün</div><div class="pr-kv-s">Hedef: ${fmt(d.req.dmiReq, 2)} kg${d.isLact ? ` · Doluluk: ${fmt(d.req.dmiFill, 2)}` : ''}</div></div>
+            <div class="pr-kv"><div class="pr-kv-k">NEl Arzı / Hedef</div><div class="pr-kv-v">${fmt(d.sup.nel, 2)} / ${fmt(d.req.nelReq, 2)}</div><div class="pr-kv-s">Desteklenen süt: ${d.isLact ? fmt(d.sup.milkFromNel, 1) + ' kg' : '—'}</div></div>
+            <div class="pr-kv"><div class="pr-kv-k">MP Arzı / Hedef</div><div class="pr-kv-v">${fmt(d.sup.mp, 0)} / ${fmt(d.req.mpReq, 0)} g</div><div class="pr-kv-s">Desteklenen süt: ${d.isLact ? fmt(d.sup.milkFromMp, 1) + ' kg' : '—'}</div></div>
+            <div class="pr-kv"><div class="pr-kv-k">Günlük Grup Maliyeti (${d.heads} baş)</div><div class="pr-kv-v">${fmt(d.totals.grpDayCost, 2)} ₺</div><div class="pr-kv-s">Yem: ${fmt(d.totals.grpDayFeedCost, 0)} ₺ · Nakl: ${fmt(d.totals.grpDayFreightCost, 0)} ₺</div></div>
+            <div class="pr-kv"><div class="pr-kv-k">Aylık Grup Maliyeti (30g)</div><div class="pr-kv-v">${fmt(d.totals.grpMonthCost, 0)} ₺</div><div class="pr-kv-s">1 baş: ${fmt(d.totals.dayCostHead, 2)} ₺/g · KM: ${fmt(d.totals.costPerDm, 2)} ₺</div></div>
+          </div>
+          <div style="margin-top:4px;font-size:8px;color:#334155;">
+            <strong>Kaba / Kesif (% KM):</strong> %${fmt(d.sup.foragePct, 1)} / %${fmt(d.sup.concPct, 1)} &nbsp;|&nbsp;
+            <strong>Diyet HP:</strong> %${fmt(d.sup.cpPct, 2)} KM &nbsp;|&nbsp;
+            <strong>Enerji Yoğunluğu:</strong> ${fmt(d.sup.nelDensity, 2)} Mcal/kg KM &nbsp;|&nbsp;
+            <strong>₺/kg Süt:</strong> ${d.totals.costPerMilk > 0 ? fmt(d.totals.costPerMilk, 2) + ' ₺' : '—'} &nbsp;|&nbsp;
+            <strong>Toplam Günlük TMR:</strong> ${fmt(d.totals.grpDayKg, 1)} kg/gün &nbsp;|&nbsp;
+            <strong>Aylık TMR:</strong> ${fmt(d.totals.grpMonthTon, 2)} ton/30 gün
+          </div>
+        </div>
+
+        <div class="pr-section-table">
+          <h2 class="pr-h2">3. Grup Günlük ve Aylık (30 Gün) Yem Listesi / TMR Tartım Tablosu</h2>
+          <table class="pr-table">
+            <thead>
+              <tr>
+                <th>Sınıf</th>
+                <th>Yem Maddesi</th>
+                <th class="num">KM %</th>
+                <th class="num">HB/baş (kg)</th>
+                <th class="num">KM/baş (kg)</th>
+                <th class="num">Pay (%KM)</th>
+                <th class="num">Grup/gün (kg)</th>
+                <th class="num">Grup/30g (kg)</th>
+                <th class="num">Grup/30g (ton)</th>
+                <th class="num">Fiyat (₺/kg)</th>
+                <th class="num">Nakl. (₺/kg)</th>
+                <th class="num">Tutar/gün (₺)</th>
+                <th class="num">Tutar/30g (₺)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.feedRows.map(r => `<tr>
+                <td>${esc(r.classLabel)}</td>
+                <td>${esc(r.name)}${r.labEdited ? ' [Lab]' : ''}</td>
+                <td class="num">${fmt(r.dmPct, 0)}</td>
+                <td class="num">${fmt(r.kgHead, 2)}</td>
+                <td class="num">${fmt(r.dmHead, 2)}</td>
+                <td class="num">%${fmt(r.sharePct, 1)}</td>
+                <td class="num"><strong>${fmt(r.grpDayKg, 1)}</strong></td>
+                <td class="num">${fmt(r.grpMonthKg, 0)}</td>
+                <td class="num">${fmt(r.grpMonthTon, 3)}</td>
+                <td class="num">${fmt(r.price, 2)}</td>
+                <td class="num">${fmt(r.freight, 2)}</td>
+                <td class="num">${fmt(r.grpDayCost, 2)}</td>
+                <td class="num">${fmt(r.grpMonthCost, 0)}</td>
+              </tr>`).join('')}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">TOPLAM (${d.heads} baş)</td>
+                <td class="num">${fmt(d.totals.kgHead, 2)}</td>
+                <td class="num">${fmt(d.totals.dmHead, 2)}</td>
+                <td class="num">%100,0</td>
+                <td class="num">${fmt(d.totals.grpDayKg, 1)}</td>
+                <td class="num">${fmt(d.totals.grpMonthKg, 0)}</td>
+                <td class="num">${fmt(d.totals.grpMonthTon, 3)}</td>
+                <td class="num">—</td>
+                <td class="num">${fmt(d.totals.grpDayFreightCost, 0)} ₺</td>
+                <td class="num">${fmt(d.totals.grpDayCost, 2)}</td>
+                <td class="num">${fmt(d.totals.grpMonthCost, 0)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="pr-section-table">
+          <h2 class="pr-h2">4. Besin Madde Gereksinim ve Denge Tablosu</h2>
+          <table class="pr-table">
+            <thead>
+              <tr>
+                <th>Parametre</th>
+                <th class="num">Birim</th>
+                <th class="num">Gereksinim / Sınır</th>
+                <th class="num">Rasyon Arzı</th>
+                <th class="num">Fark</th>
+                <th class="num">Karşılama (%)</th>
+                <th class="ctr">Değerlendirme</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.balanceRows.map(r => `<tr>
+                <td>${esc(r.name)}</td>
+                <td class="num">${esc(r.unit)}</td>
+                <td class="num">${fmt(r.reqVal, r.dec)}</td>
+                <td class="num"><strong>${fmt(r.supVal, r.dec)}</strong></td>
+                <td class="num">${r.diff >= 0 ? '+' : ''}${fmt(r.diff, r.dec)}</td>
+                <td class="num">%${r.pct}</td>
+                <td class="ctr"><span class="pr-badge ${prBadgeCls(r.cls)}">${esc(r.status)}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pr-section">
+          <h2 class="pr-h2">5. Analitik Değerlendirme Notları</h2>
+          <div class="pr-notes">
+            ${d.notes.length === 0
+              ? '<div>Tüm temel enerji (NEl), metabolize protein (MP), yapısal lif (NDF) ve makro mineral (Ca, P) kısıtları NASEM (2021) referans aralıkları içerisindedir.</div>'
+              : `<ul>${d.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`}
+          </div>
+        </div>
+
+        ${labSection}
+
+        <div class="pr-footer">
+          <span>NASEM (2021) temel denklemleri kullanılarak üretilmiştir; bağımsız karar destek ve eğitim raporudur.</span>
+          <span>Oluşturulma: ${esc(d.dateTr)}</span>
+        </div>
+      `;
+    }
+
+    function exportRationCsv() {
+      const d = buildExportData();
+      const lines = [];
+      const row = (...cells) => lines.push(cells.join(';'));
+
+      row(csvCell('SÜT SIĞIRI RASYON ÖZETİ VE GRUP YEM LİSTESİ (NASEM 2021)'));
+      row(csvCell('Oluşturulma Tarihi'), csvCell(d.dateTr));
+      row(csvCell('Grup Büyüklüğü (baş)'), csvCell(d.heads, 0));
+      row();
+
+      row(csvCell('1. HAYVAN, GRUP VE ORTAM BİLGİLERİ'));
+      row(csvCell('Parametre'), csvCell('Değer'));
+      for (const [k, v] of d.animalSummary) row(csvCell(k), csvCell(v));
+      row();
+
+      row(csvCell('2. ÖZET PERFORMANS VE MALİYET'));
+      row(csvCell('Gösterge'), csvCell('Değer'), csvCell('Birim'));
+      row(csvCell('KM Tüketimi (DMI) Arz'), csvCell(d.sup.dm, 2), csvCell('kg/gün'));
+      row(csvCell('KM Tüketimi (DMI) Hedef'), csvCell(d.req.dmiReq, 2), csvCell('kg/gün'));
+      if (d.isLact) row(csvCell('Fiziksel Doluluk DMI (Eq. 2-2)'), csvCell(d.req.dmiFill, 2), csvCell('kg/gün'));
+      row(csvCell('NEl Arzı / Hedef'), csvCell(`${fmt(d.sup.nel, 2)} / ${fmt(d.req.nelReq, 2)}`), csvCell('Mcal/gün'));
+      row(csvCell('MP Arzı / Hedef'), csvCell(`${fmt(d.sup.mp, 0)} / ${fmt(d.req.mpReq, 0)}`), csvCell('g/gün'));
+      if (d.isLact) {
+        row(csvCell('NEl Destekli Süt'), csvCell(d.sup.milkFromNel, 1), csvCell('kg/gün'));
+        row(csvCell('MP Destekli Süt'), csvCell(d.sup.milkFromMp, 1), csvCell('kg/gün'));
+      }
+      row(csvCell('Kaba / Kesif Oranı'), csvCell(`%${fmt(d.sup.foragePct, 1)} / %${fmt(d.sup.concPct, 1)}`), csvCell('% KM'));
+      row(csvCell('Diyet HP'), csvCell(d.sup.cpPct, 2), csvCell('% KM'));
+      row(csvCell('Enerji Yoğunluğu'), csvCell(d.sup.nelDensity, 2), csvCell('Mcal/kg KM'));
+      row(csvCell('Günlük 1 Baş Maliyet'), csvCell(d.totals.dayCostHead, 2), csvCell('TL/baş/gün'));
+      row(csvCell('Günlük Grup Yem Maliyeti'), csvCell(d.totals.grpDayFeedCost, 2), csvCell('TL/gün'));
+      row(csvCell('Günlük Grup Nakliye Maliyeti'), csvCell(d.totals.grpDayFreightCost, 2), csvCell('TL/gün'));
+      row(csvCell('Günlük Grup Toplam Maliyet'), csvCell(d.totals.grpDayCost, 2), csvCell('TL/gün'));
+      row(csvCell('Aylık Grup Toplam Maliyet (30 gün)'), csvCell(d.totals.grpMonthCost, 2), csvCell('TL/ay'));
+      row(csvCell('KM Başına Maliyet'), csvCell(d.totals.costPerDm, 2), csvCell('TL/kg KM'));
+      if (d.totals.costPerMilk > 0) row(csvCell('Süt Başına Maliyet'), csvCell(d.totals.costPerMilk, 2), csvCell('TL/kg süt'));
+      row();
+
+      row(csvCell(`3. GRUP GÜNLÜK VE AYLIK (30 GÜN) YEM LİSTESİ (${d.heads} BAŞ)`));
+      row(
+        csvCell('Sınıf'), csvCell('Kategori'), csvCell('Yem Maddesi'), csvCell('Lab Analizi'),
+        csvCell('KM (%)'), csvCell('HB/baş (kg/gün)'), csvCell('KM/baş (kg/gün)'), csvCell('Pay (% KM)'),
+        csvCell('Grup Günlük (kg/gün)'), csvCell('Grup Aylık 30g (kg/ay)'), csvCell('Grup Aylık 30g (ton/ay)'),
+        csvCell('Birim Fiyat (TL/kg)'), csvCell('Nakliye (TL/kg)'), csvCell('1 Baş Tutar (TL/gün)'),
+        csvCell('Grup Günlük Tutar (TL/gün)'), csvCell('Grup Aylık 30g Tutar (TL/ay)')
+      );
+      for (const r of d.feedRows) {
+        row(
+          csvCell(r.classLabel), csvCell(r.catLabel), csvCell(r.name), csvCell(r.labEdited ? 'Evet' : 'Hayır'),
+          csvCell(r.dmPct, 1), csvCell(r.kgHead, 2), csvCell(r.dmHead, 2), csvCell(r.sharePct, 1),
+          csvCell(r.grpDayKg, 2), csvCell(r.grpMonthKg, 1), csvCell(r.grpMonthTon, 3),
+          csvCell(r.price, 2), csvCell(r.freight, 2), csvCell(r.dayCostHead, 2),
+          csvCell(r.grpDayCost, 2), csvCell(r.grpMonthCost, 2)
+        );
+      }
+      row(
+        csvCell('TOPLAM'), csvCell(''), csvCell(`${d.heads} Baş`), csvCell(''),
+        csvCell(''), csvCell(d.totals.kgHead, 2), csvCell(d.totals.dmHead, 2), csvCell(100, 1),
+        csvCell(d.totals.grpDayKg, 2), csvCell(d.totals.grpMonthKg, 1), csvCell(d.totals.grpMonthTon, 3),
+        csvCell(''), csvCell(d.totals.grpDayFreightCost, 2), csvCell(d.totals.dayCostHead, 2),
+        csvCell(d.totals.grpDayCost, 2), csvCell(d.totals.grpMonthCost, 2)
+      );
+      row();
+
+      row(csvCell('4. BESİN MADDE GEREKSİNİM VE DENGE TABLOSU'));
+      row(csvCell('Parametre'), csvCell('Birim'), csvCell('Gereksinim / Sınır'), csvCell('Rasyon Arzı'), csvCell('Fark'), csvCell('Karşılama (%)'), csvCell('Değerlendirme'));
+      for (const r of d.balanceRows) {
+        row(csvCell(r.name), csvCell(r.unit), csvCell(r.reqVal, r.dec), csvCell(r.supVal, r.dec), csvCell(r.diff, r.dec), csvCell(r.pct, 0), csvCell(r.status));
+      }
+      row();
+
+      row(csvCell('5. ANALİTİK DEĞERLENDİRME NOTLARI'));
+      if (d.notes.length === 0) {
+        row(csvCell('Tüm temel kısıtlar NASEM (2021) referans aralıkları içerisindedir.'));
+      } else {
+        for (const n of d.notes) row(csvCell(n));
+      }
+
+      if (d.labRows.length > 0) {
+        row();
+        row(csvCell('6. DÜZENLENMİŞ LABORATUVAR ANALİZLERİ (KM BAZLI)'));
+        row(csvCell('Yem Maddesi'), csvCell('Rasyonda'), csvCell('Düzenlenen Alanlar'), csvCell('EE (%)'), csvCell('NDFD (%)'), csvCell('Na (%)'), csvCell('K (%)'), csvCell('Cl (%)'), csvCell('S (%)'), csvCell('DCAD (mEq/kg)'));
+        for (const r of d.labRows) {
+          row(csvCell(r.name), csvCell(r.inRation ? 'Evet' : 'Hayır'), csvCell(r.editedKeys), csvCell(r.ee, 1), csvCell(r.ndfd, 1), csvCell(r.na, 2), csvCell(r.k, 2), csvCell(r.cl, 2), csvCell(r.s, 2), csvCell(r.dcad, 0));
+        }
+      }
+
+      const filename = `rasyon_ozeti_ve_yem_listesi_${d.dateIso}.csv`;
+      downloadTextBlob(filename, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+      toast(`CSV indirildi (${filename}).`);
+    }
+
+    function exportRationExcel() {
+      const d = buildExportData();
+      const sCell = (val, style = '') => {
+        const st = style ? ` ss:StyleID="${style}"` : '';
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          return `<Cell${st}><Data ss:Type="Number">${val}</Data></Cell>`;
+        }
+        return `<Cell${st}><Data ss:Type="String">${xmlEsc(csvSafeText(val))}</Data></Cell>`;
+      };
+      const sRow = (cells) => `<Row>${cells.join('')}</Row>`;
+      const rNum = (n, dec) => Number((Number.isFinite(n) ? n : 0).toFixed(dec));
+
+      const sheet1Rows = [
+        sRow([sCell('SÜT SIĞIRI RASYON ÖZETİ (NASEM 2021)', 'title')]),
+        sRow([sCell(`Oluşturulma: ${d.dateTr} · Grup: ${d.heads} baş`, 'sub')]),
+        sRow([]),
+        sRow([sCell('Hayvan / Ortam Parametresi', 'hdr'), sCell('Değer', 'hdr')]),
+        ...d.animalSummary.map(([k, v]) => sRow([sCell(k, 'lbl'), sCell(v)])),
+        sRow([]),
+        sRow([sCell('Özet Gösterge', 'hdr'), sCell('Değer', 'hdr'), sCell('Birim', 'hdr')]),
+        sRow([sCell('KM Tüketimi (DMI) Arz', 'lbl'), sCell(rNum(d.sup.dm, 2), 'num2'), sCell('kg/gün')]),
+        sRow([sCell('KM Tüketimi (DMI) Hedef', 'lbl'), sCell(rNum(d.req.dmiReq, 2), 'num2'), sCell('kg/gün')]),
+        ...(d.isLact ? [sRow([sCell('Fiziksel Doluluk DMI (Eq. 2-2)', 'lbl'), sCell(rNum(d.req.dmiFill, 2), 'num2'), sCell('kg/gün')])] : []),
+        sRow([sCell('Günlük 1 Baş Maliyet', 'lbl'), sCell(rNum(d.totals.dayCostHead, 2), 'num2'), sCell('TL/gün')]),
+        sRow([sCell(`Günlük Grup Maliyeti (${d.heads} baş)`, 'lbl'), sCell(rNum(d.totals.grpDayCost, 2), 'num2'), sCell('TL/gün')]),
+        sRow([sCell(`Aylık Grup Maliyeti (30 gün)`, 'lbl'), sCell(rNum(d.totals.grpMonthCost, 2), 'num2'), sCell('TL/ay')]),
+        sRow([sCell('KM Başına Maliyet', 'lbl'), sCell(rNum(d.totals.costPerDm, 2), 'num2'), sCell('TL/kg KM')]),
+        ...(d.totals.costPerMilk > 0 ? [sRow([sCell('Süt Başına Maliyet', 'lbl'), sCell(rNum(d.totals.costPerMilk, 2), 'num2'), sCell('TL/kg süt')])] : []),
+        sRow([]),
+        sRow([sCell('Besin Madde Parametresi', 'hdr'), sCell('Birim', 'hdr'), sCell('Gereksinim / Sınır', 'hdr'), sCell('Rasyon Arzı', 'hdr'), sCell('Fark', 'hdr'), sCell('Karşılama (%)', 'hdr'), sCell('Değerlendirme', 'hdr')]),
+        ...d.balanceRows.map(r => sRow([
+          sCell(r.name, 'lbl'), sCell(r.unit), sCell(rNum(r.reqVal, r.dec), r.dec === 0 ? 'num0' : 'num2'),
+          sCell(rNum(r.supVal, r.dec), r.dec === 0 ? 'num0' : 'num2'), sCell(rNum(r.diff, r.dec), r.dec === 0 ? 'num0' : 'num2'),
+          sCell(r.pct, 'num0'), sCell(r.status)
+        ])),
+        sRow([]),
+        sRow([sCell('Analitik Değerlendirme Notları', 'hdr')]),
+        ...(d.notes.length === 0
+          ? [sRow([sCell('Tüm temel kısıtlar NASEM (2021) referans aralıkları içerisindedir.')])]
+          : d.notes.map(n => sRow([sCell(n)])))
+      ];
+
+      const sheet2Rows = [
+        sRow([sCell(`GRUP GÜNLÜK VE AYLIK (30 GÜN) YEM LİSTESİ — ${d.heads} BAŞ`, 'title')]),
+        sRow([sCell(`Oluşturulma: ${d.dateTr}`, 'sub')]),
+        sRow([]),
+        sRow([
+          sCell('Sınıf', 'hdr'), sCell('Kategori', 'hdr'), sCell('Yem Maddesi', 'hdr'), sCell('Lab', 'hdr'),
+          sCell('KM (%)', 'hdr'), sCell('HB/baş (kg)', 'hdr'), sCell('KM/baş (kg)', 'hdr'), sCell('Pay (%KM)', 'hdr'),
+          sCell('Grup/gün (kg)', 'hdr'), sCell('Grup/30g (kg)', 'hdr'), sCell('Grup/30g (ton)', 'hdr'),
+          sCell('Fiyat (TL/kg)', 'hdr'), sCell('Nakliye (TL/kg)', 'hdr'), sCell('1 Baş (TL/gün)', 'hdr'),
+          sCell('Grup (TL/gün)', 'hdr'), sCell('Grup (TL/30g)', 'hdr')
+        ]),
+        ...d.feedRows.map(r => sRow([
+          sCell(r.classLabel), sCell(r.catLabel), sCell(r.name, 'lbl'), sCell(r.labEdited ? 'Evet' : ''),
+          sCell(rNum(r.dmPct, 1), 'num1'), sCell(rNum(r.kgHead, 2), 'num2'), sCell(rNum(r.dmHead, 2), 'num2'), sCell(rNum(r.sharePct, 1), 'num1'),
+          sCell(rNum(r.grpDayKg, 2), 'num2'), sCell(rNum(r.grpMonthKg, 1), 'num1'), sCell(rNum(r.grpMonthTon, 3), 'num3'),
+          sCell(rNum(r.price, 2), 'num2'), sCell(rNum(r.freight, 2), 'num2'), sCell(rNum(r.dayCostHead, 2), 'num2'),
+          sCell(rNum(r.grpDayCost, 2), 'num2'), sCell(rNum(r.grpMonthCost, 2), 'num2')
+        ])),
+        sRow([
+          sCell('TOPLAM', 'tot'), sCell('', 'tot'), sCell(`${d.heads} Baş`, 'tot'), sCell('', 'tot'),
+          sCell('', 'tot'), sCell(rNum(d.totals.kgHead, 2), 'totNum2'), sCell(rNum(d.totals.dmHead, 2), 'totNum2'), sCell(100, 'totNum1'),
+          sCell(rNum(d.totals.grpDayKg, 2), 'totNum2'), sCell(rNum(d.totals.grpMonthKg, 1), 'totNum1'), sCell(rNum(d.totals.grpMonthTon, 3), 'totNum3'),
+          sCell('', 'tot'), sCell(rNum(d.totals.grpDayFreightCost, 2), 'totNum2'), sCell(rNum(d.totals.dayCostHead, 2), 'totNum2'),
+          sCell(rNum(d.totals.grpDayCost, 2), 'totNum2'), sCell(rNum(d.totals.grpMonthCost, 2), 'totNum2')
+        ])
+      ];
+
+      const sheet3Rows = [
+        sRow([sCell('DÜZENLENMİŞ LABORATUVAR ANALİZLERİ (KM BAZLI)', 'title')]),
+        sRow([]),
+        sRow([sCell('Yem Maddesi', 'hdr'), sCell('Rasyonda', 'hdr'), sCell('Düzenlenen Alanlar', 'hdr'), sCell('EE (%)', 'hdr'), sCell('NDFD (%)', 'hdr'), sCell('Na (%)', 'hdr'), sCell('K (%)', 'hdr'), sCell('Cl (%)', 'hdr'), sCell('S (%)', 'hdr'), sCell('DCAD (mEq/kg)', 'hdr')]),
+        ...(d.labRows.length > 0
+          ? d.labRows.map(r => sRow([
+              sCell(r.name, 'lbl'), sCell(r.inRation ? 'Evet' : 'Hayır'), sCell(r.editedKeys),
+              sCell(rNum(r.ee, 1), 'num1'), sCell(rNum(r.ndfd, 1), 'num1'),
+              sCell(rNum(r.na, 2), 'num2'), sCell(rNum(r.k, 2), 'num2'),
+              sCell(rNum(r.cl, 2), 'num2'), sCell(rNum(r.s, 2), 'num2'), sCell(rNum(r.dcad, 0), 'num0')
+            ]))
+          : [sRow([sCell('Özel laboratuvar analizi düzenlenmiş yem bulunmamaktadır.')])])
+      ];
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Calibri" ss:Size="10"/></Style>
+  <Style ss:ID="title"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#065F46"/></Style>
+  <Style ss:ID="sub"><Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#475569"/></Style>
+  <Style ss:ID="hdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F172A" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+  <Style ss:ID="lbl"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/></Style>
+  <Style ss:ID="tot"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#064E3B"/><Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="num0"><NumberFormat ss:Format="0"/></Style>
+  <Style ss:ID="num1"><NumberFormat ss:Format="0.0"/></Style>
+  <Style ss:ID="num2"><NumberFormat ss:Format="0.00"/></Style>
+  <Style ss:ID="num3"><NumberFormat ss:Format="0.000"/></Style>
+  <Style ss:ID="totNum1"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#064E3B"/><Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/><NumberFormat ss:Format="0.0"/></Style>
+  <Style ss:ID="totNum2"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#064E3B"/><Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/><NumberFormat ss:Format="0.00"/></Style>
+  <Style ss:ID="totNum3"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#064E3B"/><Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/><NumberFormat ss:Format="0.000"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Rasyon Ozeti">
+  <Table>
+   <Column ss:Width="190"/><Column ss:Width="100"/><Column ss:Width="95"/><Column ss:Width="85"/><Column ss:Width="75"/><Column ss:Width="80"/><Column ss:Width="110"/>
+   ${sheet1Rows.join('')}
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Grup Yem Listesi">
+  <Table>
+   <Column ss:Width="55"/><Column ss:Width="90"/><Column ss:Width="185"/><Column ss:Width="35"/>
+   <Column ss:Width="55"/><Column ss:Width="72"/><Column ss:Width="72"/><Column ss:Width="65"/>
+   <Column ss:Width="80"/><Column ss:Width="85"/><Column ss:Width="82"/>
+   <Column ss:Width="75"/><Column ss:Width="75"/><Column ss:Width="80"/>
+   <Column ss:Width="82"/><Column ss:Width="88"/>
+   ${sheet2Rows.join('')}
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Lab Analizleri">
+  <Table>
+   <Column ss:Width="185"/><Column ss:Width="60"/><Column ss:Width="110"/>
+   <Column ss:Width="55"/><Column ss:Width="60"/><Column ss:Width="55"/><Column ss:Width="55"/><Column ss:Width="55"/><Column ss:Width="55"/><Column ss:Width="85"/>
+   ${sheet3Rows.join('')}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+      const filename = `rasyon_raporu_${d.dateIso}.xls`;
+      downloadTextBlob(filename, xml, 'application/vnd.ms-excel;charset=utf-8;');
+      toast(`Excel raporu indirildi (${filename}).`);
+    }
 
     function updateAll() {
       const { sup } = calc();
@@ -3121,14 +4632,19 @@
       renderTabs();
     }));
     document.querySelectorAll('.go-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       state.activeTab = btn.dataset.goTab;
       save();
       renderTabs();
-      const activeBtn = document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`);
-      if (activeBtn && activeBtn.scrollIntoView) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
     }));
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.querySelectorAll('.js-export-print').forEach(btn => btn.addEventListener('click', () => {
+      buildPrintReport();
+      window.print();
+    }));
+    document.querySelectorAll('.js-export-csv').forEach(btn => btn.addEventListener('click', exportRationCsv));
+    document.querySelectorAll('.js-export-xls').forEach(btn => btn.addEventListener('click', exportRationExcel));
+    window.addEventListener('beforeprint', buildPrintReport);
 
     document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
       const p = PRESETS[b.dataset.preset];
@@ -3236,7 +4752,19 @@
       const customFeeds = state.feeds.filter(f => !BASE_FEED_IDS.has(f.id));
       const feedPrices = Object.fromEntries(state.feeds.map(f => [f.id, Number(f.price) || 0]));
       const feedFreights = Object.fromEntries(state.feeds.filter(f => (Number(f.freight) || 0) > 0).map(f => [f.id, Number(f.freight)]));
-      const payload = { savedAt: new Date().toISOString(), animal: state.animal, items: state.items, customFeeds, feedPrices, feedFreights, userPriceOverrides: state.userPriceOverrides || {}, priceUpdatedLabel: state.priceUpdatedLabel || '' };
+      const feedLabOverrides = {};
+      if (state.userLabOverrides) {
+        for (const [fid, flags] of Object.entries(state.userLabOverrides)) {
+          const f = state.feeds.find(x => x.id === fid);
+          if (!f || !flags || typeof flags !== 'object') continue;
+          const vals = {};
+          for (const k of LAB_KEYS) {
+            if (flags[k] && Number.isFinite(Number(f[k]))) vals[k] = Number(f[k]);
+          }
+          if (Object.keys(vals).length > 0) feedLabOverrides[fid] = vals;
+        }
+      }
+      const payload = { savedAt: new Date().toISOString(), animal: state.animal, items: state.items, customFeeds, feedPrices, feedFreights, userPriceOverrides: state.userPriceOverrides || {}, feedLabOverrides, userLabOverrides: state.userLabOverrides || {}, priceUpdatedLabel: state.priceUpdatedLabel || '' };
       downloadJson('kayitli_rasyon.json', payload);
       toast('Rasyon dosyası indirildi (kayitli_rasyon.json).');
     });
@@ -3278,6 +4806,30 @@
             if (data.userPriceOverrides && typeof data.userPriceOverrides === 'object') {
               state.userPriceOverrides = { ...data.userPriceOverrides };
             }
+            if (data.feedLabOverrides && typeof data.feedLabOverrides === 'object') {
+              if (!state.userLabOverrides) state.userLabOverrides = {};
+              for (const [fid, vals] of Object.entries(data.feedLabOverrides)) {
+                const f = state.feeds.find(x => x.id === fid);
+                if (!f || !vals || typeof vals !== 'object') continue;
+                const flags = state.userLabOverrides[fid] ? { ...state.userLabOverrides[fid] } : {};
+                for (const k of LAB_KEYS) {
+                  if (!Object.prototype.hasOwnProperty.call(vals, k)) continue;
+                  const rawV = vals[k];
+                  if (rawV === null || rawV === '' || typeof rawV === 'boolean') continue;
+                  const numV = Number(rawV);
+                  const lim = LAB_LIMITS[k];
+                  if (Number.isFinite(numV) && numV >= lim.min && numV <= lim.max) {
+                    f[k] = numV;
+                    flags[k] = true;
+                  }
+                }
+                if (Object.keys(flags).length > 0) state.userLabOverrides[fid] = flags;
+              }
+            }
+            if (data.userLabOverrides && typeof data.userLabOverrides === 'object') {
+              const clean = sanitizeLabMap(data.userLabOverrides);
+              state.userLabOverrides = { ...(state.userLabOverrides || {}), ...clean };
+            }
             if (typeof data.priceUpdatedLabel === 'string' && data.priceUpdatedLabel) {
               state.priceUpdatedLabel = data.priceUpdatedLabel;
               const lbl = document.getElementById('price-updated-label');
@@ -3313,7 +4865,69 @@
       if (e.target.id === 'library-modal') document.getElementById('library-modal').classList.add('hidden');
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { document.getElementById('library-modal').classList.add('hidden'); document.getElementById('price-modal').classList.add('hidden'); }
+      if (e.key === 'Escape') {
+        document.getElementById('library-modal').classList.add('hidden');
+        document.getElementById('price-modal').classList.add('hidden');
+        closeLabModal();
+      }
+    });
+    // Lab modal events
+    document.getElementById('btn-close-lab').addEventListener('click', closeLabModal);
+    document.getElementById('btn-cancel-lab').addEventListener('click', closeLabModal);
+    document.getElementById('lab-modal').addEventListener('click', e => {
+      if (e.target.id === 'lab-modal') closeLabModal();
+    });
+    ['lab-na', 'lab-k', 'lab-cl', 'lab-s'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLabDcadPreview);
+    });
+    document.getElementById('btn-reset-lab').addEventListener('click', () => {
+      if (!_activeLabFeedId) return;
+      const f = state.feeds.find(x => x.id === _activeLabFeedId);
+      if (!f) return;
+      const def = getDefaultLabValues(f);
+      for (const k of LAB_KEYS) f[k] = def.vals[k];
+      if (state.userLabOverrides && state.userLabOverrides[f.id]) delete state.userLabOverrides[f.id];
+      const name = f.name;
+      closeLabModal();
+      toast(`"${name}" laboratuvar değerleri varsayılana sıfırlandı.`);
+      updateAll();
+    });
+    document.getElementById('lab-edit-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!_activeLabFeedId) return;
+      const f = state.feeds.find(x => x.id === _activeLabFeedId);
+      if (!f) return;
+      const parsed = {};
+      for (const k of LAB_KEYS) {
+        const raw = document.getElementById('lab-' + k).value;
+        const lim = LAB_LIMITS[k];
+        if (raw === '' || raw === null) {
+          toast(`Lütfen geçerli bir ${lim.label} değeri girin.`);
+          return;
+        }
+        const v = Number(raw);
+        if (!Number.isFinite(v) || v < lim.min || v > lim.max) {
+          toast(`${lim.label} değeri ${lim.min}–${lim.max} aralığında olmalıdır.`);
+          return;
+        }
+        parsed[k] = v;
+      }
+      const def = getDefaultLabValues(f);
+      const flags = {};
+      for (const k of LAB_KEYS) {
+        f[k] = parsed[k];
+        if (Math.abs(parsed[k] - Number(def.vals[k])) > 1e-6) {
+          flags[k] = true;
+        }
+      }
+      if (!state.userLabOverrides) state.userLabOverrides = {};
+      if (Object.keys(flags).length > 0) state.userLabOverrides[f.id] = flags;
+      else delete state.userLabOverrides[f.id];
+      const name = f.name;
+      const editedCount = Object.keys(flags).length;
+      closeLabModal();
+      toast(editedCount > 0 ? `"${name}" için ${editedCount} laboratuvar değeri kaydedildi.` : `"${name}" varsayılan laboratuvar değerleriyle eşleşiyor.`);
+      updateAll();
     });
     document.getElementById('lib-search').addEventListener('input', e => { libQuery = e.target.value; renderLibraryModal(); });
     document.getElementById('db-search').addEventListener('input', e => { dbQuery = e.target.value; renderDB(); });
