@@ -1013,7 +1013,7 @@
       <!-- 7. Günlük Yem Maliyeti -->
       <div class="academic-card kpi-card kpi-card-cost">
         <div class="kpi-head">
-          <p class="kpi-label">Günlük Yem Maliyeti</p>
+          <p id="kpi-cost-label" class="kpi-label">Günlük Yem Maliyeti</p>
           <span id="kpi-cost-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
@@ -1374,6 +1374,16 @@
           </div>
         </div>
 
+        <!-- Smart Optimization Suggestions (missing mineral/buffer/forage) -->
+        <div id="balance-suggestions" class="hidden rounded-xl border border-amber-300/70 bg-[#fffbeb] px-4 py-3 text-xs text-amber-900 space-y-2 no-print">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-[#b45309] uppercase tracking-wider text-[11px]">Optimizasyon Önerileri (Eksik Mineral / Tampon)</p>
+            <button id="btn-close-suggestions" type="button" class="text-xs font-semibold text-amber-800 hover:text-slate-800">Kapat ✕</button>
+          </div>
+          <p id="balance-suggestions-desc" class="text-xs text-amber-900 leading-relaxed"></p>
+          <div id="balance-suggestions-actions" class="flex flex-wrap gap-2"></div>
+        </div>
+
         <!-- Custom Feed Form -->
         <form id="custom-feed-form" class="hidden rounded-lg bg-[#f8fafc] border border-[#059669]/25 p-4 space-y-3 no-print">
           <div class="flex items-center justify-between">
@@ -1529,6 +1539,34 @@
           <p class="text-[11px] text-slate-500">Hesaplanan <strong>Yaş / HB ₺/kg</strong> değerini aşağıdaki tabloda ilgili yemin <strong>Nakliye (₺/kg)</strong> kutusuna yazdığınızda, altında <strong>KM bazlı gerçek nakliye</strong> otomatik hesaplanır.</p>
         </div>
 
+        <!-- Quick Herd / Group Control Bar -->
+        <div class="rounded-lg bg-[#f8fafc] border border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#065f46]">Sürü / Grup Ölçeği:</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-head-preset="1" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">1 baş</button>
+              <button type="button" data-head-preset="10" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">10</button>
+              <button type="button" data-head-preset="25" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">25</button>
+              <button type="button" data-head-preset="50" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">50</button>
+              <button type="button" data-head-preset="100" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">100</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="rt-head-count" type="number" step="1" min="1" max="5000" value="1" aria-label="Grup baş sayısı" class="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-center tabular-nums" />
+              <span class="text-[11px] text-slate-500">baş</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[#ecfdf5] border border-[#10b981]/50 rounded-md px-2 py-1" title="Grup süt ortalamasının üzerine eklenen güvenlik payı (Lead Factor)">
+              <label for="rt-lead-factor" class="text-[11px] font-bold text-[#047857]">Güvenlik Payı:</label>
+              <select id="rt-lead-factor" class="rounded border border-[#10b981]/50 bg-white px-1.5 py-0.5 text-xs font-bold text-[#0f172a] tabular-nums">
+                <option value="0">%0</option>
+                <option value="5">%5</option>
+                <option value="10">%10</option>
+                <option value="15">%15</option>
+              </select>
+            </div>
+          </div>
+          <span id="rt-grp-pill" class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#065f46] border border-[#10b981]/50 text-[11px] font-bold tabular-nums">Günlük TMR: 0,0 kg · Aylık: 0,0 ton</span>
+        </div>
+
         <div class="rt-table-wrap">
           <table class="rt-table w-full text-xs tabular-nums">
             <thead>
@@ -1571,6 +1609,7 @@
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">Toplam Günlük TMR</p>
             <p id="grp-tmr" class="text-lg font-extrabold text-[#0f172a] mt-0.5">0,0 kg</p>
+            <p id="grp-tmr-month" class="text-[10px] text-slate-500 mt-0.5">Aylık: 0,0 ton TMR</p>
           </div>
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">Günlük Grup Maliyeti</p>
@@ -1613,6 +1652,34 @@
               Excel (.xls)
             </button>
           </div>
+        </div>
+
+        <!-- Quick Herd / Group Control Bar -->
+        <div class="rounded-lg bg-[#f8fafc] border border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#065f46]">Sürü / Grup Ölçeği:</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-head-preset="1" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">1 baş</button>
+              <button type="button" data-head-preset="10" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">10</button>
+              <button type="button" data-head-preset="25" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">25</button>
+              <button type="button" data-head-preset="50" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">50</button>
+              <button type="button" data-head-preset="100" class="grp-preset-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">100</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="rt-head-count" type="number" step="1" min="1" max="5000" value="1" aria-label="Grup baş sayısı" class="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-center tabular-nums" />
+              <span class="text-[11px] text-slate-500">baş</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[#ecfdf5] border border-[#10b981]/50 rounded-md px-2 py-1" title="Grup süt ortalamasının üzerine eklenen güvenlik payı (Lead Factor)">
+              <label for="rt-lead-factor" class="text-[11px] font-bold text-[#047857]">Güvenlik Payı:</label>
+              <select id="rt-lead-factor" class="rounded border border-[#10b981]/50 bg-white px-1.5 py-0.5 text-xs font-bold text-[#0f172a] tabular-nums">
+                <option value="0">%0</option>
+                <option value="5">%5</option>
+                <option value="10">%10</option>
+                <option value="15">%15</option>
+              </select>
+            </div>
+          </div>
+          <span id="rt-grp-pill" class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#065f46] border border-[#10b981]/50 text-[11px] font-bold tabular-nums">Günlük TMR: 0,0 kg · Aylık: 0,0 ton</span>
         </div>
 
         <div class="rt-table-wrap">
@@ -3244,8 +3311,15 @@
 
       document.getElementById('wrap-milk').classList.toggle('opacity-50', a.type !== 'lactating');
       document.getElementById('in-milk').disabled = (a.type !== 'lactating');
-      setVal('in-head-count', Math.max(1, Math.round(Number(a.headCount) || 1)));
-      setVal('in-lead-factor', String(Number(a.leadFactor) || 0));
+      const curHeads = Math.max(1, Math.round(Number(a.headCount) || 1));
+      const curLead = String(Number(a.leadFactor) || 0);
+      setVal('in-head-count', curHeads);
+      setVal('in-lead-factor', curLead);
+      setVal('rt-head-count', curHeads);
+      setVal('rt-lead-factor', curLead);
+      document.querySelectorAll('.grp-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.headPreset) === curHeads);
+      });
     }
 
     function renderRationTable(totalDm) {
@@ -3436,45 +3510,92 @@
       }));
     }
 
-    function buildBalanceRows(req, sup, isLact) {
-      const dmSt = evalBadge(sup.dm - req.dmiReq, -0.8, 1.8);
-      const nelSt = evalBadge(sup.nel - req.nelReq, -0.8, 2.2);
-      const mpSt = evalBadge(sup.mp - req.mpReq, -95, 220);
-      const cpSt = evalBadge(sup.cp - req.cpReq, -150, 350);
-      const rdpSt = evalBadge(sup.rdp - req.rdpReq, -100, 240);
-      const fNdfSt = sup.forageNdfPct < req.forageNdfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const ndfSt = sup.ndfPct < req.ndfMin ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const nfcSt = sup.nfcPct > req.nfcMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
-      const eeSt = sup.eePct > req.eeMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' };
+    function evalTierStatuses(req, sup, isLact) {
+      const hasDm = sup.dm > 0.01;
+      const none = { text: 'Veri Yok', cls: 'status-neutral' };
+
+      // 1. DMI
+      const dmDiff = sup.dm - req.dmiReq;
+      let dmSt;
+      if (!hasDm) dmSt = none;
+      else if (dmDiff >= -0.8 && dmDiff <= 1.8) dmSt = { text: 'Optimal', cls: 'status-ok' };
+      else if ((dmDiff >= -2.2 && dmDiff < -0.8 && sup.nel >= req.nelReq * 0.95 && sup.mp >= req.mpReq * 0.95) || (dmDiff > 1.8 && dmDiff <= 3.0)) dmSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
+      else if (dmDiff < -0.8) dmSt = { text: '⚠ Artırılmalı', cls: 'status-low' };
+      else dmSt = { text: '⚠ Azaltılmalı', cls: 'status-low' };
+
+      // 2. Fiziksel Doluluk DMI (NASEM Eq. 2-2)
       const fillSt = !isLact
         ? { text: '—', cls: 'status-ok' }
-        : (sup.dm > req.dmiFill ? { text: 'Doluluk Sınırı', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' });
-      const caSt = sup.ca < req.caReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const pSt = sup.p < req.pReq ? { text: 'Yetersiz', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const capSt = sup.caPRatio < 1.2 ? { text: 'Düşük', cls: 'status-low' } : { text: 'Optimal', cls: 'status-ok' };
-      const dcadTarget = state.animal.type === 'dry' ? 0 : 300;
-      const dcadSt = sup.dm <= 0.01
-        ? { text: 'Veri Yok', cls: 'status-low' }
-        : (state.animal.type === 'dry'
-          ? (sup.dcad < -250 ? { text: 'Çok Düşük!', cls: 'status-low' } : (sup.dcad > 100 ? { text: 'Yüksek (Anyonik?)', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' }))
-          : (sup.dcad < 200 ? { text: 'Düşük', cls: 'status-low' } : (sup.dcad > 450 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' })));
+        : (!hasDm ? none : (sup.dm <= req.dmiFill ? { text: 'Optimal', cls: 'status-ok' } : (sup.dm <= req.dmiFill + 1.2 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Doluluk Aşıldı', cls: 'status-low' })));
 
+      // 3. NEl
+      const nelDiff = sup.nel - req.nelReq;
+      let nelSt;
+      if (!hasDm) nelSt = none;
+      else if (nelDiff >= -0.8 && nelDiff <= 2.2) nelSt = { text: 'Optimal', cls: 'status-ok' };
+      else if ((nelDiff >= -1.8 && nelDiff < -0.8 && sup.nel >= req.nelReq * 0.90) || (nelDiff > 2.2 && nelDiff <= 4.0)) nelSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
+      else if (nelDiff < -0.8) nelSt = { text: '⚠ Artırılmalı', cls: 'status-low' };
+      else nelSt = { text: '⚠ Azaltılmalı', cls: 'status-low' };
+
+      // 4. MP
+      const mpDiff = sup.mp - req.mpReq;
+      let mpSt;
+      if (!hasDm) mpSt = none;
+      else if (mpDiff >= -95 && mpDiff <= 220) mpSt = { text: 'Optimal', cls: 'status-ok' };
+      else if ((mpDiff >= -160 && mpDiff < -95 && sup.mp >= req.mpReq * 0.90) || (mpDiff > 220 && mpDiff <= 380)) mpSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
+      else if (mpDiff < -95) mpSt = { text: '⚠ Artırılmalı', cls: 'status-low' };
+      else mpSt = { text: '⚠ Azaltılmalı', cls: 'status-low' };
+
+      // 5. CP / MiCP / RDP
+      const evalProt = (val, target, lowTol, highTol) => {
+        if (!hasDm) return none;
+        const diff = val - target;
+        if (diff >= lowTol && diff <= highTol) return { text: 'Optimal', cls: 'status-ok' };
+        if (diff < lowTol) return val >= target * 0.85 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' };
+        return val <= target * 1.25 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: 'Yüksek', cls: 'status-high' };
+      };
+      const cpSt = evalProt(sup.cp, req.cpReq, -150, 350);
+      const micpSt = evalProt(sup.micp, req.rdpReq * 0.9, -120, 300);
+      const rdpSt = evalProt(sup.rdp, req.rdpReq, -100, 240);
+
+      // 6. Fiber & NFC & EE
+      const fNdfSt = !hasDm ? none : (sup.forageNdfPct >= req.forageNdfMin ? { text: 'Optimal', cls: 'status-ok' } : (sup.forageNdfPct >= req.forageNdfMin - 1.5 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' }));
+      const ndfSt = !hasDm ? none : (sup.ndfPct >= req.ndfMin ? { text: 'Optimal', cls: 'status-ok' } : (sup.ndfPct >= req.ndfMin - 1.5 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' }));
+      const nfcSt = !hasDm ? none : (sup.nfcPct <= req.nfcMax ? { text: 'Optimal', cls: 'status-ok' } : (sup.nfcPct <= req.nfcMax + 2.0 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Azaltılmalı', cls: 'status-low' }));
+      const eeSt = !hasDm ? none : (sup.eePct <= req.eeMax ? { text: 'Optimal', cls: 'status-ok' } : (sup.eePct <= req.eeMax + 0.5 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Azaltılmalı', cls: 'status-low' }));
+
+      // 7. Minerals & DCAD
+      const caSt = !hasDm ? none : (sup.ca >= req.caReq ? { text: 'Optimal', cls: 'status-ok' } : (sup.ca >= req.caReq * 0.92 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' }));
+      const pSt = !hasDm ? none : (sup.p >= req.pReq ? { text: 'Optimal', cls: 'status-ok' } : (sup.p >= req.pReq * 0.92 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' }));
+      const capSt = !hasDm ? none : (sup.caPRatio >= 1.2 ? { text: 'Optimal', cls: 'status-ok' } : (sup.caPRatio >= 1.1 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Artırılmalı', cls: 'status-low' }));
+      const dcadSt = !hasDm
+        ? none
+        : (state.animal.type === 'dry'
+          ? (sup.dcad < -250 ? { text: '⚠ Kritik Düşük', cls: 'status-low' } : (sup.dcad <= 50 ? { text: 'Optimal', cls: 'status-ok' } : (sup.dcad <= 100 ? { text: 'Kabul Edilebilir', cls: 'status-high' } : { text: '⚠ Yüksek (Anyonik?)', cls: 'status-low' })))
+          : (sup.dcad >= 200 && sup.dcad <= 450 ? { text: 'Optimal', cls: 'status-ok' } : ((sup.dcad >= 150 && sup.dcad < 200) || (sup.dcad > 450 && sup.dcad <= 520) ? { text: 'Kabul Edilebilir', cls: 'status-high' } : (sup.dcad < 150 ? { text: '⚠ Artırılmalı', cls: 'status-low' } : { text: '⚠ Azaltılmalı', cls: 'status-low' }))));
+
+      return { dmSt, fillSt, nelSt, mpSt, cpSt, micpSt, rdpSt, fNdfSt, ndfSt, nfcSt, eeSt, caSt, pSt, capSt, dcadSt };
+    }
+
+    function buildBalanceRows(req, sup, isLact) {
+      const st = evalTierStatuses(req, sup, isLact);
+      const dcadTarget = state.animal.type === 'dry' ? 0 : 300;
       return [
-        ['Kuru Madde Tüketimi (DMI)', 'kg/gün', req.dmiReq, sup.dm, 2, dmSt],
-        ...(isLact ? [['Fiziksel Doluluk DMI (NASEM Eq. 2-2)', 'kg/gün', req.dmiFill, sup.dm, 2, fillSt]] : []),
-        ['Net Enerji Laktasyon (NEl)', 'Mcal/gün', req.nelReq, sup.nel, 2, nelSt],
-        ['Metabolize Protein (MP)', 'g/gün', req.mpReq, sup.mp, 0, mpSt],
-        ['Ham Protein (CP)', 'g/gün', req.cpReq, sup.cp, 0, cpSt],
-        ['Mikrobiyal Protein (MiCP)', 'g/gün', req.rdpReq * 0.9, sup.micp, 0, evalBadge(sup.micp - req.rdpReq * 0.9, -120, 300)],
-        ['Rumen Bozunabilir Protein (RDP)', 'g/gün', req.rdpReq, sup.rdp, 0, rdpSt],
-        ['Kaba Yem NDF (min)', '% KM', req.forageNdfMin, sup.forageNdfPct, 1, fNdfSt],
-        ['Toplam NDF (min)', '% KM', req.ndfMin, sup.ndfPct, 1, ndfSt],
-        ['NFC (maks)', '% KM', req.nfcMax, sup.nfcPct, 1, nfcSt],
-        ['Ham Yağ / EE (maks)', '% KM', req.eeMax, sup.eePct, 2, eeSt],
-        ['Kalsiyum (Ca)', 'g/gün', req.caReq, sup.ca, 1, caSt],
-        ['Fosfor (P)', 'g/gün', req.pReq, sup.p, 1, pSt],
-        ['Ca / P Oranı (min 1,20)', 'oran', 1.2, sup.caPRatio, 2, capSt],
-        ['DCAD (Na+K−Cl−S)', 'mEq/kg', dcadTarget, sup.dcad, 0, dcadSt]
+        ['Kuru Madde Tüketimi (DMI)', 'kg/gün', req.dmiReq, sup.dm, 2, st.dmSt],
+        ...(isLact ? [['Fiziksel Doluluk DMI (NASEM Eq. 2-2)', 'kg/gün', req.dmiFill, sup.dm, 2, st.fillSt]] : []),
+        ['Net Enerji Laktasyon (NEl)', 'Mcal/gün', req.nelReq, sup.nel, 2, st.nelSt],
+        ['Metabolize Protein (MP)', 'g/gün', req.mpReq, sup.mp, 0, st.mpSt],
+        ['Ham Protein (CP)', 'g/gün', req.cpReq, sup.cp, 0, st.cpSt],
+        ['Mikrobiyal Protein (MiCP)', 'g/gün', req.rdpReq * 0.9, sup.micp, 0, st.micpSt],
+        ['Rumen Bozunabilir Protein (RDP)', 'g/gün', req.rdpReq, sup.rdp, 0, st.rdpSt],
+        ['Kaba Yem NDF (min)', '% KM', req.forageNdfMin, sup.forageNdfPct, 1, st.fNdfSt],
+        ['Toplam NDF (min)', '% KM', req.ndfMin, sup.ndfPct, 1, st.ndfSt],
+        ['NFC (maks)', '% KM', req.nfcMax, sup.nfcPct, 1, st.nfcSt],
+        ['Ham Yağ / EE (maks)', '% KM', req.eeMax, sup.eePct, 2, st.eeSt],
+        ['Kalsiyum (Ca)', 'g/gün', req.caReq, sup.ca, 1, st.caSt],
+        ['Fosfor (P)', 'g/gün', req.pReq, sup.p, 1, st.pSt],
+        ['Ca / P Oranı (min 1,20)', 'oran', 1.2, sup.caPRatio, 2, st.capSt],
+        ['DCAD (Na+K−Cl−S)', 'mEq/kg', dcadTarget, sup.dcad, 0, st.dcadSt]
       ];
     }
 
@@ -3517,27 +3638,25 @@
         if (bar) { bar.style.width = `${clampPct(pct).toFixed(1)}%`; bar.className = `kpi-progress-fill ${barCls}`; }
       };
       const hasDm = sup.dm > 0.01;
+      const tier = evalTierStatuses(req, sup, isLact);
 
       // 1. DMI
       document.getElementById('kpi-dm').textContent = fmt(sup.dm, 2) + ' kg';
       document.getElementById('kpi-dm-sub').textContent = isLact ? `Hedef: ${fmt(req.dmiReq, 2)} · Doluluk: ${fmt(req.dmiFill, 2)} kg` : `Hedef: ${fmt(req.dmiReq, 2)} kg`;
-      const dmSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.dm - req.dmiReq, -0.8, 1.8);
       const dmPct = hasDm && req.dmiReq > 0 ? (sup.dm / req.dmiReq) * 100 : 0;
-      setKpiVisual('kpi-dm-badge', 'kpi-dm-bar', dmSt, dmPct);
+      setKpiVisual('kpi-dm-badge', 'kpi-dm-bar', tier.dmSt, dmPct);
 
       // 2. NEl
       document.getElementById('kpi-nel').textContent = fmt(sup.nel, 2);
       document.getElementById('kpi-nel-sub').textContent = `Hedef: ${fmt(req.nelReq, 2)} Mcal`;
-      const nelSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.nel - req.nelReq, -0.8, 2.2);
       const nelPct = hasDm && req.nelReq > 0 ? (sup.nel / req.nelReq) * 100 : 0;
-      setKpiVisual('kpi-nel-badge', 'kpi-nel-bar', nelSt, nelPct);
+      setKpiVisual('kpi-nel-badge', 'kpi-nel-bar', tier.nelSt, nelPct);
 
       // 3. MP
       document.getElementById('kpi-mp').textContent = fmt(sup.mp, 0);
       document.getElementById('kpi-mp-sub').textContent = `Hedef: ${fmt(req.mpReq, 0)} g`;
-      const mpSt = !hasDm ? { text: 'Veri Yok', cls: 'status-neutral' } : evalBadge(sup.mp - req.mpReq, -95, 220);
       const mpPct = hasDm && req.mpReq > 0 ? (sup.mp / req.mpReq) * 100 : 0;
-      setKpiVisual('kpi-mp-badge', 'kpi-mp-bar', mpSt, mpPct);
+      setKpiVisual('kpi-mp-badge', 'kpi-mp-bar', tier.mpSt, mpPct);
 
       // 4. Süt Potansiyeli (NEl / MP)
       document.getElementById('kpi-milk-nel').textContent = isLact ? fmt(sup.milkFromNel, 1) : '—';
@@ -3552,10 +3671,11 @@
       let milkSt;
       if (!isLact || req.targetMilk <= 0) milkSt = { text: 'Süt Dışı', cls: 'status-neutral' };
       else if (!hasDm) milkSt = { text: 'Veri Yok', cls: 'status-neutral' };
-      else if (minMilk - req.targetMilk < -1.5) milkSt = { text: 'Düşük', cls: 'status-low' };
+      else if (minMilk - req.targetMilk < -2.5) milkSt = { text: '⚠ Artırılmalı', cls: 'status-low' };
+      else if (minMilk - req.targetMilk < -1.0) milkSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
       else if (Math.abs(sup.milkFromNel - sup.milkFromMp) > 3.0) milkSt = { text: 'NEl/MP Farkı', cls: 'status-high' };
-      else if (minMilk - req.targetMilk > 3.5) milkSt = { text: 'Fazla', cls: 'status-high' };
-      else milkSt = { text: 'Dengede', cls: 'status-ok' };
+      else if (minMilk - req.targetMilk > 3.5) milkSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
+      else milkSt = { text: 'Optimal', cls: 'status-ok' };
       const milkPct = (isLact && hasDm && req.targetMilk > 0) ? (minMilk / req.targetMilk) * 100 : 0;
       setKpiVisual('kpi-milk-badge', 'kpi-milk-bar', milkSt, milkPct);
 
@@ -3564,30 +3684,24 @@
       const eeSubEl = document.getElementById('kpi-ee-sub');
       if (eeEl) eeEl.textContent = hasDm ? '%' + fmt(sup.eePct, 2) : '—';
       if (eeSubEl) eeSubEl.textContent = `Üst sınır: ≤ %${fmt(req.eeMax, 1)} KM`;
-      const eeSt = !hasDm
-        ? { text: 'Veri Yok', cls: 'status-neutral' }
-        : (sup.eePct > req.eeMax ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' });
       const eePct = hasDm && req.eeMax > 0 ? (sup.eePct / req.eeMax) * 100 : 0;
-      setKpiVisual('kpi-ee-badge', 'kpi-ee-bar', eeSt, eePct);
+      setKpiVisual('kpi-ee-badge', 'kpi-ee-bar', tier.eeSt, eePct);
 
       // 6. DCAD (mEq/kg KM)
       const dcadEl = document.getElementById('kpi-dcad');
       const dcadSubEl = document.getElementById('kpi-dcad-sub');
       if (dcadEl) dcadEl.textContent = hasDm ? `${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)} mEq` : '—';
-      if (dcadSubEl) dcadSubEl.textContent = state.animal.type === 'dry' ? 'Kuru hedef: −150…+100' : 'Hedef: +200…+450 mEq/kg';
-      const dcadSt = !hasDm
-        ? { text: 'Veri Yok', cls: 'status-neutral' }
-        : (state.animal.type === 'dry'
-          ? (sup.dcad < -250 ? { text: 'Çok Düşük!', cls: 'status-low' } : (sup.dcad > 100 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Uygun', cls: 'status-ok' }))
-          : (sup.dcad < 200 ? { text: 'Düşük', cls: 'status-low' } : (sup.dcad > 450 ? { text: 'Yüksek', cls: 'status-high' } : { text: 'Optimal', cls: 'status-ok' })));
+      if (dcadSubEl) dcadSubEl.textContent = state.animal.type === 'dry' ? 'Kuru hedef: −150…+50' : 'Hedef: +200…+450 mEq/kg';
       const dcadPct = !hasDm ? 0 : (state.animal.type === 'dry' ? ((sup.dcad + 250) / 500) * 100 : (sup.dcad / 500) * 100);
-      setKpiVisual('kpi-dcad-badge', 'kpi-dcad-bar', dcadSt, dcadPct);
+      setKpiVisual('kpi-dcad-badge', 'kpi-dcad-bar', tier.dcadSt, dcadPct);
 
-      // 7. Günlük Yem Maliyeti
-      document.getElementById('kpi-cost').textContent = fmt(sup.cost, 2) + ' ₺';
+      // 7. Günlük Yem / Grup Maliyeti
       const heads = req.headCount || 1;
+      const costLblEl = document.getElementById('kpi-cost-label');
+      if (costLblEl) costLblEl.textContent = heads > 1 ? `Grup Maliyeti (${heads} Baş/Gün)` : 'Günlük Yem Maliyeti';
+      document.getElementById('kpi-cost').textContent = heads > 1 ? `${fmt(sup.cost * heads, 0)} ₺` : `${fmt(sup.cost, 2)} ₺`;
       document.getElementById('kpi-cost-sub').textContent = heads > 1
-        ? `Grup (${heads} baş): ${fmt(sup.cost * heads, 0)} ₺`
+        ? `1 baş: ${fmt(sup.cost, 2)} ₺ · Aylık: ${fmt(sup.cost * heads * 30, 0)} ₺`
         : (isLact ? (state.animal.milk > 0 ? `₺/kg süt: ${fmt(sup.cost / state.animal.milk, 2)}` : 'Süt verimi: 0 kg') : 'Süt dışı dönem');
       const dmCost = hasDm ? sup.cost / sup.dm : 0;
       const freightShare = sup.cost > 0 ? (sup.freightCost / sup.cost) * 100 : 0;
@@ -3597,9 +3711,15 @@
       const costPct = (!hasDm || sup.cost <= 0) ? 0 : (sup.feedCost / sup.cost) * 100;
       setKpiVisual('kpi-cost-badge', 'kpi-cost-bar', costSt, costPct);
 
-      document.getElementById('foot-tmr').textContent = fmt(sup.asFed * heads, 1);
+      const grpDayTmr = sup.asFed * heads;
+      const grpMonthTon = (grpDayTmr * 30) / 1000;
+      document.getElementById('foot-tmr').textContent = fmt(grpDayTmr, 1);
       document.getElementById('grp-heads').textContent = `${heads} baş`;
-      document.getElementById('grp-tmr').textContent = `${fmt(sup.asFed * heads, 1)} kg`;
+      document.getElementById('grp-tmr').textContent = `${fmt(grpDayTmr, 1)} kg`;
+      const grpTmrMonthEl = document.getElementById('grp-tmr-month');
+      if (grpTmrMonthEl) grpTmrMonthEl.textContent = `Aylık: ${fmt(grpMonthTon, 2)} ton TMR`;
+      const rtGrpPill = document.getElementById('rt-grp-pill');
+      if (rtGrpPill) rtGrpPill.textContent = `Günlük TMR: ${fmt(grpDayTmr, 1)} kg · Aylık: ${fmt(grpMonthTon, 2)} ton`;
       document.getElementById('grp-cost-day').textContent = `${fmt(sup.cost * heads, 2)} ₺`;
       document.getElementById('grp-cost-split').textContent = `Yem: ${fmt(sup.feedCost * heads, 0)} ₺ · Nakliye: ${fmt(sup.freightCost * heads, 0)} ₺`;
       document.getElementById('grp-cost-month').textContent = `${fmt(sup.cost * heads * 30, 0)} ₺`;
@@ -3665,13 +3785,21 @@
       const notes = getAnalyticalNotes(req, sup, isLact);
 
       const overall = document.getElementById('overall-badge');
-      if (notes.length === 0) {
+      const critCount = rows.filter(r => r[5].cls === 'status-low').length;
+      const accCount = rows.filter(r => r[5].cls === 'status-high').length;
+      if (critCount > 0) {
+        overall.textContent = `⚠ ${critCount} Kritik Parametre`;
+        overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-low';
+      } else if (accCount > 0 || notes.length > 0) {
+        overall.textContent = accCount > 0 ? `Kabul Edilebilir (${accCount} Hafif Sapma)` : `${notes.length} Not İncelenmeli`;
+        overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-high';
+      } else {
         overall.textContent = 'Rasyon Dengeli (Optimal)';
         overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-ok';
+      }
+      if (notes.length === 0) {
         document.getElementById('academic-notes').innerHTML = '<li>Tüm temel enerji (NEl), metabolize protein (MP), yapısal lif (NDF) ve makro mineral (Ca, P) kısıtları NASEM (2021) referans aralıkları içerisindedir.</li>';
       } else {
-        overall.textContent = `${notes.length} Parametre İncelenmeli`;
-        overall.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold status-high';
         document.getElementById('academic-notes').innerHTML = notes.map(n => `<li class="flex gap-2"><span class="text-[#059669] font-bold">▪</span><span>${n}</span></li>`).join('');
       }
 
@@ -4740,14 +4868,34 @@
       state.animal.terrain = e.target.value;
       save(); renderResults(true);
     }));
-    document.getElementById('in-head-count').addEventListener('input', e => {
-      state.animal.headCount = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
+    const syncHeadCount = (val) => {
+      const h = Math.min(5000, Math.max(1, Math.round(parseFloat(val) || 1)));
+      state.animal.headCount = h;
+      const inH = document.getElementById('in-head-count');
+      const rtH = document.getElementById('rt-head-count');
+      if (inH && Number(inH.value) !== h) inH.value = h;
+      if (rtH && Number(rtH.value) !== h) rtH.value = h;
+      document.querySelectorAll('.grp-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.headPreset) === h);
+      });
       save(); renderResults(true);
-    });
-    document.getElementById('in-lead-factor').addEventListener('change', e => {
-      state.animal.leadFactor = Number(e.target.value) || 0;
+    };
+    const syncLeadFactor = (val) => {
+      const lf = Number(val) || 0;
+      state.animal.leadFactor = lf;
+      const inL = document.getElementById('in-lead-factor');
+      const rtL = document.getElementById('rt-lead-factor');
+      if (inL && Number(inL.value) !== lf) inL.value = String(lf);
+      if (rtL && Number(rtL.value) !== lf) rtL.value = String(lf);
       save(); renderResults(true);
-    });
+    };
+    document.getElementById('in-head-count').addEventListener('input', e => syncHeadCount(e.target.value));
+    document.getElementById('rt-head-count').addEventListener('input', e => syncHeadCount(e.target.value));
+    document.querySelectorAll('.grp-preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      syncHeadCount(btn.dataset.headPreset);
+    }));
+    document.getElementById('in-lead-factor').addEventListener('change', e => syncLeadFactor(e.target.value));
+    document.getElementById('rt-lead-factor').addEventListener('change', e => syncLeadFactor(e.target.value));
     document.getElementById('btn-load-defaults').addEventListener('click', () => {
       state.animal = { ...PRESETS.mid20.animal };
       toast('Ön tanımlı hayvan ve ortam değerleri yüklendi.');
@@ -5158,7 +5306,79 @@
       if (undoStack.length > 0) btnUndoRation.textContent = `Geri Al (${undoStack.length})`;
     }
 
-    function autoBalanceRation() {
+    function hideBalanceSuggestions() {
+      const box = document.getElementById('balance-suggestions');
+      if (box) box.classList.add('hidden');
+    }
+
+    function renderBalanceSuggestions(req, sup) {
+      const box = document.getElementById('balance-suggestions');
+      const descEl = document.getElementById('balance-suggestions-desc');
+      const actionsEl = document.getElementById('balance-suggestions-actions');
+      if (!box || !descEl || !actionsEl) return;
+
+      const isDryNow = state.animal.type === 'dry';
+      const hasFeed = (id) => state.items.some(x => x.feedId === id);
+      const suggestions = [];
+
+      if (!isDryNow && sup.dcad < 200 && !hasFeed('soda') && !hasFeed('k2co3')) {
+        suggestions.push({
+          feedId: 'soda',
+          kg: 0.15,
+          label: '+ Sodyum Bikarbonat (Soda) Ekle ve Dengele',
+          reason: `DCAD (${fmt(sup.dcad, 0)} mEq/kg)`
+        });
+      }
+      if ((sup.ca < req.caReq * 0.95 || sup.caPRatio < 1.2) && !hasFeed('limestone')) {
+        suggestions.push({
+          feedId: 'limestone',
+          kg: 0.10,
+          label: '+ Mermer Tozu (CaCO₃) Ekle ve Dengele',
+          reason: `Ca (${fmt(sup.ca, 1)} / ${fmt(req.caReq, 1)} g)`
+        });
+      }
+      if (sup.p < req.pReq * 0.95 && !hasFeed('dcp') && !hasFeed('mcp')) {
+        suggestions.push({
+          feedId: 'dcp',
+          kg: 0.08,
+          label: '+ Dikalsiyum Fosfat (DCP) Ekle ve Dengele',
+          reason: `P (${fmt(sup.p, 1)} / ${fmt(req.pReq, 1)} g)`
+        });
+      }
+      if ((sup.forageNdfPct < req.forageNdfMin || sup.ndfPct < req.ndfMin) && !hasFeed('alfalfa_hay') && !hasFeed('wheat_straw')) {
+        suggestions.push({
+          feedId: 'alfalfa_hay',
+          kg: 2.0,
+          label: '+ Yonca Kuru Otu Ekle ve Dengele',
+          reason: `Kaba NDF (%${fmt(sup.forageNdfPct, 1)})`
+        });
+      }
+
+      if (suggestions.length === 0) {
+        box.classList.add('hidden');
+        actionsEl.innerHTML = '';
+        return;
+      }
+
+      descEl.textContent = `Mevcut rasyondaki yemlerle tam kapanmayan hedefler (${suggestions.map(s => s.reason).join(', ')}) için aşağıdaki eksik bileşenleri tek tıkla ekleyip yeniden dengeleyebilirsiniz:`;
+      actionsEl.innerHTML = suggestions.map(s => `<button type="button" data-suggest-feed="${esc(s.feedId)}" data-suggest-kg="${s.kg}" class="px-3 py-1.5 rounded-lg bg-[#b45309] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">${esc(s.label)}</button>`).join('');
+      actionsEl.querySelectorAll('[data-suggest-feed]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fid = btn.dataset.suggestFeed;
+          const addKg = Number(btn.dataset.suggestKg) || 0.1;
+          if (!state.items.some(x => x.feedId === fid)) {
+            const snapshot = state.items.map(it => ({ ...it }));
+            state.items.push({ id: makeId(), feedId: fid, kg: addKg });
+            autoBalanceRation(snapshot);
+          } else {
+            autoBalanceRation();
+          }
+        });
+      });
+      box.classList.remove('hidden');
+    }
+
+    function autoBalanceRation(customSnapshot = null) {
       const movable = state.items
         .map((it, idx) => ({ idx, f: getFeed(it.feedId) }))
         .filter(x => x.f && x.f.cat !== 'mineral');
@@ -5169,10 +5389,23 @@
       }
 
       // Save user's exact manual entries so they can undo anytime
-      undoStack.push(state.items.map(it => ({ ...it }))); if (undoStack.length > 10) undoStack.shift();
+      const snap = Array.isArray(customSnapshot) ? customSnapshot : state.items.map(it => ({ ...it }));
+      undoStack.push(snap); if (undoStack.length > 10) undoStack.shift();
       updateUndoBtn();
 
       const bwScale = Math.max(0.5, (numOr(state.animal.bw, 650)) / 650);
+      const TUNABLE_MINERALS = {
+        soda: { min: 0, max: +(0.30 * bwScale).toFixed(2) },
+        k2co3: { min: 0, max: +(0.25 * bwScale).toFixed(2) },
+        limestone: { min: 0, max: +(0.30 * bwScale).toFixed(2) },
+        dcp: { min: 0, max: +(0.25 * bwScale).toFixed(2) },
+        mcp: { min: 0, max: +(0.20 * bwScale).toFixed(2) },
+        salt: { min: 0.03, max: +(0.12 * bwScale).toFixed(2) }
+      };
+      const tunableMin = state.items
+        .map((it, idx) => ({ idx, f: getFeed(it.feedId), bounds: TUNABLE_MINERALS[it.feedId] }))
+        .filter(x => x.f && x.bounds);
+
       const maxFor = (f) => {
         if (f.id === 'urea' || f.id === 'slow_urea') return Math.floor((calc().req.dmiReq * 0.005) / Math.max(0.5, (Number(f.dm) || 99) / 100) * 1000) / 1000;
         if (f.id === 'veg_oil' || f.id === 'bypass_fat' || f.id === 'propylene_glycol') return +(0.5 * bwScale).toFixed(2);
@@ -5200,23 +5433,60 @@
         const eeMax = isDryNow ? 5.0 : 6.5;
         const caDef = Math.max(0, (req.caReq - sup.ca) / Math.max(1, req.caReq));
         const pDef = Math.max(0, (req.pReq - sup.p) / Math.max(1, req.pReq));
+        const capDef = sup.caPRatio < 1.2 ? (1.2 - sup.caPRatio) / 1.2 : 0;
         const eeExc = Math.max(0, (sup.eePct - eeMax) / eeMax);
         const dcadPen = isDryNow
-          ? (sup.dcad < -250 ? Math.pow((-250 - sup.dcad) / 100, 2) * 8 : (sup.dcad > 50 ? Math.pow((sup.dcad - 50) / 100, 2) * 4 : 0))
-          : (sup.dcad < 100 ? Math.pow((100 - sup.dcad) / 100, 2) * 3 : (sup.dcad > 480 ? Math.pow((sup.dcad - 480) / 100, 2) * 3 : 0));
+          ? (sup.dcad < -250 ? Math.pow((-250 - sup.dcad) / 100, 2) * 16 : (sup.dcad > 50 ? Math.pow((sup.dcad - 50) / 100, 2) * 8 : 0))
+          : (sup.dcad < 200 ? Math.pow((200 - sup.dcad) / 100, 2) * 6 : (sup.dcad > 450 ? Math.pow((sup.dcad - 450) / 100, 2) * 6 : 0));
         const npnPen = Math.max(0, totalNpn - req.dmiReq * 0.005) * 800;
         const fatPen = Math.max(0, totalFat - 0.50 * bwScale) * 200;
         const fillExc = (!isDryNow && state.animal.type === 'lactating' && sup.dm > req.dmiFill) ? Math.max(0, (sup.dm - req.dmiFill) / Math.max(1, req.dmiFill)) : 0;
-        const costNorm = sup.cost / Math.max(1, req.dmiReq * 15) + npnPen + fatPen + 6 * caDef * caDef + 6 * pDef * pDef + 10 * eeExc * eeExc + 18 * fillExc * fillExc + dcadPen;
+        const costNorm = sup.cost / Math.max(1, req.dmiReq * 15);
         return (
-          10.0 * nelErr * nelErr +
-          8.0 * mpErr * mpErr +
-          4.5 * dmiErr * dmiErr +
-          25.0 * fNdfDef * fNdfDef +
-          15.0 * ndfDef * ndfDef +
-          20.0 * nfcExc * nfcExc +
+          12.0 * nelErr * nelErr +
+          10.0 * mpErr * mpErr +
+          6.0 * dmiErr * dmiErr +
+          28.0 * fNdfDef * fNdfDef +
+          18.0 * ndfDef * ndfDef +
+          22.0 * nfcExc * nfcExc +
+          22.0 * fillExc * fillExc +
+          18.0 * eeExc * eeExc +
+          12.0 * caDef * caDef +
+          12.0 * pDef * pDef +
+          10.0 * capDef * capDef +
+          dcadPen +
+          npnPen +
+          fatPen +
           0.015 * costNorm
         );
+      };
+
+      const optimizeGroup = (group, stepList, maxIters, minFn, maxFn) => {
+        for (const step of stepList) {
+          for (let iter = 0; iter < maxIters; iter++) {
+            let improved = false;
+            for (const item of group) {
+              const it = state.items[item.idx];
+              const orig = Number(it.kg) || 0;
+              const lo = minFn(item);
+              const hi = maxFn(item);
+              for (const delta of [step, -step]) {
+                const cand = Math.round(Math.min(hi, Math.max(lo, orig + delta)) * 100) / 100;
+                if (cand === orig) continue;
+                it.kg = cand;
+                const s = score();
+                if (s < bestScore - 1e-6) {
+                  bestScore = s;
+                  improved = true;
+                  break;
+                } else {
+                  it.kg = orig;
+                }
+              }
+            }
+            if (!improved) break;
+          }
+        }
       };
 
       // Quick initial scale toward DMI target (keeps minerals fixed)
@@ -5231,32 +5501,13 @@
         }
       }
 
-      // Multi-scale coordinate descent
+      // 3-phase coordinate descent: macro feeds -> tunable minerals -> polish pass
       let bestScore = score();
-      const steps = [1.0, 0.5, 0.25, 0.1];
-      for (const step of steps) {
-        for (let iter = 0; iter < 40; iter++) {
-          let improved = false;
-          for (const m of movable) {
-            const it = state.items[m.idx];
-            const orig = Number(it.kg) || 0;
-            const cap = maxFor(m.f);
-            for (const delta of [step, -step]) {
-              const cand = Math.round(Math.min(cap, Math.max(0, orig + delta)) * 100) / 100;
-              if (cand === orig) continue;
-              it.kg = cand;
-              const s = score();
-              if (s < bestScore - 1e-6) {
-                bestScore = s;
-                improved = true;
-                break;
-              } else {
-                it.kg = orig;
-              }
-            }
-          }
-          if (!improved) break;
-        }
+      optimizeGroup(movable, [1.0, 0.5, 0.25, 0.1], 40, () => 0, (m) => maxFor(m.f));
+      if (tunableMin.length > 0) {
+        optimizeGroup(tunableMin, [0.05, 0.02, 0.01], 30, (m) => m.bounds.min, (m) => m.bounds.max);
+        optimizeGroup(movable, [0.25, 0.1], 20, () => 0, (m) => maxFor(m.f));
+        optimizeGroup(tunableMin, [0.02, 0.01], 20, (m) => m.bounds.min, (m) => m.bounds.max);
       }
 
       // Round safely (keep 0.001 kg floor for NPN additives, enforce hard combined urea+SRU DM cap)
@@ -5267,6 +5518,10 @@
           ? Math.floor(raw * 1000 + 1e-9) / 1000
           : (cap < 1.5 ? Math.floor(raw * 100 + 1e-6) / 100 : Math.round(raw * 10) / 10);
         state.items[m.idx].kg = Math.min(cap, Math.max(0, rounded));
+      }
+      for (const m of tunableMin) {
+        const raw = Number(state.items[m.idx].kg) || 0;
+        state.items[m.idx].kg = Math.min(m.bounds.max, Math.max(m.bounds.min, Math.round(raw * 100) / 100));
       }
       // Hard combined urea + SRU dry-matter cap (<= 0.5% DMI)
       const npnItems = state.items.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea');
@@ -5281,30 +5536,36 @@
 
       updateAll();
       const { req, sup } = calc();
+      renderBalanceSuggestions(req, sup);
       const nelPct = Math.round((sup.nel / Math.max(0.1, req.nelReq)) * 100);
       const mpPct = Math.round((sup.mp / Math.max(1, req.mpReq)) * 100);
       const isDryNow = state.animal.type === 'dry';
       const caPctReq = (sup.ca / Math.max(1, req.caReq)) * 100;
       const pPctReq = (sup.p / Math.max(1, req.pReq)) * 100;
       const eeMax = isDryNow ? 5.0 : 6.5;
+      const dcadOut = isDryNow ? (sup.dcad <= -250 || sup.dcad > 100) : (sup.dcad < 200 || sup.dcad > 450);
       const warnSuffix =
         (sup.nfcPct > req.nfcMax ? ` · ⚠ NFC %${fmt(sup.nfcPct, 1)}` : '') +
         (sup.dcad <= -250 ? ` · ⚠ DCAD ${fmt(sup.dcad, 0)}` : '') +
         (isDryNow && sup.dcad > 100 ? ` · ⚠ Kuru Dönem Yüksek DCAD +${fmt(sup.dcad, 0)}` : '') +
+        (!isDryNow && (sup.dcad < 200 || sup.dcad > 450) ? ` · ⚠ DCAD ${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)}` : '') +
         (state.animal.type === 'lactating' && sup.dm > req.dmiFill ? ` · ⚠ Doluluk Sınırı (${fmt(req.dmiFill, 1)} kg)` : '') +
         (sup.eePct > eeMax ? ` · ⚠ EE %${fmt(sup.eePct, 1)}` : '') +
         (caPctReq < 90 ? ` · ⚠ Ca %${Math.round(caPctReq)}` : '') +
         (pPctReq < 90 ? ` · ⚠ P %${Math.round(pPctReq)}` : '') +
         (state.items.some(x => x.feedId === 'anionic_salt' && (Number(x.kg) || 0) > 0) ? ' · Anyonik tuz sabit (mineral sınıfı; DCAD hedefi için elle ayarlayın)' : '');
-      const partial = (nelPct < 90 || nelPct > 110 || mpPct < 90 || mpPct > 110 || sup.nfcPct > req.nfcMax + 2 || caPctReq < 90 || pPctReq < 90 || sup.eePct > eeMax || sup.dcad <= -250 || (isDryNow && sup.dcad > 100) || (state.animal.type === 'lactating' && sup.dm > req.dmiFill));
-      toast(`${partial ? 'Kısmi denge (eksik/sınırları kontrol edin)' : 'Dengelendi'}: NEl %${nelPct} · MP %${mpPct} · Ca %${Math.round(caPctReq)} · P %${Math.round(pPctReq)} · EE %${fmt(sup.eePct, 1)}${warnSuffix}`);
+      const partial = (nelPct < 90 || nelPct > 110 || mpPct < 90 || mpPct > 110 || sup.nfcPct > req.nfcMax + 2 || caPctReq < 90 || pPctReq < 90 || sup.caPRatio < 1.2 || sup.eePct > eeMax || dcadOut || (state.animal.type === 'lactating' && sup.dm > req.dmiFill));
+      toast(`${partial ? 'Kısmi denge (eksik/sınırları kontrol edin)' : 'Dengelendi'}: NEl %${nelPct} · MP %${mpPct} · Ca %${Math.round(caPctReq)} · P %${Math.round(pPctReq)} · DCAD ${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)}${warnSuffix}`);
     }
 
-    if (btnAutoBalance) btnAutoBalance.addEventListener('click', autoBalanceRation);
+    if (btnAutoBalance) btnAutoBalance.addEventListener('click', () => autoBalanceRation());
+    const btnCloseSuggestions = document.getElementById('btn-close-suggestions');
+    if (btnCloseSuggestions) btnCloseSuggestions.addEventListener('click', hideBalanceSuggestions);
     if (btnUndoRation) btnUndoRation.addEventListener('click', () => {
       if (undoStack.length === 0) return;
       const prev = undoStack.pop();
       state.items = prev.map(it => ({ ...it }));
+      hideBalanceSuggestions();
       updateUndoBtn();
       updateAll();
       toast('Bir önceki rasyon durumuna dönüldü.');
