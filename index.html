@@ -2337,6 +2337,25 @@
         <button id="btn-close-prices" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
+        <!-- Source Tier Summary & Lossless Retail Margin -->
+        <div class="rounded-lg bg-[#f8fafc] border border-slate-200 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fiyat Kaynağı &amp; Kur Özeti</span>
+            <span id="price-tier-summary" class="text-[11px] font-bold text-[#065f46] tabular-nums">118 Yem · Ham Borsa Bazı</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <div>
+              <span class="font-bold text-[#0f172a]">Perakende / Bayi Marjı:</span>
+              <span class="text-[11px] text-slate-500 ml-1">Ham borsa fiyatına isteğe bağlı eklenir</span>
+            </div>
+            <div id="price-retail-margin" class="flex items-center gap-1">
+              <button type="button" data-retail-margin="0" class="retail-margin-btn cat-pill active px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">%0 (Ham)</button>
+              <button type="button" data-retail-margin="5" class="retail-margin-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">+%5</button>
+              <button type="button" data-retail-margin="10" class="retail-margin-btn cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">+%10</button>
+            </div>
+          </div>
+        </div>
+
         <div class="rounded-lg bg-[#ecfdf5] border border-[#10b981]/45 p-3.5 space-y-2">
           <p class="font-bold text-[#0f172a]">1. Hazır Piyasa Referansı (Aralık 2026)</p>
           <p class="text-slate-600 leading-relaxed">Arpa (15,86 ₺), mısır (13,98 ₺), buğday (17,10 ₺), soya küspesi (35,00 ₺), ayçiçeği küspesi (20,50 ₺), yonca (13,75 ₺), saman (4,00 ₺), mısır silajı (4,53 ₺) ve süt yemi (21,78 ₺) fiyatlarını uygular.</p>
@@ -2896,7 +2915,10 @@
       animal: { ...PRESETS.mid20.animal },
       items: PRESETS.mid20.items.map((x, i) => ({ id: 'it_init_' + i, ...x })),
       userPriceOverrides: {},
-      userLabOverrides: {}
+      userLabOverrides: {},
+      retailMarginPct: 0,
+      priceSourceMap: {},
+      usdTry: null
     };
     let libCat = 'all', libQuery = '';
     let dbCat = 'all', dbQuery = '';
@@ -2963,6 +2985,9 @@
             items: validItems,
             userPriceOverrides: (p.userPriceOverrides && typeof p.userPriceOverrides === 'object') ? p.userPriceOverrides : {},
             userLabOverrides: sanitizeLabMap(p.userLabOverrides),
+            retailMarginPct: [0, 5, 10].includes(Number(p.retailMarginPct)) ? Number(p.retailMarginPct) : 0,
+            priceSourceMap: (p.priceSourceMap && typeof p.priceSourceMap === 'object' && !Array.isArray(p.priceSourceMap)) ? p.priceSourceMap : {},
+            usdTry: (typeof p.usdTry === 'number' && Number.isFinite(p.usdTry) && p.usdTry > 0) ? p.usdTry : null,
             priceUpdatedLabel: typeof p.priceUpdatedLabel === 'string' ? p.priceUpdatedLabel : ''
           };
           if (state.priceUpdatedLabel) {
@@ -3378,7 +3403,7 @@
       }));
       tbody.querySelectorAll('.rt-price').forEach(el => el.addEventListener('input', e => {
         const it = state.items.find(x => x.id === e.target.dataset.id);
-        if (it) { const f = getFeed(it.feedId); f.price = Math.max(0, numOr(e.target.value, 0)); state.userPriceOverrides[f.id] = true; save(); renderResults(true); }
+        if (it) { const f = getFeed(it.feedId); const v = Math.max(0, numOr(e.target.value, 0)); f.price = v; f.basePrice = v; state.userPriceOverrides[f.id] = true; save(); renderResults(true); }
       }));
       tbody.querySelectorAll('.rt-freight').forEach(el => el.addEventListener('input', e => {
         const it = state.items.find(x => x.id === e.target.dataset.id);
@@ -3436,7 +3461,14 @@
             <td class="py-2 px-2 text-right">${fmtDash(f.mg, 2)}</td>
             <td class="py-2 px-2 text-right ${labCellCls(f.id, 'cl')}">${fmtDash(f.cl, 2)}</td>
             <td class="py-2 px-2 text-right ${labCellCls(f.id, 's')}">${fmtDash(f.s, 2)}</td>
-            <td class="py-2 px-2 text-right font-bold text-[#047857]">${fmt(f.price, 2)}</td>
+            <td class="py-2 px-2 text-right font-bold text-[#047857] whitespace-nowrap">${fmt(f.price, 2)}${(() => {
+              if (state.userPriceOverrides && state.userPriceOverrides[f.id]) return '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold status-high ml-1" title="Kullanıcı tarafından elle girildi">Elle</span>';
+              const src = state.priceSourceMap && state.priceSourceMap[f.id];
+              if (src === 'direct') return '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold status-ok ml-1" title="Ticaret borsası tescil fiyatı">Borsa</span>';
+              if (src === 'indexed') return '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold lab-badge ml-1" title="Alt kategori / karma yem endeksi">Endeks</span>';
+              if (src === 'fx') return '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold status-neutral ml-1" title="TCMB USD/TRY kuru bazlı">Kur</span>';
+              return '';
+            })()}</td>
             <td class="py-2 px-2 text-center no-print whitespace-nowrap">
               <button type="button" data-lab-id="${esc(f.id)}" class="db-lab px-2 py-1 rounded ${labEdited ? 'lab-badge' : 'bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4f46e5] border border-[#4f46e5]/25'} text-[10px] font-bold mr-1 transition" title="EE, NDFD, Na, K, Cl, S laboratuvar analizini düzenle">Lab</button>
               <a href="${feedBuyUrl(f.name)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2 py-1 rounded bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 text-[10px] font-bold mr-1 transition" title="Piyasada ara / satın al">Ara</a>
@@ -5191,11 +5223,67 @@
       }
     };
 
+    function renderPriceModalMeta() {
+      const m = [0, 5, 10].includes(Number(state.retailMarginPct)) ? Number(state.retailMarginPct) : 0;
+      document.querySelectorAll('.retail-margin-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.retailMargin) === m);
+      });
+      const sumEl = document.getElementById('price-tier-summary');
+      if (!sumEl) return;
+      const map = state.priceSourceMap || {};
+      let dCnt = 0, iCnt = 0, fCnt = 0;
+      for (const f of state.feeds) {
+        const t = map[f.id];
+        if (t === 'direct') dCnt++;
+        else if (t === 'indexed') iCnt++;
+        else if (t === 'fx') fCnt++;
+      }
+      const parts = [];
+      if (dCnt + iCnt + fCnt > 0) parts.push(`${dCnt} Borsa · ${iCnt} Endeks · ${fCnt} Kur`);
+      else parts.push(`${state.feeds.length} Yem`);
+      if (typeof state.usdTry === 'number' && Number.isFinite(state.usdTry) && state.usdTry > 0) {
+        parts.push(`USD/TRY: ${fmt(state.usdTry, 2)}`);
+      }
+      parts.push(m > 0 ? `Marj: +%${m}` : 'Ham Borsa Bazı');
+      sumEl.textContent = parts.join(' · ');
+    }
+
+    function applyRetailMargin(pct) {
+      const m = [0, 5, 10].includes(Number(pct)) ? Number(pct) : 0;
+      state.retailMarginPct = m;
+      for (const f of state.feeds) {
+        if (state.userPriceOverrides && state.userPriceOverrides[f.id]) continue;
+        const base = Number.isFinite(Number(f.basePrice)) ? Number(f.basePrice) : (Number(f.price) || 0);
+        f.basePrice = base;
+        f.price = Number((base * (1 + m / 100)).toFixed(2));
+      }
+      renderPriceModalMeta();
+      updateAll();
+    }
+
     function applyPriceMap(priceObj, labelText, respectOverrides = false, markOverrides = false) {
       if (!priceObj || typeof priceObj !== 'object') return 0;
       const map = priceObj.prices || priceObj;
       let count = 0;
       if (!state.userPriceOverrides) state.userPriceOverrides = {};
+      const margin = [0, 5, 10].includes(Number(state.retailMarginPct)) ? Number(state.retailMarginPct) : 0;
+
+      if (typeof priceObj.usdTry === 'number' && Number.isFinite(priceObj.usdTry) && priceObj.usdTry >= 5 && priceObj.usdTry <= 500) {
+        state.usdTry = priceObj.usdTry;
+      }
+      if (priceObj.priceSourceTier && typeof priceObj.priceSourceTier === 'object' && !Array.isArray(priceObj.priceSourceTier)) {
+        const nextMap = {};
+        for (const tierKey of ['direct', 'indexed', 'fx']) {
+          const arr = priceObj.priceSourceTier[tierKey];
+          if (Array.isArray(arr)) {
+            for (const fid of arr) {
+              if (typeof fid === 'string') nextMap[fid] = tierKey;
+            }
+          }
+        }
+        if (Object.keys(nextMap).length > 0) state.priceSourceMap = nextMap;
+      }
+
       for (const f of state.feeds) {
         if (respectOverrides && state.userPriceOverrides[f.id]) continue;
         if (Object.prototype.hasOwnProperty.call(map, f.id)) {
@@ -5203,7 +5291,8 @@
           if (rawVal === null || rawVal === '' || typeof rawVal === 'boolean') continue;
           const val = Number(rawVal);
           if (Number.isFinite(val) && val >= 0) {
-            f.price = val;
+            f.basePrice = val;
+            f.price = Number((val * (1 + margin / 100)).toFixed(2));
             if (markOverrides) state.userPriceOverrides[f.id] = true;
             count++;
           }
@@ -5214,6 +5303,7 @@
         state.priceUpdatedLabel = nextLabel;
         const lbl = document.getElementById('price-updated-label');
         if (lbl) lbl.textContent = nextLabel;
+        renderPriceModalMeta();
         updateAll();
       }
       return count;
@@ -5240,7 +5330,15 @@
 
     // Price modal events
     document.getElementById('btn-open-prices').addEventListener('click', () => {
+      renderPriceModalMeta();
       document.getElementById('price-modal').classList.remove('hidden');
+    });
+    document.querySelectorAll('.retail-margin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = Number(btn.dataset.retailMargin) || 0;
+        applyRetailMargin(m);
+        toast(m > 0 ? `Tüm ham borsa fiyatlarına +%${m} perakende marjı uygulandı.` : 'Ham borsa fiyatlarına (%0 marj) dönüldü.');
+      });
     });
     document.getElementById('btn-close-prices').addEventListener('click', () => {
       document.getElementById('price-modal').classList.add('hidden');
@@ -5289,7 +5387,8 @@
         updatedAt: new Date().toISOString().slice(0, 10),
         currency: 'TRY',
         unit: 'kg',
-        prices: Object.fromEntries(state.feeds.map(f => [f.id, Number(f.price)]))
+        ...(typeof state.usdTry === 'number' ? { usdTry: state.usdTry } : {}),
+        prices: Object.fromEntries(state.feeds.map(f => [f.id, Number.isFinite(Number(f.basePrice)) ? Number(f.basePrice) : Number(f.price)]))
       };
       downloadJson('fiyatlar.json', payload);
       toast('fiyatlar.json indirildi.');
@@ -5607,6 +5706,7 @@
 
     // Silently try loading ./fiyatlar.json when hosted online
     load();
+    renderPriceModalMeta();
     updateAll();
     if (window.location.protocol !== 'file:') tryAutoFetchPrices('./fiyatlar.json', true);
   </script>
