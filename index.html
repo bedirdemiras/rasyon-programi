@@ -1684,6 +1684,45 @@
 
     <!-- TAB 3: RATION SUMMARY & ANALYSIS -->
     <div id="tab-summary" class="tab-panel hidden space-y-5">
+      <!-- Charts Row (Primary Visual Overview) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section class="lg:col-span-8 academic-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Besin Madde Karşılama Düzeyleri</h3>
+              <p class="text-[11px] text-slate-500">Çubukların üzerine tıklayın veya dokunun: mevcut durum ve yem bazlı çözüm önerisini görün.</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[10px] font-bold">Dokunulabilir Grafik</span>
+          </div>
+          <div class="chart-box-bar">
+            <canvas id="chart-adequacy"></canvas>
+          </div>
+        </section>
+
+        <section class="lg:col-span-4 academic-card p-5 flex flex-col">
+          <div class="mb-3">
+            <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Rasyon Yapısı (% KM)</h3>
+            <p class="text-[11px] text-slate-500">Kaba, kesif ve mineral dilimlerine dokunarak oranı inceleyin.</p>
+          </div>
+          <div class="chart-box-donut">
+            <canvas id="chart-structure"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Interactive Chart Selection & Actionable Recommendation Card -->
+      <section id="chart-insight-panel" class="academic-card p-4 sm:p-5 border-l-4 border-[#10b981] space-y-2.5" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Seçili Grafik Analizi</span>
+            <h4 id="insight-title" class="text-sm sm:text-base font-extrabold text-[#0f172a]">Kuru Madde Tüketimi (DMI)</h4>
+          </div>
+          <span id="insight-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <p id="insight-summary" class="text-xs text-slate-700 font-semibold">—</p>
+        <ul id="insight-actions" class="space-y-1 text-xs text-slate-700"></ul>
+      </section>
+
       <!-- Nutrient Balance Table Card -->
       <section class="academic-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
@@ -1772,45 +1811,6 @@
           <p class="text-[11px] font-bold uppercase tracking-wider text-[#065f46]">Analitik Değerlendirme Notları</p>
           <ul id="academic-notes" class="space-y-1.5 leading-relaxed"></ul>
         </div>
-      </section>
-
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section class="lg:col-span-8 academic-card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Besin Madde Karşılama Düzeyleri</h3>
-              <p class="text-[11px] text-slate-500">Çubukların üzerine tıklayın veya dokunun: mevcut durum ve yem bazlı çözüm önerisini görün.</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[10px] font-bold">Dokunulabilir Grafik</span>
-          </div>
-          <div class="chart-box-bar">
-            <canvas id="chart-adequacy"></canvas>
-          </div>
-        </section>
-
-        <section class="lg:col-span-4 academic-card p-5 flex flex-col">
-          <div class="mb-3">
-            <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Rasyon Yapısı (% KM)</h3>
-            <p class="text-[11px] text-slate-500">Kaba, kesif ve mineral dilimlerine dokunarak oranı inceleyin.</p>
-          </div>
-          <div class="chart-box-donut">
-            <canvas id="chart-structure"></canvas>
-          </div>
-        </section>
-      </div>
-
-      <!-- Interactive Chart Selection & Actionable Recommendation Card -->
-      <section id="chart-insight-panel" class="academic-card p-4 sm:p-5 border-l-4 border-[#10b981] space-y-2.5" aria-live="polite">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Seçili Grafik Analizi</span>
-            <h4 id="insight-title" class="text-sm sm:text-base font-extrabold text-[#0f172a]">Kuru Madde Tüketimi (DMI)</h4>
-          </div>
-          <span id="insight-badge" class="kpi-badge status-neutral">—</span>
-        </div>
-        <p id="insight-summary" class="text-xs text-slate-700 font-semibold">—</p>
-        <ul id="insight-actions" class="space-y-1 text-xs text-slate-700"></ul>
       </section>
 
       <div class="flex items-center justify-between gap-2 no-print">
@@ -2031,7 +2031,7 @@
                 <h4 class="text-sm font-extrabold text-[#0f172a]">Renkleri ve Grafikleri Kontrol Et</h4>
               </div>
               <p class="text-slate-600 leading-relaxed">
-                Üstteki özet kartlarının renklerine bakın. <strong>3. Rasyon Özeti</strong> altındaki grafik çubuklarına dokunarak eksik veya fazla kalemler için doğrudan yem önerisi alın.
+                Üstteki özet kartlarının renklerine bakın. <strong>3. Rasyon Özeti</strong> sekmesindeki grafik çubuklarına dokunarak eksik veya fazla kalemler için doğrudan yem önerisi alın.
               </p>
             </div>
             <button type="button" data-go-tab="summary" class="go-tab-btn w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a] font-bold transition no-print">
