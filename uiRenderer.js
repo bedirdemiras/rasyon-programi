@@ -10,6 +10,7 @@ import {
   evalTierStatuses,
   buildBalanceRows,
   getBalanceSuggestions,
+  getMetricAdvice,
   autoBalanceRation
 } from './nasemEngine.js';
 
@@ -133,8 +134,11 @@ function getHerdAdvisoryNotes() {
     out.push(`Yüksek kondisyon puanı (BCS ${fmt(bcsVal, 2)}): özellikle kuru dönemde ve doğum sonrası yağlı karaciğer/ketozis riski artar; enerji fazlasından kaçının.`);
   }
   const ageVal = numOr(a.age, 54);
-  if (isLact && ageVal < 30) {
-    out.push(`Genç sağmal (${Math.round(ageVal)} ay): canlı ağırlık ve kemik gelişimi sürdüğünden protein (MP) ve büyüme payı (CA artışı) kontrol edilmelidir.`);
+  if (ageVal < 42) {
+    const autoG = (!a.useTargetAdg && a.type !== 'heifer')
+      ? Math.min(450, Math.max(0, Math.round(((42 - ageVal) / 18) * 280)))
+      : Math.max(0, numOr(a.adg, 0));
+    out.push(`Genç hayvan (${Math.round(ageVal)} ay): büyüme ve kemik gelişimi sürdüğünden rasyon hedeflerine otomatik büyüme payı (${autoG} g/gün CA artışı eşdeğeri NEl, MP, Ca ve P) eklendi.`);
   } else if (ageVal >= 96) {
     out.push(`İleri yaşlı hayvan (${Math.round(ageVal)} ay): özellikle doğum çevresinde Ca/P ve DCAD dengesi yakından takip edilmelidir.`);
   }
@@ -451,14 +455,61 @@ function getAnalyticalNotes(req, sup, isLact) {
   return notes;
 }
 
+function renderEnvAgeImpact(req) {
+  const climEl = document.getElementById('impact-climate');
+  const grazeEl = document.getElementById('impact-grazing');
+  const ageEl = document.getElementById('impact-age');
+  if (!req) return;
+  const env = req.envImpact || {};
+  const age = req.ageImpact || {};
+
+  if (climEl) {
+    const dmiTxt = env.dmiPctDelta ? `${env.dmiPctDelta > 0 ? '+' : ''}${fmt(env.dmiPctDelta, 1)}% DMI` : 'DMI değişimsiz';
+    const nelTxt = env.nelMaintPctDelta ? `${env.nelMaintPctDelta > 0 ? '+' : ''}${fmt(env.nelMaintPctDelta, 1)}% bakım NEl` : 'bakım NEl değişimsiz';
+    if (env.effHeatStress && env.effHeatStress !== 'none') {
+      const sLbl = { mild: 'Hafif sıcak stresi', moderate: 'Orta sıcak stresi', severe: 'Ağır sıcak stresi' }[env.effHeatStress] || 'Sıcak stresi';
+      climEl.textContent = `${fmt(env.temp, 0)} °C · ${sLbl}${env.nightCooling ? ' (gece serinletmeli)' : ''}: ${dmiTxt}, ${nelTxt}`;
+    } else if (env.temp > 25) {
+      climEl.textContent = `${fmt(env.temp, 0)} °C · Yüksek sıcaklık: ${dmiTxt}, ${nelTxt}`;
+    } else if (env.temp < 10) {
+      climEl.textContent = `${fmt(env.temp, 0)} °C · Soğuk/rüzgâr (${fmt(env.wind, 0)} km/saat): ${dmiTxt}, ${nelTxt}`;
+    } else {
+      climEl.textContent = `${fmt(env.temp, 0)} °C · Termonötr ortam (ek stres payı yok)`;
+    }
+  }
+
+  if (grazeEl) {
+    grazeEl.textContent = env.grazing
+      ? `Mera aktif (${fmt(env.totalKm, 2)} km/gün): +${fmt(env.walkGrazeMcal, 2)} Mcal/gün ek bakım NEl`
+      : 'Ahır içi barındırma (+0,00 Mcal yürüyüş payı)';
+  }
+
+  if (ageEl) {
+    const matPct = Math.round((age.matRatio || 1) * 100);
+    if (age.effectiveAdgG > 0) {
+      ageEl.textContent = `${Math.round(age.ageMonths || 54)} ay (olgunluk %${matPct}): ${Math.round(age.effectiveAdgG)} g/gün büyüme (+${fmt(age.nelGain, 2)} Mcal NEl, +${fmt(age.mpGain, 0)} g MP)`;
+    } else {
+      ageEl.textContent = `Ergin (${Math.round(age.ageMonths || 54)} ay · olgunluk %${matPct}): ek büyüme payı yok`;
+    }
+  }
+}
+
 function renderResults(updateCellsOnly = false) {
   const { req, sup } = calc();
   const isLact = state.animal.type === 'lactating';
   const clampPct = (v) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
-  const setKpiVisual = (badgeId, barId, st, pct) => {
+  const setKpiVisual = (cardId, badgeId, barId, st, pct) => {
+    const card = document.getElementById(cardId);
     const b = document.getElementById(badgeId);
     const bar = document.getElementById(barId);
+    const cardStateCls = st.cls === 'status-ok'
+      ? 'kpi-state-ok'
+      : (st.cls === 'status-low' ? 'kpi-state-danger' : (st.cls === 'status-high' ? 'kpi-state-warn' : 'kpi-state-neutral'));
     const barCls = st.cls === 'status-ok' ? 'kpi-bar-ok' : (st.cls === 'status-low' ? 'kpi-bar-low' : (st.cls === 'status-high' ? 'kpi-bar-high' : 'kpi-bar-neutral'));
+    if (card) {
+      card.classList.remove('kpi-state-ok', 'kpi-state-warn', 'kpi-state-danger', 'kpi-state-neutral');
+      card.classList.add(cardStateCls);
+    }
     if (b) { b.textContent = st.text; b.className = `kpi-badge ${st.cls}`; }
     if (bar) { bar.style.width = `${clampPct(pct).toFixed(1)}%`; bar.className = `kpi-progress-fill ${barCls}`; }
   };
@@ -467,21 +518,27 @@ function renderResults(updateCellsOnly = false) {
 
   // 1. DMI
   document.getElementById('kpi-dm').textContent = fmt(sup.dm, 2) + ' kg';
-  document.getElementById('kpi-dm-sub').textContent = isLact ? `Hedef: ${fmt(req.dmiReq, 2)} · Doluluk: ${fmt(req.dmiFill, 2)} kg` : `Hedef: ${fmt(req.dmiReq, 2)} kg`;
   const dmPct = hasDm && req.dmiReq > 0 ? (sup.dm / req.dmiReq) * 100 : 0;
-  setKpiVisual('kpi-dm-badge', 'kpi-dm-bar', tier.dmSt, dmPct);
+  document.getElementById('kpi-dm-sub').textContent = hasDm
+    ? `Hedef: ${fmt(req.dmiReq, 1)} kg · %${Math.round(dmPct)} karşılıyor${isLact ? ` (Sınır: ${fmt(req.dmiFill, 1)})` : ''}`
+    : `Hedef tüketim: ${fmt(req.dmiReq, 1)} kg/gün`;
+  setKpiVisual('kpi-card-dm', 'kpi-dm-badge', 'kpi-dm-bar', tier.dmSt, dmPct);
 
   // 2. NEl
-  document.getElementById('kpi-nel').textContent = fmt(sup.nel, 2);
-  document.getElementById('kpi-nel-sub').textContent = `Hedef: ${fmt(req.nelReq, 2)} Mcal`;
+  document.getElementById('kpi-nel').textContent = fmt(sup.nel, 2) + ' Mcal';
   const nelPct = hasDm && req.nelReq > 0 ? (sup.nel / req.nelReq) * 100 : 0;
-  setKpiVisual('kpi-nel-badge', 'kpi-nel-bar', tier.nelSt, nelPct);
+  document.getElementById('kpi-nel-sub').textContent = hasDm
+    ? `Hedef: ${fmt(req.nelReq, 1)} Mcal · %${Math.round(nelPct)} karşılıyor`
+    : `Hedef enerji: ${fmt(req.nelReq, 1)} Mcal/gün`;
+  setKpiVisual('kpi-card-nel', 'kpi-nel-badge', 'kpi-nel-bar', tier.nelSt, nelPct);
 
   // 3. MP
-  document.getElementById('kpi-mp').textContent = fmt(sup.mp, 0);
-  document.getElementById('kpi-mp-sub').textContent = `Hedef: ${fmt(req.mpReq, 0)} g`;
+  document.getElementById('kpi-mp').textContent = fmt(sup.mp, 0) + ' g';
   const mpPct = hasDm && req.mpReq > 0 ? (sup.mp / req.mpReq) * 100 : 0;
-  setKpiVisual('kpi-mp-badge', 'kpi-mp-bar', tier.mpSt, mpPct);
+  document.getElementById('kpi-mp-sub').textContent = hasDm
+    ? `Hedef: ${fmt(req.mpReq, 0)} g · %${Math.round(mpPct)} karşılıyor`
+    : `Hedef protein: ${fmt(req.mpReq, 0)} g/gün`;
+  setKpiVisual('kpi-card-mp', 'kpi-mp-badge', 'kpi-mp-bar', tier.mpSt, mpPct);
 
   // 4. Süt Potansiyeli (NEl / MP)
   document.getElementById('kpi-milk-nel').textContent = isLact ? fmt(sup.milkFromNel, 1) : '—';
@@ -491,34 +548,34 @@ function renderResults(updateCellsOnly = false) {
   if (milkSubEl) {
     milkSubEl.textContent = !isLact
       ? 'Süt dışı dönem'
-      : (req.targetMilk > 0 ? `Hedef: ${fmt(req.targetMilk, 1)} kg · Sınır: ${sup.milkFromNel <= sup.milkFromMp ? 'NEl' : 'MP'}` : 'Hedef: 0 kg/gün');
+      : (req.targetMilk > 0 ? `Hedef: ${fmt(req.targetMilk, 1)} kg · Sınırlayan: ${sup.milkFromNel <= sup.milkFromMp ? 'Enerji' : 'Protein'}` : 'Hedef: 0 kg/gün');
   }
   let milkSt;
   if (!isLact || req.targetMilk <= 0) milkSt = { text: 'Süt Dışı', cls: 'status-neutral' };
   else if (!hasDm) milkSt = { text: 'Veri Yok', cls: 'status-neutral' };
   else if (minMilk - req.targetMilk < -2.5) milkSt = { text: '⚠ Artırılmalı', cls: 'status-low' };
   else if (minMilk - req.targetMilk < -1.0) milkSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
-  else if (Math.abs(sup.milkFromNel - sup.milkFromMp) > 3.0) milkSt = { text: 'NEl/MP Farkı', cls: 'status-high' };
+  else if (Math.abs(sup.milkFromNel - sup.milkFromMp) > 3.0) milkSt = { text: 'Enerji/Protein Farkı', cls: 'status-high' };
   else if (minMilk - req.targetMilk > 3.5) milkSt = { text: 'Kabul Edilebilir', cls: 'status-high' };
   else milkSt = { text: 'Optimal', cls: 'status-ok' };
   const milkPct = (isLact && hasDm && req.targetMilk > 0) ? (minMilk / req.targetMilk) * 100 : 0;
-  setKpiVisual('kpi-milk-badge', 'kpi-milk-bar', milkSt, milkPct);
+  setKpiVisual('kpi-card-milk', 'kpi-milk-badge', 'kpi-milk-bar', milkSt, milkPct);
 
   // 5. Ham Yağ (EE % KM)
   const eeEl = document.getElementById('kpi-ee');
   const eeSubEl = document.getElementById('kpi-ee-sub');
   if (eeEl) eeEl.textContent = hasDm ? '%' + fmt(sup.eePct, 2) : '—';
-  if (eeSubEl) eeSubEl.textContent = `Üst sınır: ≤ %${fmt(req.eeMax, 1)} KM`;
+  if (eeSubEl) eeSubEl.textContent = `Güvenli üst sınır: ≤ %${fmt(req.eeMax, 1)} KM`;
   const eePct = hasDm && req.eeMax > 0 ? (sup.eePct / req.eeMax) * 100 : 0;
-  setKpiVisual('kpi-ee-badge', 'kpi-ee-bar', tier.eeSt, eePct);
+  setKpiVisual('kpi-card-ee', 'kpi-ee-badge', 'kpi-ee-bar', tier.eeSt, eePct);
 
   // 6. DCAD (mEq/kg KM)
   const dcadEl = document.getElementById('kpi-dcad');
   const dcadSubEl = document.getElementById('kpi-dcad-sub');
   if (dcadEl) dcadEl.textContent = hasDm ? `${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)} mEq` : '—';
-  if (dcadSubEl) dcadSubEl.textContent = state.animal.type === 'dry' ? 'Kuru hedef: −150…+50' : 'Hedef: +200…+450 mEq/kg';
+  if (dcadSubEl) dcadSubEl.textContent = state.animal.type === 'dry' ? 'Kuru hedef: −150…+50 mEq/kg' : 'İdeal aralık: +200…+450 mEq/kg';
   const dcadPct = !hasDm ? 0 : (state.animal.type === 'dry' ? ((sup.dcad + 250) / 500) * 100 : (sup.dcad / 500) * 100);
-  setKpiVisual('kpi-dcad-badge', 'kpi-dcad-bar', tier.dcadSt, dcadPct);
+  setKpiVisual('kpi-card-dcad', 'kpi-dcad-badge', 'kpi-dcad-bar', tier.dcadSt, dcadPct);
 
   // 7. Günlük Yem / Grup Maliyeti
   const { headCount: heads, dailyGroupCost, monthlyGroupCost, dailyGroupAsFed: grpDayTmr, monthlyGroupTon: grpMonthTon } = getHerdCostSummary(req, sup);
@@ -527,14 +584,14 @@ function renderResults(updateCellsOnly = false) {
   document.getElementById('kpi-cost').textContent = heads > 1 ? `${fmt(dailyGroupCost, 0)} ₺` : `${fmt(sup.cost, 2)} ₺`;
   document.getElementById('kpi-cost-sub').textContent = heads > 1
     ? `1 baş: ${fmt(sup.cost, 2)} ₺ · Aylık: ${fmt(monthlyGroupCost, 0)} ₺`
-    : (isLact ? (state.animal.milk > 0 ? `₺/kg süt: ${fmt(sup.cost / state.animal.milk, 2)}` : 'Süt verimi: 0 kg') : 'Süt dışı dönem');
+    : (isLact ? (state.animal.milk > 0 ? `1 kg süt maliyeti: ${fmt(sup.cost / state.animal.milk, 2)} ₺` : 'Süt verimi: 0 kg') : 'Süt dışı dönem');
   const dmCost = hasDm ? sup.cost / sup.dm : 0;
   const freightShare = sup.cost > 0 ? (sup.freightCost / sup.cost) * 100 : 0;
   const costSt = (!hasDm || sup.cost <= 0)
     ? { text: 'Yem Yok', cls: 'status-neutral' }
     : (freightShare >= 15 ? { text: `Nakliye %${Math.round(freightShare)}`, cls: 'status-high' } : { text: `${fmt(dmCost, 2)} ₺/kg KM`, cls: 'status-ok' });
   const costPct = (!hasDm || sup.cost <= 0) ? 0 : (sup.feedCost / sup.cost) * 100;
-  setKpiVisual('kpi-cost-badge', 'kpi-cost-bar', costSt, costPct);
+  setKpiVisual('kpi-card-cost', 'kpi-cost-badge', 'kpi-cost-bar', costSt, costPct);
 
   document.getElementById('foot-tmr').textContent = fmt(grpDayTmr, 1);
   document.getElementById('grp-heads').textContent = `${heads} baş`;
@@ -626,16 +683,40 @@ function renderResults(updateCellsOnly = false) {
     document.getElementById('academic-notes').innerHTML = notes.map(n => `<li class="flex gap-2"><span class="text-[#059669] font-bold">▪</span><span>${n}</span></li>`).join('');
   }
 
+  renderEnvAgeImpact(req);
   renderAnimalAdvisory();
   updateCharts(req, sup);
 }
 
-// Zero-dependency offline HTML5 Canvas Chart engine (HiDPI crisp rendering)
-function drawBarChart(canvas, labels, vals, colors) {
+// Zero-dependency offline HTML5 Canvas Chart engine (HiDPI crisp rendering + interactive hit-testing)
+let _barHitboxes = [];
+let _donutHitboxes = [];
+let _selectedMetricKey = null;
+let _hoveredMetricKey = null;
+
+function renderChartInsight(req, sup) {
+  const panel = document.getElementById('chart-insight-panel');
+  const titleEl = document.getElementById('insight-title');
+  const badgeEl = document.getElementById('insight-badge');
+  const sumEl = document.getElementById('insight-summary');
+  const actEl = document.getElementById('insight-actions');
+  if (!panel || !titleEl || !badgeEl || !sumEl || !actEl) return;
+
+  const key = _selectedMetricKey || 'dmi';
+  const adv = getMetricAdvice(key, req, sup, state.animal.type, state.items, state.feeds);
+  titleEl.textContent = adv.title;
+  badgeEl.textContent = adv.status.text;
+  badgeEl.className = `kpi-badge ${adv.status.cls}`;
+  panel.style.borderLeftColor = adv.status.cls === 'status-low' ? '#ef4444' : (adv.status.cls === 'status-high' ? '#f59e0b' : '#10b981');
+  sumEl.textContent = adv.summary;
+  actEl.innerHTML = adv.actions.map(a => `<li class="flex items-start gap-2"><span class="text-[#059669] font-bold">→</span><span>${esc(a)}</span></li>`).join('');
+}
+
+function drawBarChart(canvas, items) {
   if (!canvas || !canvas.getContext) return;
   const parent = canvas.parentElement;
   const w = Math.max(260, parent ? parent.clientWidth : 480);
-  const h = Math.max(240, parent ? parent.clientHeight : 272);
+  const h = Math.max(280, parent ? parent.clientHeight : 320);
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -646,16 +727,15 @@ function drawBarChart(canvas, labels, vals, colors) {
   ctx.clearRect(0, 0, w, h);
 
   const fontSans = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-  const pad = { top: 26, right: 52, bottom: 28, left: 52 };
+  const pad = { top: 24, right: 64, bottom: 26, left: 68 };
   const cw = Math.max(80, w - pad.left - pad.right);
-  const ch = Math.max(120, h - pad.top - pad.bottom);
-  const rawMax = Math.max(...vals.map(v => Number(v) || 0), 0);
-  const maxVal = Math.max(140, Math.ceil(rawMax / 25) * 25);
+  const ch = Math.max(140, h - pad.top - pad.bottom);
+  const rawMax = Math.max(...items.map(it => Number(it.pctVal) || 0), 0);
+  const maxVal = Math.max(140, Math.min(250, Math.ceil(rawMax / 25) * 25));
 
-  // Clean non-overlapping X-axis ticks
   const ticks = [0, 50, 100];
   if (maxVal >= 150) {
-    const step = maxVal > 300 ? 100 : 50;
+    const step = maxVal > 225 ? 100 : 50;
     for (let t = 150; t < maxVal; t += step) {
       if (maxVal - t >= 25) ticks.push(t);
     }
@@ -664,7 +744,6 @@ function drawBarChart(canvas, labels, vals, colors) {
     ticks.push(maxVal);
   }
 
-  // Grid lines & X-axis labels (non-100 lines first)
   ctx.font = `600 10.5px ${fontSans}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -689,22 +768,32 @@ function drawBarChart(canvas, labels, vals, colors) {
     }
   }
 
-  // Horizontal bars with background tracks
-  const n = labels.length;
+  const n = items.length;
   const rowH = ch / Math.max(1, n);
-  const barH = Math.min(20, rowH * 0.58);
+  const barH = Math.min(18, rowH * 0.58);
   const barLayouts = [];
+  _barHitboxes = [];
+
   for (let i = 0; i < n; i++) {
-    const y = Math.round(pad.top + i * rowH + (rowH - barH) / 2);
-    const v = Math.max(0, Number(vals[i]) || 0);
+    const it = items[i];
+    const rowTop = pad.top + i * rowH;
+    const y = Math.round(rowTop + (rowH - barH) / 2);
+    const v = Math.min(maxVal, Math.max(0, Number(it.pctVal) || 0));
     const bw = Math.max(v > 0 ? 4 : 0, Math.min(cw, (v / maxVal) * cw));
     const trackR = Math.min(6, barH / 2);
+    const isSel = _selectedMetricKey === it.key;
+    const isHov = _hoveredMetricKey === it.key;
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = `700 11.5px ${fontSans}`;
+    if (isSel || isHov) {
+      ctx.fillStyle = isSel ? 'rgba(16, 185, 129, 0.10)' : 'rgba(15, 23, 42, 0.04)';
+      ctx.fillRect(2, rowTop + 1, w - 4, rowH - 2);
+    }
+
+    ctx.fillStyle = isSel ? '#065f46' : '#0f172a';
+    ctx.font = `${isSel ? '800' : '700'} 11px ${fontSans}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(labels[i], pad.left - 10, y + barH / 2);
+    ctx.fillText(it.label, pad.left - 8, y + barH / 2);
 
     ctx.fillStyle = '#eef3f0';
     ctx.beginPath();
@@ -717,10 +806,10 @@ function drawBarChart(canvas, labels, vals, colors) {
     ctx.closePath();
     ctx.fill();
 
+    const baseCol = it.cls === 'status-low' ? '#dc2626' : (it.cls === 'status-high' ? '#d97706' : '#10b981');
+    const lightCol = it.cls === 'status-low' ? '#f87171' : (it.cls === 'status-high' ? '#fbbf24' : '#34d399');
     if (bw > 0) {
       const r = Math.min(6, barH / 2, bw / 2);
-      const baseCol = colors[i] || (v < 95 ? '#dc2626' : (v > 125 ? '#d97706' : '#10b981'));
-      const lightCol = v < 95 ? '#f87171' : (v > 125 ? '#fbbf24' : '#34d399');
       const grad = ctx.createLinearGradient(pad.left, y, pad.left + bw, y);
       grad.addColorStop(0, lightCol);
       grad.addColorStop(1, baseCol);
@@ -736,10 +825,16 @@ function drawBarChart(canvas, labels, vals, colors) {
       ctx.fill();
     }
 
-    barLayouts.push({ y, bw, v });
+    if (isSel) {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad.left - 1, y - 1, cw + 2, barH + 2);
+    }
+
+    _barHitboxes.push({ key: it.key, x1: 0, x2: w, y1: rowTop, y2: rowTop + rowH });
+    barLayouts.push({ y, bw, item: it });
   }
 
-  // Crisp %100 reference line drawn over tracks/bars, BEFORE value labels
   const x100 = Math.round(pad.left + (100 / maxVal) * cw) + 0.5;
   ctx.save();
   ctx.strokeStyle = '#065f46';
@@ -782,12 +877,11 @@ function drawBarChart(canvas, labels, vals, colors) {
   ctx.fillText(badgeTxt, bx + bwPill / 2, by + bhPill / 2 + 0.5);
   ctx.restore();
 
-  // Right-side semantic value labels drawn AFTER %100 dashed line with crisp pill backdrop
-  ctx.font = `700 11px ${fontSans}`;
+  ctx.font = `700 10.5px ${fontSans}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   for (const b of barLayouts) {
-    const valTxt = '%' + Math.round(b.v);
+    const valTxt = b.item.valText;
     const tw = ctx.measureText(valTxt).width;
     const valX = Math.min(w - Math.ceil(tw) - 6, pad.left + b.bw + 7);
     const cy = b.y + barH / 2;
@@ -797,7 +891,7 @@ function drawBarChart(canvas, labels, vals, colors) {
     const ph = 15;
     const pr = 4;
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
     ctx.beginPath();
     ctx.moveTo(px + pr, py);
     ctx.lineTo(px + pw - pr, py);
@@ -811,16 +905,16 @@ function drawBarChart(canvas, labels, vals, colors) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = b.v < 95 ? '#b91c1c' : (b.v > 125 ? '#b45309' : '#065f46');
+    ctx.fillStyle = b.item.cls === 'status-low' ? '#b91c1c' : (b.item.cls === 'status-high' ? '#b45309' : '#065f46');
     ctx.fillText(valTxt, valX, cy + 0.5);
   }
 }
 
-function drawDoughnutChart(canvas, labels, vals, colors) {
+function drawDoughnutChart(canvas, labels, vals, colors, keys) {
   if (!canvas || !canvas.getContext) return;
   const parent = canvas.parentElement;
   const w = Math.max(220, parent ? parent.clientWidth : 300);
-  const h = Math.max(240, parent ? parent.clientHeight : 240);
+  const h = Math.max(240, parent ? parent.clientHeight : 250);
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -839,6 +933,7 @@ function drawDoughnutChart(canvas, labels, vals, colors) {
   const cy = (h - legendH) / 2 + 2;
   const radius = Math.max(40, Math.min(w - 24, h - legendH - 12) * 0.44);
   const innerR = radius * 0.64;
+  _donutHitboxes = [];
 
   if (total <= 0) {
     ctx.fillStyle = '#e6eeea';
@@ -851,17 +946,23 @@ function drawDoughnutChart(canvas, labels, vals, colors) {
       const v = cleanVals[i];
       if (v <= 0) continue;
       const slice = (v / total) * Math.PI * 2;
+      const key = keys[i];
+      const isSel = _selectedMetricKey === key;
+      const isHov = _hoveredMetricKey === key;
+      const sliceR = isSel || isHov ? radius + 4 : radius;
+
       ctx.fillStyle = colors[i];
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius, angle, angle + slice);
+      ctx.arc(cx, cy, sliceR, angle, angle + slice);
       ctx.closePath();
       ctx.fill();
-      if (activeSliceCount > 1) {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
+      if (activeSliceCount > 1 || isSel) {
+        ctx.strokeStyle = isSel ? '#0f172a' : '#ffffff';
+        ctx.lineWidth = isSel ? 2.5 : 2.5;
         ctx.stroke();
       }
+      _donutHitboxes.push({ key, cx, cy, innerR, outerR: radius + 6, startAngle: angle, endAngle: angle + slice });
       angle += slice;
     }
   }
@@ -927,19 +1028,123 @@ function drawDoughnutChart(canvas, labels, vals, colors) {
 
 let _lastChartData = null;
 function updateCharts(req, sup) {
+  const st = evalTierStatuses(req, sup, state.animal.type);
   const pct = (v, r) => r > 0 ? Math.round((v / r) * 100) : 0;
-  const vals = [pct(sup.dm, req.dmiReq), pct(sup.nel, req.nelReq), pct(sup.mp, req.mpReq), pct(sup.rdp, req.rdpReq), pct(sup.ndfPct, req.ndfMin), pct(sup.ca, req.caReq), pct(sup.p, req.pReq)];
-  const colors = vals.map(v => v < 95 ? '#dc2626' : (v > 125 ? '#d97706' : '#10b981'));
+  const isDry = state.animal.type === 'dry';
+  const dcadPct = sup.dm > 0.01
+    ? (isDry ? Math.max(10, Math.min(180, Math.round(((150 - sup.dcad) / 300) * 100))) : Math.max(0, Math.round((sup.dcad / 300) * 100)))
+    : 0;
+  const barItems = [
+    { key: 'dmi', label: 'DMI', pctVal: pct(sup.dm, req.dmiReq), valText: `%${pct(sup.dm, req.dmiReq)}`, cls: st.dmSt.cls },
+    { key: 'nel', label: 'NEl', pctVal: pct(sup.nel, req.nelReq), valText: `%${pct(sup.nel, req.nelReq)}`, cls: st.nelSt.cls },
+    { key: 'mp', label: 'MP', pctVal: pct(sup.mp, req.mpReq), valText: `%${pct(sup.mp, req.mpReq)}`, cls: st.mpSt.cls },
+    { key: 'forageNdf', label: 'Kaba NDF', pctVal: pct(sup.forageNdfPct, req.forageNdfMin), valText: `%${fmt(sup.forageNdfPct, 1)}`, cls: st.fNdfSt.cls },
+    { key: 'nfc', label: 'NFC', pctVal: pct(sup.nfcPct, req.nfcMax), valText: `%${fmt(sup.nfcPct, 1)}`, cls: st.nfcSt.cls },
+    { key: 'ca', label: 'Ca', pctVal: pct(sup.ca, req.caReq), valText: `%${pct(sup.ca, req.caReq)}`, cls: st.caSt.cls },
+    { key: 'p', label: 'P', pctVal: pct(sup.p, req.pReq), valText: `%${pct(sup.p, req.pReq)}`, cls: st.pSt.cls },
+    { key: 'ee', label: 'EE Yağ', pctVal: pct(sup.eePct, req.eeMax), valText: `%${fmt(sup.eePct, 1)}`, cls: st.eeSt.cls },
+    { key: 'dcad', label: 'DCAD', pctVal: dcadPct, valText: `${sup.dcad >= 0 ? '+' : ''}${fmt(sup.dcad, 0)}`, cls: st.dcadSt.cls }
+  ];
+
+  if (!_selectedMetricKey) {
+    const firstIssue = barItems.find(x => x.cls === 'status-low') || barItems.find(x => x.cls === 'status-high');
+    _selectedMetricKey = firstIssue ? firstIssue.key : 'dmi';
+  }
+
   const structData = [Number(sup.foragePct.toFixed(1)), Number(sup.concPct.toFixed(1)), Number(sup.minPct.toFixed(1))];
   const structColors = ['#10b981', '#4f46e5', '#64748b'];
-  _lastChartData = { vals, colors, structData, structColors };
+  const structKeys = ['struct_forage', 'struct_conc', 'struct_min'];
+  _lastChartData = { req, sup, barItems, structData, structColors, structKeys };
+
   const c1 = document.getElementById('chart-adequacy');
   const c2 = document.getElementById('chart-structure');
-  drawBarChart(c1, ['DMI', 'NEl', 'MP', 'RDP', 'NDF', 'Ca', 'P'], vals, colors);
-  drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], structData, structColors);
-  chartAdeq = { resize: () => c1 && _lastChartData && drawBarChart(c1, ['DMI', 'NEl', 'MP', 'RDP', 'NDF', 'Ca', 'P'], _lastChartData.vals, _lastChartData.colors) };
-  chartStruct = { resize: () => c2 && _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors) };
+  drawBarChart(c1, barItems);
+  drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], structData, structColors, structKeys);
+  renderChartInsight(req, sup);
+  chartAdeq = { resize: () => c1 && _lastChartData && drawBarChart(c1, _lastChartData.barItems) };
+  chartStruct = { resize: () => c2 && _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors, _lastChartData.structKeys) };
 }
+
+function getBarHitAt(canvas, clientX, clientY) {
+  if (!canvas) return null;
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  return _barHitboxes.find(b => x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2) || null;
+}
+
+function getDonutHitAt(canvas, clientX, clientY) {
+  if (!canvas) return null;
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  for (const h of _donutHitboxes) {
+    const dx = x - h.cx;
+    const dy = y - h.cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < h.innerR || dist > h.outerR) continue;
+    let ang = Math.atan2(dy, dx);
+    if (ang < -Math.PI / 2) ang += Math.PI * 2;
+    if (ang >= h.startAngle && ang <= h.endAngle) return h;
+  }
+  return null;
+}
+
+(function bindInteractiveCharts() {
+  const c1 = document.getElementById('chart-adequacy');
+  const c2 = document.getElementById('chart-structure');
+  if (c1) {
+    c1.addEventListener('mousemove', e => {
+      const hit = getBarHitAt(c1, e.clientX, e.clientY);
+      const next = hit ? hit.key : null;
+      c1.style.cursor = next ? 'pointer' : 'default';
+      if (next !== _hoveredMetricKey) {
+        _hoveredMetricKey = next;
+        _lastChartData && drawBarChart(c1, _lastChartData.barItems);
+      }
+    });
+    c1.addEventListener('mouseleave', () => {
+      _hoveredMetricKey = null;
+      c1.style.cursor = 'default';
+      _lastChartData && drawBarChart(c1, _lastChartData.barItems);
+    });
+    c1.addEventListener('click', e => {
+      const hit = getBarHitAt(c1, e.clientX, e.clientY);
+      if (hit && _lastChartData) {
+        _selectedMetricKey = hit.key;
+        drawBarChart(c1, _lastChartData.barItems);
+        drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors, _lastChartData.structKeys);
+        renderChartInsight(_lastChartData.req, _lastChartData.sup);
+      }
+    });
+  }
+  if (c2) {
+    c2.addEventListener('mousemove', e => {
+      const hit = getDonutHitAt(c2, e.clientX, e.clientY);
+      const next = hit ? hit.key : null;
+      c2.style.cursor = next ? 'pointer' : 'default';
+      if (next !== _hoveredMetricKey) {
+        _hoveredMetricKey = next;
+        _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors, _lastChartData.structKeys);
+      }
+    });
+    c2.addEventListener('mouseleave', () => {
+      _hoveredMetricKey = null;
+      c2.style.cursor = 'default';
+      _lastChartData && drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors, _lastChartData.structKeys);
+    });
+    c2.addEventListener('click', e => {
+      const hit = getDonutHitAt(c2, e.clientX, e.clientY);
+      if (hit && _lastChartData) {
+        _selectedMetricKey = hit.key;
+        drawBarChart(c1, _lastChartData.barItems);
+        drawDoughnutChart(c2, ['Kaba', 'Kesif', 'Min.'], _lastChartData.structData, _lastChartData.structColors, _lastChartData.structKeys);
+        renderChartInsight(_lastChartData.req, _lastChartData.sup);
+      }
+    });
+  }
+})();
+
 window.addEventListener('resize', () => {
   if (state.activeTab === 'summary') { chartAdeq && chartAdeq.resize(); chartStruct && chartStruct.resize(); }
 });
@@ -1613,14 +1818,16 @@ document.getElementById('in-stress').addEventListener('change', e => {
 ].forEach(([id, key]) => {
   const el = document.getElementById(id);
   if (!el) return;
-  el.addEventListener('input', e => {
+  const applyVal = (e) => {
     state.animal[key] = e.target.value === '' ? '' : (Number.isFinite(parseFloat(e.target.value)) ? parseFloat(e.target.value) : '');
     if (key === 'matureBw' && state.animal.autoBda) {
       state.animal.bda = Math.round(state.animal.matureBw * 0.066);
       document.getElementById('in-bda').value = state.animal.bda;
     }
     save(); renderResults(true);
-  });
+  };
+  el.addEventListener('input', applyVal);
+  el.addEventListener('change', applyVal);
 });
 document.getElementById('in-auto-mature').addEventListener('change', e => {
   state.animal.autoMatureBw = e.target.checked;
@@ -2175,7 +2382,7 @@ if (btnUndoRation) btnUndoRation.addEventListener('click', () => {
   toast('Bir önceki rasyon durumuna dönüldü.');
 });
 
-// Help manual search & smooth TOC navigation
+// Help manual live search across accordion chapters
 const helpSearch = document.getElementById('help-search');
 const helpSearchCount = document.getElementById('help-search-count');
 if (helpSearch) {
@@ -2186,28 +2393,19 @@ if (helpSearch) {
     chapters.forEach(ch => {
       const match = !q || ch.innerText.toLocaleLowerCase('tr-TR').includes(q);
       ch.classList.toggle('hidden', !match);
+      if (match && q && ch.tagName === 'DETAILS') ch.open = true;
       if (match) shown++;
     });
     if (helpSearchCount) {
       if (q) {
         helpSearchCount.classList.remove('hidden');
-        helpSearchCount.textContent = shown > 0 ? `${shown} bölüm eşleşti` : 'Eşleşen bölüm bulunamadı';
+        helpSearchCount.textContent = shown > 0 ? `${shown} konu eşleşti` : 'Eşleşen konu bulunamadı';
       } else {
         helpSearchCount.classList.add('hidden');
       }
     }
   });
 }
-document.querySelectorAll('.guide-toc-link').forEach(link => {
-  link.addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) {
-      target.classList.remove('hidden');
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-});
 
 // Initialize application state & UI
 setSaveWarningHandler(() => toast('Uyarı: Tarayıcı depolaması dolu veya kapalı; değişiklikler kalıcı kaydedilemedi.'));

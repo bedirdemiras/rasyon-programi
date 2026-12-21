@@ -577,7 +577,7 @@ export function load() {
       const validItems = p.items.filter(it => it && typeof it === 'object' && typeof it.feedId === 'string' && knownIds.has(it.feedId));
       const droppedCount = p.items.length - validItems.length;
       Object.assign(state, {
-        activeTab: ['animal', 'ration', 'summary', 'library', 'presets', 'model', 'help'].includes(p.activeTab) ? p.activeTab : 'animal',
+        activeTab: ['animal', 'ration', 'summary', 'library', 'presets', 'help'].includes(p.activeTab) ? p.activeTab : 'animal',
         animal: { ...PRESETS.mid20.animal, ...p.animal },
         feeds: merged,
         items: validItems,

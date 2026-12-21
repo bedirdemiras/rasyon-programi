@@ -383,6 +383,27 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 0.5rem;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .kpi-card.kpi-state-ok {
+      border-color: #86efac;
+      border-top-color: #10b981;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf7 100%);
+    }
+    .kpi-card.kpi-state-warn {
+      border-color: #fde68a;
+      border-top-color: #f59e0b;
+      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    }
+    .kpi-card.kpi-state-danger {
+      border-color: #fca5a5;
+      border-top-color: #ef4444;
+      background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+    }
+    .kpi-card.kpi-state-neutral {
+      border-color: #cbd5e1;
+      border-top-color: #94a3b8;
+      background: #ffffff;
     }
     .kpi-card-cost {
       grid-column: span 2 / span 2;
@@ -564,16 +585,32 @@
       border-radius: 0.5rem;
     }
 
-    /* Chart containers */
+    /* Chart containers & interactive states */
     .chart-box-bar {
       position: relative;
-      min-height: 272px;
-      height: 272px;
+      min-height: 320px;
+      height: 320px;
     }
     .chart-box-donut {
       position: relative;
       flex: 1 1 0%;
-      min-height: 240px;
+      min-height: 250px;
+    }
+    #chart-adequacy, #chart-structure {
+      touch-action: manipulation;
+    }
+    details.guide-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.guide-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.guide-accordion .guide-chevron {
+      transition: transform 0.2s ease;
+    }
+    details.guide-accordion[open] .guide-chevron {
+      transform: rotate(180deg);
     }
 
     /* Warning & Advisory Boxes */
@@ -892,7 +929,7 @@
         </div>
       </div>
 
-      <!-- Modern Pill Tab Bar (7 Dedicated Tabs) -->
+      <!-- Modern Pill Tab Bar (6 Dedicated Tabs) -->
       <div class="pill-nav-wrap no-print">
         <nav class="pill-nav no-print" aria-label="Bölümler">
           <button type="button" class="tab-btn active" data-tab="animal" aria-current="page">
@@ -910,11 +947,8 @@
           <button type="button" class="tab-btn" data-tab="presets">
             5. Referanslar
           </button>
-          <button type="button" class="tab-btn" data-tab="model">
-            6. Model ve Kaynakça
-          </button>
           <button type="button" class="tab-btn" data-tab="help">
-            7. Yardım &amp; Kılavuz
+            6. Yardım &amp; Kılavuz
           </button>
         </nav>
       </div>
@@ -926,9 +960,9 @@
     <!-- 7-Card KPI Strip (Always visible summary) -->
     <section class="kpi-grid" aria-label="Özet Göstergeler">
       <!-- 1. KM Tüketimi (DMI) -->
-      <div class="academic-card kpi-card">
+      <div id="kpi-card-dm" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
-          <p class="kpi-label">KM Tüketimi (DMI)</p>
+          <p class="kpi-label">Kuru Madde (DMI)</p>
           <span id="kpi-dm-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
@@ -938,44 +972,44 @@
         <div class="kpi-progress-track"><div id="kpi-dm-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
 
-      <!-- 2. NEl Arzı -->
-      <div class="academic-card kpi-card">
+      <!-- 2. Enerji (NEl Arzı) -->
+      <div id="kpi-card-nel" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
-          <p class="kpi-label">NEl Arzı (Mcal/gün)</p>
+          <p class="kpi-label">Enerji Arzı (NEl)</p>
           <span id="kpi-nel-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
-          <p id="kpi-nel" class="kpi-value">0,00</p>
+          <p id="kpi-nel" class="kpi-value">0,00 Mcal</p>
           <p id="kpi-nel-sub" class="kpi-sub">Hedef: —</p>
         </div>
         <div class="kpi-progress-track"><div id="kpi-nel-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
 
-      <!-- 3. MP Arzı -->
-      <div class="academic-card kpi-card">
+      <!-- 3. Protein (MP Arzı) -->
+      <div id="kpi-card-mp" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
-          <p class="kpi-label">MP Arzı (g/gün)</p>
+          <p class="kpi-label">Protein Arzı (MP)</p>
           <span id="kpi-mp-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
-          <p id="kpi-mp" class="kpi-value">0</p>
+          <p id="kpi-mp" class="kpi-value">0 g</p>
           <p id="kpi-mp-sub" class="kpi-sub">Hedef: —</p>
         </div>
         <div class="kpi-progress-track"><div id="kpi-mp-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
 
-      <!-- 4. Süt Potansiyeli (NEl / MP) -->
-      <div class="academic-card kpi-card">
+      <!-- 4. Desteklenen Süt Potansiyeli -->
+      <div id="kpi-card-milk" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
-          <p class="kpi-label">Süt Potansiyeli</p>
+          <p class="kpi-label">Desteklenen Süt</p>
           <span id="kpi-milk-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
           <p class="kpi-milk-row tabular-nums">
-            <span class="kpi-milk-tag">NEl:</span>
+            <span class="kpi-milk-tag">Enerji:</span>
             <span id="kpi-milk-nel" class="text-lg font-extrabold tabular-nums text-[#065f46]">—</span>
             <span class="text-slate-300 mx-0.5">/</span>
-            <span class="kpi-milk-tag">MP:</span>
+            <span class="kpi-milk-tag">Protein:</span>
             <span id="kpi-milk-mp" class="text-lg font-extrabold tabular-nums text-[#065f46]">—</span>
             <span class="text-[11px] font-semibold text-slate-500">kg</span>
           </p>
@@ -985,22 +1019,22 @@
       </div>
 
       <!-- 5. Ham Yağ (EE % KM) -->
-      <div class="academic-card kpi-card">
+      <div id="kpi-card-ee" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
           <p class="kpi-label">Ham Yağ (EE % KM)</p>
           <span id="kpi-ee-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
           <p id="kpi-ee" class="kpi-value">—</p>
-          <p id="kpi-ee-sub" class="kpi-sub">Üst sınır: ≤ %6,5 KM</p>
+          <p id="kpi-ee-sub" class="kpi-sub">Güvenli sınır: ≤ %6,5 KM</p>
         </div>
         <div class="kpi-progress-track"><div id="kpi-ee-bar" class="kpi-progress-fill kpi-bar-neutral" style="width: 0%"></div></div>
       </div>
 
-      <!-- 6. DCAD (mEq/kg KM) -->
-      <div class="academic-card kpi-card">
+      <!-- 6. Tuz / Mineral Dengesi (DCAD) -->
+      <div id="kpi-card-dcad" class="academic-card kpi-card kpi-state-neutral">
         <div class="kpi-head">
-          <p class="kpi-label">DCAD (mEq/kg KM)</p>
+          <p class="kpi-label">Tuz / Mineral (DCAD)</p>
           <span id="kpi-dcad-badge" class="kpi-badge status-neutral">—</span>
         </div>
         <div>
@@ -1011,7 +1045,7 @@
       </div>
 
       <!-- 7. Günlük Yem Maliyeti -->
-      <div class="academic-card kpi-card kpi-card-cost">
+      <div id="kpi-card-cost" class="academic-card kpi-card kpi-card-cost kpi-state-ok">
         <div class="kpi-head">
           <p id="kpi-cost-label" class="kpi-label">Günlük Yem Maliyeti</p>
           <span id="kpi-cost-badge" class="kpi-badge status-neutral">—</span>
@@ -1313,6 +1347,22 @@
         </div>
       </section>
 
+
+      <!-- Live Environment & Age Calculation Impact Strip -->
+      <div id="env-age-impact-box" class="rounded-xl border border-emerald-200/90 bg-[#f0fdf7] p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+        <div class="rounded-lg bg-white/85 border border-emerald-100 p-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#065f46]">İklim &amp; Ortam Etkisi</p>
+          <p id="impact-climate" class="mt-1 font-semibold text-slate-800 leading-snug">Termonötr aralık (ek stres yok)</p>
+        </div>
+        <div class="rounded-lg bg-white/85 border border-emerald-100 p-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#065f46]">Hareket &amp; Otlama Payı</p>
+          <p id="impact-grazing" class="mt-1 font-semibold text-slate-800 leading-snug">Ahır içi barındırma (+0,00 Mcal)</p>
+        </div>
+        <div class="rounded-lg bg-white/85 border border-emerald-100 p-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#065f46]">Yaş &amp; Büyüme Payı</p>
+          <p id="impact-age" class="mt-1 font-semibold text-slate-800 leading-snug">Ergin inek (54 ay · ek büyüme payı yok)</p>
+        </div>
+      </div>
 
       <!-- Live Herd Profile Advisory Box (BCS, Yaş, İlk Buzağılama Yaşı, Buzağılama Aralığı) -->
       <div id="animal-advisory-box" class="hidden advisory-warn space-y-1.5">
@@ -1727,11 +1777,12 @@
       <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section class="lg:col-span-8 academic-card p-5">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Besin Madde Karşılama Düzeyleri (%)</h3>
-              <p class="text-[11px] text-slate-500">%100 değeri hedeflenen günlük fizyolojik gereksinime eşittir.</p>
+              <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Besin Madde Karşılama Düzeyleri</h3>
+              <p class="text-[11px] text-slate-500">Çubukların üzerine tıklayın veya dokunun: mevcut durum ve yem bazlı çözüm önerisini görün.</p>
             </div>
+            <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[10px] font-bold">Dokunulabilir Grafik</span>
           </div>
           <div class="chart-box-bar">
             <canvas id="chart-adequacy"></canvas>
@@ -1741,13 +1792,26 @@
         <section class="lg:col-span-4 academic-card p-5 flex flex-col">
           <div class="mb-3">
             <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Rasyon Yapısı (% KM)</h3>
-            <p class="text-[11px] text-slate-500">Kaba yem, kesif yem ve mineral kuru madde payları.</p>
+            <p class="text-[11px] text-slate-500">Kaba, kesif ve mineral dilimlerine dokunarak oranı inceleyin.</p>
           </div>
           <div class="chart-box-donut">
             <canvas id="chart-structure"></canvas>
           </div>
         </section>
       </div>
+
+      <!-- Interactive Chart Selection & Actionable Recommendation Card -->
+      <section id="chart-insight-panel" class="academic-card p-4 sm:p-5 border-l-4 border-[#10b981] space-y-2.5" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Seçili Grafik Analizi</span>
+            <h4 id="insight-title" class="text-sm sm:text-base font-extrabold text-[#0f172a]">Kuru Madde Tüketimi (DMI)</h4>
+          </div>
+          <span id="insight-badge" class="kpi-badge status-neutral">—</span>
+        </div>
+        <p id="insight-summary" class="text-xs text-slate-700 font-semibold">—</p>
+        <ul id="insight-actions" class="space-y-1 text-xs text-slate-700"></ul>
+      </section>
 
       <div class="flex items-center justify-between gap-2 no-print">
         <button type="button" data-go-tab="ration" class="go-tab-btn px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#065f46] border border-slate-300 text-xs sm:text-sm font-semibold transition">
@@ -1904,396 +1968,207 @@
       </div>
     </div>
 
-    <!-- TAB 4: MATHEMATICAL MODEL & REFERENCES -->
-    <div id="tab-model" class="tab-panel hidden space-y-5">
-      <section class="academic-card p-6 space-y-5">
-        <div class="border-b border-slate-200 pb-3">
-          <h2 class="font-serif-academic text-lg font-bold text-[#0f172a]">Matematiksel Model, Denklemler ve Metodolojik Sınırlar</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Uygulamada kullanılan çekirdek hesaplama yaklaşımı ve bilimsel kaynakça.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">1. Kuru Madde Tüketimi (DMI, kg/gün)</h3>
-            <div class="formula-box p-3 rounded">
-              Eq. 2-1: DMI = [3,7 + 5,7P + 0,305×MilkE + 0,022×CA + (−0,689 − 1,87P)×BCS] × [1 − (0,212 + 0,136P)×e<sup>−0,053×DIM</sup>]<br/>
-              Eq. 2-2 (doluluk): 12,0 − 0,107×fNDF% + 8,17×(ADF/NDF) + 0,0253×fNDFD − 0,328×(ADF/NDF − 0,602)×(fNDFD − 48,3) + 0,225×Süt + 0,00390×(fNDFD − 48,3)×(Süt − 33,1)
-            </div>
-            <p class="text-slate-600">Laktasyon DMI tahmini NASEM (2021) Eq. 2-1'i kullanır; fiziksel doluluk karşılaştırması ise rasyonun ağırlıklı <code>fNDFD</code> ortalamasıyla Eq. 2-2 (s. 13) üzerinden hesaplanır. Jersey için de aynı Holstein tabanlı denklem uygulanır.</p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">2. Net Enerji Laktasyon (NEl, Mcal/gün)</h3>
-            <div class="formula-box p-3 rounded">
-              NEl<sub>bakım</sub> = 0,100 × CA<sup>0,75</sup> × k<sub>ırk</sub> × k<sub>çevre</sub><br/>
-              NEl<sub>süt/kg</sub> = 0,0929 × Yağ% + 0,0585 × Protein% + 0,0395 × Laktoz%<br/>
-              NEl<sub>geb</sub> = ((ΔGrUter × 0,85) / 0,14) × 0,66
-            </div>
-            <p class="text-slate-600">NASEM (2021) bakım enerjisi katsayısı 0,100 Mcal/kg CA<sup>0,75</sup> korunmuştur. Gebelik enerjisi gebe uterus günlük büyüme eğrisi (<code>GrUter</code>) ve <code>k_ME_preg = 0,14</code> / <code>k_ME_lact = 0,66</code> dönüşümüyle hesaplanır.</p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">3. Faktöriyel MP ve MiCP (g/gün)</h3>
-            <div class="formula-box p-3 rounded">
-              MP<sub>bakım</sub> = (0,053×6,25×CA) + (0,20×CA<sup>0,60</sup>×0,85)/0,69 + ((11,62 + 0,134×NDF%)×DMI×0,73)/0,69<br/>
-              MP<sub>geb</sub> = (ΔGrUter × 125) / 0,33 · MP<sub>süt</sub> = (Süt × Prot% × 10) / 0,69<br/>
-              MiCP = min(RDP×0,95 ; 6,25 × (100,6 + 0,12×RDP) / ((1 + 0,45/RDNDF)(1 + 0,65/RDS)))
-            </div>
-            <p class="text-slate-600"><code>RDNDF</code> ve <code>RDS</code>, 118 yemin <code>ndfd</code>, <code>stFrac</code> ve <code>rdSt</code> fraksiyonlarından toplanır; saf enerji/NPN katkılarında sıfırdır. MP arzında <code>MiCP × 0,64 + RUP × 0,80</code> kullanılır.</p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">4. Emilim Bazlı Ca/P, Ham Yağ (EE) ve Lif</h3>
-            <div class="formula-box p-3 rounded">
-              Ca<sub>diyet</sub> = (0,90×DMI + 1,03×Süt + Ca<sub>geb</sub> + Ca<sub>büyüme</sub>) / (0,40×kaba + 0,60×kesif)<br/>
-              P<sub>diyet</sub> = (k<sub>p</sub>×DMI + 0,0006×CA + 0,90×Süt + P<sub>geb</sub> + P<sub>büyüme</sub>) / 0,72<br/>
-              DCAD = 435×Na + 256×K − 282×Cl − 624×S · EE maks: %6,5 (lakt.) / %5,0 (kuru)
-            </div>
-            <p class="text-slate-600">Düve P bakım katsayısı <code>k_p = 0,80</code>, ergin hayvanlarda <code>1,00</code> alınır. <code>ELECT_EXACT</code> (75/118), <code>EE_EXACT</code> (80/118) ve <code>CARB_EXACT</code> (65/118) dışındaki yemler kategori ortalamalarını kullanır.</p>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-lg border border-amber-300/70 bg-amber-50/70 text-xs text-amber-900 leading-relaxed">
-          <strong>Metodolojik Not (Ampirik Yaklaşımlar):</strong> Ortam sıcaklığı, rüzgâr hızı, tüy/ıslaklık durumu ve gece serinletme düzeltmeleri (<code>k<sub>çevre</sub></code>) ile sıcaklık ≤ 10 °C olduğunda sıcak stresinin devre dışı bırakılması uygulamaya özgü <strong>ampirik çarpanlardır</strong>; NASEM (2021) ayrıntılı THI/çevre modeli yerine pratik saha ayarı sağlar. Benzer şekilde düve büyüme <code>MP</code>, <code>Ca</code> ve <code>P</code> payları olgun ağırlığa oranla (<code>CA / olgun CA</code>) ölçeklenmiş <strong>yaklaşık faktöriyel katsayılardır</strong>; tam doku ve iskelet birikimi modeli değildir.
-        </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">2. Net Enerji Laktasyon (NEl, Mcal/gün)</h3>
-            <div class="formula-box p-3 rounded">
-              NEl<sub>bakım</sub> = 0,100 × CA<sup>0,75</sup> × k<sub>ırk</sub> × k<sub>stres</sub><br/>
-              NEl<sub>süt/kg</sub> = 0,0929 × Yağ% + 0,0585 × Protein% + 0,0395 × Laktoz%<br/>
-              NEl<sub>toplam</sub> = NEl<sub>bakım</sub> + NEl<sub>süt</sub> + NEl<sub>gebelik</sub> + NEl<sub>GCAA</sub>
-            </div>
-            <p class="text-slate-600">NASEM (2021) yaklaşımı doğrultusunda bakım enerjisi katsayısı 0,080'den 0,100 Mcal/kg CA<sup>0,75</sup> düzeyine güncellenmiş ve genotip faktörü (Holstein 1,00; Simental 0,96; Montofon 0,98; Jersey 1,04) eklenmiştir.</p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">3. Metabolize Olabilir Protein (MP) ve MiCP (g/gün)</h3>
-            <div class="formula-box p-3 rounded">
-              MP<sub>gereksinim</sub> = (4,1 × CA<sup>0,75</sup> + 15 × DMI) + (Süt × Protein% × 10 / 0,69) + MP<sub>geb</sub><br/>
-              MiCP = min(RDP × 0,90 ; DMI × 130)<br/>
-              MP<sub>arz</sub> = MiCP × 0,64 + RUP × 0,80
-            </div>
-            <p class="text-slate-600">Laktasyonda süt gerçek protein dönüşüm etkinliği 0,69 olarak alınır. RUP değerleri yemlerin toplam HP ve RDP (%) oranlarından türetilir.</p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-bold text-[#065f46] text-sm">4. Makro Mineraller ve Yapısal Lif</h3>
-            <div class="formula-box p-3 rounded">
-              Ca<sub>diyet</sub> (g/gün) = (0,031 × CA + 1,22 × Süt + Ca<sub>geb</sub> + 20×ADG) / 0,45<br/>
-              P<sub>diyet</sub> (g/gün) = (1,00 × DMI + 0,002 × CA + 0,90 × Süt + P<sub>geb</sub> + 10×ADG) / 0,64<br/>
-              Kaba NDF ≥ %19 (lakt.) / %27 (kuru) · Toplam NDF ≥ %25 / %35
-            </div>
-            <p class="text-slate-600">Kalsiyum/Fosfor oranı minimum 1,20:1 kabul edilir; NFC üst sınırı laktasyonda %44 KM, kuru dönemde %36 KM olarak izlenir. Geç gebelik (+190 gün) için eklenen +10 g Ca / +5 g P ve <code>MiCP = min(RDP×0,90; DMI×130)</code> formülleri basitleştirilmiş yaklaşımlardır. <strong>DCAD (mEq/kg KM)</strong> = <code>435×Na% + 256×K% − 282×Cl% − 624×S%</code>. Kondisyon puanı (BCS), yaş, ilk buzağılama yaşı ve buzağılama aralığı hem <strong>1. Hayvan ve Ortam</strong> sekmesindeki canlı profil kutusuna hem de <strong>3. Rasyon Özeti ve Analiz</strong> değerlendirme uyarılarına bağlanmıştır.</p>
-          </div>
-
-        <div class="border-t border-slate-200 pt-4 space-y-2 text-xs text-slate-700">
-          <h3 class="font-bold text-[#0f172a] text-sm">Kaynakça ve Sorumluluk Notu</h3>
-          <p>
-            National Academies of Sciences, Engineering, and Medicine (NASEM). (2021). <em>Nutrient Requirements of Dairy Cattle: Eighth Revised Edition</em>. Washington, DC: The National Academies Press.
-          </p>
-          <p class="text-slate-600">
-            Bu sistem, kamuya açık bilimsel denklemlere dayalı bağımsız bir karar destek ve eğitim uygulamasıdır; resmî bir NASEM yazılımı değildir. Dinamik rumen fermantasyonu, amino asit (Met/Lys) fraksiyonları ve laboratuvar kaynaklı <em>in vitro</em> NDF sindirilebilirliği hesaplanmadığından, ticari sürü uygulamalarında yaş kimya yem analizi ve uzman danışmanlığı esas alınmalıdır.
-          </p>
-        </div>
-      </section>
-    </div>
-
-    <!-- TAB 6: USER MANUAL / GUIDE -->
+    <!-- TAB 6: PRACTICAL FIELD HELP & GUIDE -->
     <div id="tab-help" class="tab-panel hidden space-y-5">
       <!-- Guide Hero + Instant Search -->
-      <section class="rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#111827] to-[#064e3b] text-white p-6 sm:p-7 shadow-lg border border-white/10">
+      <section class="rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#111827] to-[#064e3b] text-white p-5 sm:p-7 shadow-lg border border-white/10">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-wide uppercase">
-              Kullanım Kılavuzu · v1.0
+              Saha Rehberi · Hızlı Kullanım
             </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Adım Adım Rasyon Hazırlama Rehberi</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">3 Adımda Pratik Rasyon Rehberi</h2>
             <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Bu kılavuz; hayvan bilgilerinin girilmesinden grup TMR hesabına, nakliye maliyeti eklemekten grafiklerin yorumlanmasına kadar tüm ekranları örneklerle açıklar.
+              Karmaşık terimlere boğulmadan rasyon kurun, üstteki renkli kartlardan durumu görün ve olası sorunları tek bakışta çözün.
             </p>
           </div>
           <div class="w-full lg:w-80 no-print">
             <label for="help-search" class="sr-only">Kılavuzda ara</label>
-            <input id="help-search" type="search" placeholder="Kılavuzda ara... (ör. nakliye, NDF, fiyatlar.json)" class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="help-search" type="search" placeholder="Sorun veya konu ara... (ör. DCAD, süt, asidoz, yaş)" class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
             <p id="help-search-count" class="text-[11px] text-emerald-300/90 mt-1.5 hidden"></p>
           </div>
         </div>
       </section>
 
-      <!-- Two-Column Manual Layout: Sticky TOC + Chapters -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Sticky Table of Contents -->
-        <aside class="lg:col-span-3 lg:sticky lg:top-4 space-y-3 no-print">
-          <nav class="academic-card p-4 space-y-2.5" aria-label="Kılavuz İçindekiler">
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">İçindekiler</p>
-            <ul class="space-y-1 text-xs font-medium">
-              <li><a href="#guide-ch1" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">01</span> Başlarken ve Arayüz</a></li>
-              <li><a href="#guide-ch2" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">02</span> Hayvan ve Ortam Girişi</a></li>
-              <li><a href="#guide-ch3" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">03</span> Rasyon, TMR ve Nakliye</a></li>
-              <li><a href="#guide-ch4" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">04</span> Sonuçları ve Grafikleri Oku</a></li>
-              <li><a href="#guide-ch5" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">05</span> Yemler ve Fiyat Güncelleme</a></li>
-              <li><a href="#guide-ch6" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">06</span> Örnek Uygulamalar</a></li>
-              <li><a href="#guide-ch7" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">07</span> Terimler Sözlüğü</a></li>
-              <li><a href="#guide-ch8" class="guide-toc-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-[#ecfdf5] hover:text-[#059669] transition"><span class="text-[#059669] font-bold">08</span> Sorun Giderme ve SSS</a></li>
-            </ul>
-            <div class="pt-2 border-t border-slate-200 flex flex-col gap-1.5">
-              <button type="button" data-go-tab="animal" class="go-tab-btn w-full py-2 rounded-xl bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold transition">
-                1. Sekmeden Başla →
-              </button>
-              <button type="button" data-go-tab="model" class="go-tab-btn w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                Formülleri Gör (6. Sekme)
-              </button>
+      <!-- 3-Step Quick Start Cards -->
+      <section class="space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#065f46]">3 Adımda Hızlı Başlangıç</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#10b981] flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold flex items-center justify-center shrink-0">1</span>
+                <h4 class="text-sm font-extrabold text-[#0f172a]">Hayvan ve Ortamı Gir</h4>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                Irk, canlı ağırlık, yaş (ay), süt verimi ve ortam sıcaklığını girin. Sıcak stresi, soğuk rüzgâr veya mera yürüyüşü seçtiğinizde enerji ve kuru madde hedefi <strong>anında</strong> güncellenir.
+              </p>
             </div>
-          </nav>
-        </aside>
-
-        <!-- Guide Chapters -->
-        <div id="guide-chapters" class="lg:col-span-9 space-y-5">
-
-          <!-- Chapter 1 -->
-          <article id="guide-ch1" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 01</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Başlarken ve Arayüz Tanıtımı</h3>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#059669] text-[11px] font-bold shrink-0">~1 dk</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Uygulama baştan sona sırayla ilerleyebileceğiniz <strong>7 sekmeden</strong> oluşur. Üst kısımdaki özet KPI şeridi hangi sekmede olursanız olun canlı olarak güncellenir; böylece bir yem miktarını değiştirdiğiniz anda kuru madde, enerji, protein ve maliyet etkisini görürsünüz.
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3.5 space-y-1">
-                <p class="font-bold text-[#0f172a]">Üst Araç Çubuğu</p>
-                <ul class="text-slate-600 space-y-1 list-disc list-inside leading-relaxed">
-                  <li><strong>Fiyatları Güncelle:</strong> Hazır piyasa fiyatlarını uygular veya <code>fiyatlar.json</code> okur.</li>
-                  <li><strong>Rasyon Kaydet / Yükle:</strong> Tüm ayarlarınızı <code>.json</code> dosyası olarak yedekler.</li>
-                  <li><strong>Raporu Yazdır:</strong> Temiz baskı / PDF çıktısı üretir.</li>
-                </ul>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3.5 space-y-1">
-                <p class="font-bold text-[#0f172a]">Hızlı Başlangıç Şablonları</p>
-                <p class="text-slate-600 leading-relaxed">
-                  Sıfırdan veri girmek istemezseniz <strong>5. Referanslar</strong> sekmesindeki hazır kartlarla <em>20 kg/gün Süt</em>, <em>30 kg/gün Süt</em> veya <em>Kuru Dönem</em> senaryosunu tek tıkla yükleyip kendi çiftliğinize göre düzenleyebilirsiniz.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Chapter 2 -->
-          <article id="guide-ch2" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 02</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Hayvan ve Ortam Bilgileri (1. Sekme)</h3>
-              </div>
-              <button type="button" data-go-tab="animal" class="go-tab-btn text-[11px] font-bold text-[#059669] hover:underline shrink-0 no-print">Sekmeyi Aç →</button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Hayvanın günlük enerji (NEl), protein (MP) ve mineral ihtiyacını doğru hesaplamak için aşağıdaki öncelik sırasıyla bilgileri girin.
-            </p>
-            <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-decimal list-inside">
-              <li><strong>Temel Profil (En Yüksek Etki):</strong> <em>Irkı</em> (Holstein, Simental, Montofon, Jersey), <em>Canlı Ağırlık (kg)</em>, <em>Sağıldığı Süre (DIM)</em> ve <em>Laktasyon No</em> alanlarını doldurun. İlk laktasyon (düve/1. laktasyon) ineklerinde tüketim katsayısı otomatik olarak biraz düşük hesaplanır.</li>
-              <li><strong>Süt Verimi ve İçeriği:</strong> Günlük <em>Süt verimi (L/kg)</em>, <em>Yağ %</em>, <em>Protein %</em> ve <em>Laktoz %</em> değerleri enerji ihtiyacının ana belirleyicisidir. Laboratuvar sonucunuz yoksa ırka uygun ortalama değerleri bırakabilirsiniz.</li>
-              <li><strong>Otomatik Hesaplanan Alanlar:</strong> <em>Irk erişkin ağırlığı</em> ve <em>buzağı doğum ağırlığı</em> kutucuklarında <strong>Otomatik</strong> işaretliyse sistem seçili ırka göre değeri kendi doldurur. Kendi çiftlik ortalamanızı girmek için işareti kaldırabilirsiniz.</li>
-              <li><strong>Çevre ve Otlama Koşulları:</strong> Yazın <em>Sıcaklık stresi</em> seviyesini ve varsa <em>Gece serinletme</em> seçeneğini işaretleyin. Kışın soğuk, ıslak deri ve rüzgar hızı bakım enerjisini artırır. Hayvan meraya çıkıyorsa <em>Otlama durumu</em>, mesafe ve tur sayısını girin.</li>
-            </ol>
-            <div class="rounded-xl bg-[#eef2ff] border border-[#4f46e5]/25 p-3.5 text-xs text-slate-700 leading-relaxed">
-              <strong class="text-[#4f46e5]">İpucu:</strong> Gebelik süresi 190 günün üzerine çıktığında sistem yavru gelişimi için gereken ekstra enerji, protein ve kalsiyumu otomatik ekler.
-            </div>
-          </article>
-
-          <!-- Chapter 3 -->
-          <article id="guide-ch3" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 03</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Rasyon Kurma, Grup TMR ve Nakliye (2. Sekme)</h3>
-              </div>
-              <button type="button" data-go-tab="ration" class="go-tab-btn text-[11px] font-bold text-[#059669] hover:underline shrink-0 no-print">Sekmeyi Aç →</button>
-            </div>
-            <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-decimal list-inside">
-              <li><strong>Yem Ekleme:</strong> <em>+ Kütüphaneden Yem Ekle</em> butonuna basın; arama kutusuna örneğin <code>yonca</code>, <code>ddgs</code>, <code>melas</code> veya <code>soda</code> yazarak 118 yem arasından seçim yapın.</li>
-              <li><strong>Günlük Miktar (kg):</strong> Her yemin <em>Yaş Miktar (kg/gün)</em> sütununa hayvan başına günlük verilecek miktarı girin. Sistem kuru madde (KM) karşılığını ve rasyondaki % payını otomatik hesaplar.</li>
-              <li><strong>Grup Beslemesi (Baş Sayısı &amp; Güvenlik Payı):</strong> Tablonun üstündeki <em>Grup (Baş)</em> alanına ahırınızdaki hayvan sayısını yazın. <em>Güvenlik Payı (Lead Factor)</em> sürü içindeki yüksek verimli inekleri aç bırakmamak için hedef süt verimine +%5, +%10 veya +%15 ekler. Sağdaki <strong>Grup TMR (kg)</strong> sütunu karma vagonuna tartacağınız toplam miktarı verir.</li>
-              <li><strong>Nakliye / Lojistik Maliyeti:</strong> Tablonun üzerindeki <em>Lojistik / Nakliye Birim Maliyet Hesaplayıcı</em> panelini açın; <em>Mesafe (km)</em>, <em>km ücreti (₺/km)</em> ve <em>araç tonajını</em> girerek <code>₺/kg</code> birim nakliye maliyetini hesaplayıp çıkan <code>₺/kg</code> değerini ilgili yemin <strong>Nakliye (₺/kg)</strong> kutusuna girebilirsiniz; gerçek kuru madde (KM) bazlı taşıma maliyeti kutunun altında otomatik görünür.</li>
-              <li><strong>Optimuma Dön ve Geri Al:</strong> Elle değişiklik yaptıktan sonra tek tıkla <strong>Optimuma Dön</strong> butonuna basarsanız, mevcut yemleriniz hayvanın NEl, MP, kuru madde ve lif sınırlarına göre otomatik dengelenir. İsterseniz hemen yanındaki <strong>Geri Al</strong> ile önceki miktarlarınıza dönebilirsiniz.</li>
-              <li><strong>Canlı Piyasa Kontrolü:</strong> Her yem satırındaki <code>Ara</code> bağlantısına tıklayarak yeni sekmede güncel satış fiyatlarına göz atabilirsiniz.</li>
-            </ol>
-            <div class="rounded-xl bg-[#ecfdf5] border border-[#10b981]/35 p-3.5 text-xs text-slate-700 leading-relaxed">
-              <strong class="text-[#065f46]">Formül Notu:</strong> Birim nakliye maliyeti <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">(Mesafe × km Ücreti) ÷ (Tonaj × 1000)</span> şeklinde hesaplanır ve yem fiyatına ayrı sütunda eklenir.
-            </div>
-          </article>
-
-          <!-- Chapter 4 -->
-          <article id="guide-ch4" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 04</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Sonuçları ve Grafikleri Okuma (3. Sekme)</h3>
-              </div>
-              <button type="button" data-go-tab="summary" class="go-tab-btn text-[11px] font-bold text-[#059669] hover:underline shrink-0 no-print">Sekmeyi Aç →</button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Rasyonunuzun dengeli olup olmadığını üç farklı göstergeden aynı anda doğrulayabilirsiniz:
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div class="rounded-xl border border-emerald-200 bg-[#ecfdf5] p-3.5">
-                <p class="font-extrabold text-[#065f46]">Yeşil · Dengede</p>
-                <p class="text-slate-600 mt-1 leading-relaxed">Arz edilen besin, gereksinimin güvenli bandı içindedir. Kaba NDF ve NFC sınırları da korunmaktadır.</p>
-              </div>
-              <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5">
-                <p class="font-extrabold text-rose-800">Kırmızı · Eksik</p>
-                <p class="text-slate-600 mt-1 leading-relaxed">Enerji, protein veya lif yetersizdir. Eksik kaleme göre arpa/mısır (NEl), soya/ayçiçeği (MP) veya yonca/saman (NDF) ekleyin.</p>
-              </div>
-              <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                <p class="font-extrabold text-amber-800">Sarı · Yüksek</p>
-                <p class="text-slate-600 mt-1 leading-relaxed">Gereksinim fazlası vardır. Gereksiz yem maliyeti veya NFC yüksekse asidoz riski anlamına gelebilir.</p>
-              </div>
-            </div>
-            <div class="text-xs text-slate-600 leading-relaxed space-y-1.5">
-              <p><strong>• İzin Verilen Süt (NEl &amp; MP):</strong> Rasyonun enerji ve protein açısından ayrı ayrı kaç litre süt ürettirebileceğini gösterir. İki değerin birbirine yakın olması israfı önler.</p>
-              <p><strong>• Maliyet Özeti:</strong> Günlük hayvan başı yem + nakliye toplamını ve 30 günlük grup maliyetini alt alta gösterir; böylece nakliyenin toplam maliyetteki payını net görebilirsiniz.</p>
-            </div>
-          </article>
-
-          <!-- Chapter 5 -->
-          <article id="guide-ch5" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 05</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Yem Veri Tabanı ve Fiyat Güncelleme (4. Sekme)</h3>
-              </div>
-              <button type="button" data-go-tab="library" class="go-tab-btn text-[11px] font-bold text-[#059669] hover:underline shrink-0 no-print">Sekmeyi Aç →</button>
-            </div>
-            <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-              <p><strong>• Kütüphane Filtreleme:</strong> 118 yemi kategori (kaba yem, enerji, protein, yan ürün, karma yem, mineral) veya isim aramasıyla süzebilirsiniz.</p>
-              <p><strong>• Otomatik <code>fiyatlar.json</code>:</strong> Bu HTML dosyasını bir web sunucusuna (ör. GitHub Pages veya Netlify) yüklediğinizde yanına <code>fiyatlar.json</code> koyarsanız sayfa açılışta fiyatları otomatik günceller.</p>
-              <p><strong>• Elle Güncelleme / Yedekleme:</strong> Üst çubuktaki <em>Fiyatları Güncelle</em> penceresinden <em>fiyatlar.json İndir</em> ile şablonu alıp düzenleyebilir, ardından <em>JSON Dosyası Yükle</em> ile uygulamaya geri yükleyebilirsiniz.</p>
-            </div>
-          </article>
-
-          <!-- Chapter 6 -->
-          <article id="guide-ch6" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="border-b border-slate-200 pb-3">
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 06</p>
-              <h3 class="text-lg font-extrabold text-[#0f172a]">Örnek Uygulama Senaryoları</h3>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-4 space-y-1.5">
-                <p class="font-extrabold text-[#0f172a]">Senaryo A · Orta Verim (20 L)</p>
-                <p class="text-slate-600 leading-relaxed"><em>Orta Verimli</em> şablonunu yükleyin. 1 baş, %0 güvenlik payı ile mısır silajı + yonca + arpa + soya dengesini inceleyin.</p>
-                <p class="text-[11px] font-semibold text-[#059669]">Odak: NEl ve MP süt potansiyelini eşitlemek</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-4 space-y-1.5">
-                <p class="font-extrabold text-[#0f172a]">Senaryo B · 10 Başlık Grup TMR</p>
-                <p class="text-slate-600 leading-relaxed">Grup sayısını <code>10</code>, güvenlik payını <code>%10</code> yapın. <strong>Grup TMR (kg)</strong> sütunundan karma vagonu tartım listesini alın.</p>
-                <p class="text-[11px] font-semibold text-[#4f46e5]">Odak: Yüksek verimli inekleri korumak</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-4 space-y-1.5">
-                <p class="font-extrabold text-[#0f172a]">Senaryo C · Yaz Sıcaklık Stresi</p>
-                <p class="text-slate-600 leading-relaxed">1. sekmede stresi <em>Orta</em> seçin, ardından <em>Gece serinletme</em> kutusunu açıp kapatarak DMI farkını gözlemleyin.</p>
-                <p class="text-[11px] font-semibold text-[#b45309]">Odak: Düşen iştahı yoğun enerjiyle telafi etmek</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Chapter 7 -->
-          <article id="guide-ch7" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="border-b border-slate-200 pb-3">
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 07</p>
-              <h3 class="text-lg font-extrabold text-[#0f172a]">Kısaltmalar ve Terimler Sözlüğü</h3>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#059669]">KM / DMI <span class="font-normal text-slate-400">· Kuru Madde Tüketimi</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">Suyun çıkarıldığı yem miktarıdır (kg/gün). Yaş ve kuru yemleri doğru kıyaslatır.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#059669]">NEl <span class="font-normal text-slate-400">· Net Enerji Laktasyon</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">Bakım, süt, gebelik ve hareket için kullanılabilen net enerji (Mcal/gün).</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#059669]">MP &amp; MiCP <span class="font-normal text-slate-400">· Metabolize Protein</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">İnce bağırsaktan emilen gerçek protein; mikrobiyal protein (MiCP) + RUP toplamıdır.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#059669]">NDF &amp; Kaba NDF <span class="font-normal text-slate-400">· Yapısal Lif</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">İşkembe sağlığı ve geviş için şarttır. Laktasyonda kaba NDF ≥ %19 hedeflenir.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#4f46e5]">NFC <span class="font-normal text-slate-400">· Lif Dışı Karbonhidrat</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">Nişasta ve şeker grubu. Asidoz riskine karşı laktasyonda %44 KM altı önerilir.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#4f46e5]">BCS &amp; DIM <span class="font-normal text-slate-400">· Sürü Ölçütleri</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">BCS kondisyon puanıdır (1–5). DIM doğumdan sonra geçen sağım günüdür.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#4f46e5]">FCM <span class="font-normal text-slate-400">· %4 Yağ Düzeltilmiş Süt</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">Farklı yağ oranındaki sürüleri eşit enerji bazında karşılaştırmak için kullanılır.</p>
-              </div>
-              <div class="rounded-xl bg-[#f8fafc] border border-slate-200/80 p-3">
-                <p class="font-bold text-[#4f46e5]">TMR &amp; Lead Factor <span class="font-normal text-slate-400">· Karma Rasyon</span></p>
-                <p class="text-slate-600 mt-0.5 leading-relaxed">Tüm yemlerin karıştırılıp verilmesidir; güvenlik payı grup hedef sütüne +%5–%15 ekler.</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Chapter 8 -->
-          <article id="guide-ch8" class="guide-chapter academic-card p-5 sm:p-6 space-y-4">
-            <div class="border-b border-slate-200 pb-3">
-              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Bölüm 08</p>
-              <h3 class="text-lg font-extrabold text-[#0f172a]">Sorun Giderme ve Sıkça Sorulan Sorular</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-500">
-                    <th class="py-2 pr-3 font-bold">Durum / Soru</th>
-                    <th class="py-2 font-bold">Çözüm / Açıklama</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-700">
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-[#0f172a] whitespace-nowrap">İzin verilen süt düşük görünüyor</td>
-                    <td class="py-2.5">NEl ve MP süt potansiyelinden hangisi küçükse sınırlayıcı odur. Enerji eksikse kesif/silaj, protein eksikse küspe artırın.</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-[#0f172a] whitespace-nowrap">NDF düşük / NFC yüksek uyarısı</td>
-                    <td class="py-2.5">Asidoz riski olabilir. Tahıl miktarını azaltıp kaliteli kaba yem (yonca, kuru ot) veya tampon madde ekleyin.</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-[#0f172a] whitespace-nowrap">Verilerim nerede saklanıyor?</td>
-                    <td class="py-2.5">Yalnızca tarayıcınızın yerel hafızasında (<code>localStorage</code>). Sunucuya gitmez; <strong>Rasyon Kaydet</strong> ile yedekleyebilirsiniz.</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-[#0f172a] whitespace-nowrap"><code>fiyatlar.json</code> otomatik yüklenmedi</td>
-                    <td class="py-2.5">Dosya doğrudan bilgisayardan (<code>file://</code>) açıldığında tarayıcı güvenliği engeller. Sunucuya yükleyin veya <em>JSON Dosyası Yükle</em> kullanın.</td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-semibold text-[#0f172a] whitespace-nowrap">Resmî bir NASEM yazılımı mı?</td>
-                    <td class="py-2.5">Hayır. NASEM (2021) literatüründeki kamuya açık temel denklemleri kullanan bağımsız bir eğitim ve karar destek aracıdır.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="rounded-xl bg-[#fffbeb] border border-amber-300/60 p-3.5 text-xs text-amber-900 leading-relaxed">
-              <strong>Saha Hatırlatması:</strong> Tablo değerleri ortalama referanstır. Özellikle mısır silajı gibi yaş yemlerde kuru madde oranını laboratuvar veya kurutma testiyle doğrulamak, ticari sürülerde ise uzman görüşü almak önerilir.
-            </div>
-          </article>
-
-          <!-- Bottom Quick Action -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 no-print">
-            <button type="button" data-go-tab="model" class="go-tab-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-200 text-xs font-semibold transition">
-              ← 6. Model ve Kaynakça
+            <button type="button" data-go-tab="animal" class="go-tab-btn w-full py-2 rounded-lg bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] font-bold transition no-print">
+              1. Sekmeye Git →
             </button>
-            <button type="button" data-go-tab="animal" class="go-tab-btn px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">
-              Rasyon Hesaplamaya Başla →
+          </article>
+
+          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#4f46e5] flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#4f46e5] text-white font-extrabold flex items-center justify-center shrink-0">2</span>
+                <h4 class="text-sm font-extrabold text-[#0f172a]">Yemleri Ekle ve Tart</h4>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                118 yemden kaba ve kesif yemleri seçin, hayvan başı kg girin. Sürü baş sayısını yazıp <strong>Optimuma Dön</strong> ile yemleri otomatik dengeleyebilir veya karma vagon tartımını görebilirsiniz.
+              </p>
+            </div>
+            <button type="button" data-go-tab="ration" class="go-tab-btn w-full py-2 rounded-lg bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4338ca] font-bold transition no-print">
+              2. Rasyona Geç →
             </button>
+          </article>
+
+          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#059669] flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#0f172a] text-white font-extrabold flex items-center justify-center shrink-0">3</span>
+                <h4 class="text-sm font-extrabold text-[#0f172a]">Renkleri ve Grafikleri Kontrol Et</h4>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                Üstteki özet kartlarının renklerine bakın. <strong>3. Rasyon Özeti</strong> altındaki grafik çubuklarına dokunarak eksik veya fazla kalemler için doğrudan yem önerisi alın.
+              </p>
+            </div>
+            <button type="button" data-go-tab="summary" class="go-tab-btn w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a] font-bold transition no-print">
+              3. Özeti ve Grafikleri Aç →
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Color Code Legend -->
+      <section class="academic-card p-5 space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#065f46]">Renk Kodları Rehberi (Kartlar &amp; Tablo)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl border border-emerald-300 bg-[#ecfdf5] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#10b981] shrink-0"></span>
+              <p class="font-extrabold text-[#065f46]">Yeşil · Optimal / İyi</p>
+            </div>
+            <p class="text-slate-700 leading-relaxed">Besin değeri güvenli hedef aralığındadır. Rumen sağlığı ve hedeflenen süt verimi desteklenmektedir.</p>
+          </div>
+          <div class="rounded-xl border border-amber-300 bg-[#fffbeb] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#f59e0b] shrink-0"></span>
+              <p class="font-extrabold text-[#b45309]">Sarı · Sınırda / Kabul Edilebilir</p>
+            </div>
+            <p class="text-slate-700 leading-relaxed">Hafif sapma veya tolerans sınırında değer var. Acil risk oluşturmasa da ince ayarla maliyet veya verim iyileştirilebilir.</p>
+          </div>
+          <div class="rounded-xl border border-rose-300 bg-[#fef2f2] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#ef4444] shrink-0"></span>
+              <p class="font-extrabold text-[#b91c1c]">Kırmızı · Kritik / Müdahale Gerekli</p>
+            </div>
+            <p class="text-slate-700 leading-relaxed">Ciddi eksiklik (süt düşüşü) veya tehlikeli aşım (asidoz, aşırı yağ, düşük DCAD, aşırı doluluk). Yem miktarını mutlaka düzeltin.</p>
           </div>
         </div>
+      </section>
+
+      <!-- Searchable Problem -> Solution Accordions -->
+      <section id="guide-chapters" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#065f46]">Sık Karşılaşılan Sorunlar → Pratik Çözümler</h3>
+          <span class="text-[11px] text-slate-500">Açmak için başlığa dokunun</span>
+        </div>
+
+        <details open class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-low shrink-0">DMI Sorunu</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Kuru Madde Tüketimi (DMI) tutmuyor veya doluluk uyarısı çıkıyor</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• DMI çok düşükse:</strong> Hayvan yeterli yem yiyemiyor veya yaş silaj oranı fazla geliyor olabilir. Lezzetli kuru ot (yonca) ve enerji yoğunluğu yüksek yemlerle kuru maddeyi artırın.</p>
+            <p><strong>• Fiziksel doluluk aşıldıysa:</strong> Saman veya düşük kaliteli kaba yem hacmi dolduruyor demektir. Hacimli kaba yemi hafif azaltıp kaliteli mısır silajı veya kesif yemle enerjiyi yoğunlaştırın.</p>
+          </div>
+        </details>
+
+        <details open class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-low shrink-0">Verim Açığı</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Enerji (NEl) veya Protein (MP) eksik / desteklenen süt düşük</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• Enerji (NEl) eksikse:</strong> Mısır kırma, arpa ezme, mısır silajı veya şeker pancarı posası artırın. Nişasta sınırı dolduysa korunmuş (by-pass) yağ tercih edin.</p>
+            <p><strong>• Protein (MP) eksikse:</strong> Soya küspesi, kanola, DDGS veya yüksek proteinli süt yemi artırın. Süt verimi 30+ kg ise by-pass protein (korunmuş soya) eklemek çok etkilidir.</p>
+          </div>
+        </details>
+
+        <details class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-high shrink-0">Rumen &amp; DCAD</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Asidoz (NFC yüksek / Kaba NDF düşük) veya DCAD uyarısı</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• Asidoz riski (NFC &gt; %44 veya Kaba NDF &lt; %19):</strong> Arpa/buğday/mısır miktarını düşürün, yonca veya kuru ot ekleyin ve Sodyum Bikarbonat (Soda, 0,15–0,25 kg) kullanın.</p>
+            <p><strong>• Sağmalda DCAD düşük (&lt; +200 mEq/kg):</strong> Soda veya Potasyum Karbonat ekleyin. <strong>Kuru dönemde DCAD yüksek (&gt; +100):</strong> Doğum felci riskini azaltmak için yonca/potasyumlu otu azaltıp saman veya anyonik tuz kullanın.</p>
+          </div>
+        </details>
+
+        <details class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-high shrink-0">Mineral &amp; Yağ</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Ca / P oranı düşük veya Ham Yağ (EE) sınırı aşıldı</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• Ca veya Ca/P oranı (&lt; 1,20) düşükse:</strong> Mermer tozu (CaCO₃) veya yonca kuru otu artırın. <strong>Fosfor (P) düşükse:</strong> Dikalsiyum fosfat (DCP) veya kepek/DDGS ekleyin.</p>
+            <p><strong>• Ham Yağ (EE &gt; %6,5):</strong> Sıvı bitkisel yağı ve tam yağlı soyayı kısın; aşırı yağ rumen bakterilerini baskılayıp süt yağını düşürebilir.</p>
+          </div>
+        </details>
+
+        <details class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-ok shrink-0">Ortam &amp; Yaş</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Sıcak/soğuk stresi, mera yürüyüşü ve Yaş (ay) hesaplamayı nasıl etkiler?</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• Ortam sıcaklığı &amp; stres:</strong> Sıcak stresinde (25 °C+ veya Hafif/Orta/Ağır) yem tüketim beklentisi düşer, bakım enerjisi artar (gece serinletme etkiyi hafifletir). 10 °C altında rüzgâr ve ıslak/çamurlu deri bakım enerjisini yükseltir.</p>
+            <p><strong>• Yaş (ay) &amp; Büyüme:</strong> 42 aydan küçük genç sağmal ineklerde ve gebe düvelerde yaş küçüldükçe kemik/kas gelişimi için ekstra büyüme NEl, MP, Ca ve P payı otomatik hesaplanır.</p>
+          </div>
+        </details>
+
+        <details class="guide-chapter guide-accordion academic-card p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold status-neutral shrink-0">Sürü, Lab &amp; Çıktı</span>
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Grup TMR, özel laboratuvar analizi, fiyat güncelleme ve Excel/PDF çıktısı</h4>
+            </div>
+            <span class="guide-chevron text-slate-400 text-xs font-bold">▼</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>• Grup TMR &amp; Çıktı:</strong> 2. veya 3. sekmeden sürü baş sayısını girdiğinizde günlük karma vagon (TMR) ağırlıkları ile aylık tonaj/maliyet oluşur; üstteki butonlardan tek tıkla PDF/Yazdır, CSV veya 3 sekmeli Excel (.xls) indirebilirsiniz.</p>
+            <p><strong>• Laboratuvar Analizi &amp; Veri Güvenliği:</strong> Her yem satırındaki <strong>Lab</strong> butonundan kendi EE, NDFD, Na, K, Cl, S tahlilinizi girebilirsiniz. Tüm kayıtlar yalnızca tarayıcınızda (<code>localStorage</code>) saklanır.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Bottom Quick Action -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 no-print">
+        <button type="button" data-go-tab="presets" class="go-tab-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#0f172a] border border-slate-200 text-xs font-semibold transition">
+          ← 5. Referanslar
+        </button>
+        <button type="button" data-go-tab="animal" class="go-tab-btn px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">
+          Rasyon Hesaplamaya Başla →
+        </button>
       </div>
     </div>
   </main>

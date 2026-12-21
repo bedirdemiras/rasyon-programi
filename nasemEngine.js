@@ -62,6 +62,7 @@ export function calculateRation(animal, items, feeds) {
   const prevTemp = Number(a.prevTemp ?? 20);
   const wind = Math.max(0, Number(a.windSpeed) || 0);
   const hair = Math.max(0.2, numOr(a.hairLen, 1));
+  const ageMonths = Math.max(6, numOr(a.age, 54));
 
   const fcm = 0.4 * milk + 15 * (milk * (fat / 100));
   const milkNelPerKg = 0.0929 * fat + 0.0585 * prot + 0.0395 * lac;
@@ -69,9 +70,10 @@ export function calculateRation(animal, items, feeds) {
   const parityP = lactNo >= 2 ? 1 : 0;
   const bcsVal = Math.min(5, Math.max(1, numOr(a.bcs, 3.0)));
   // NASEM 2021 Eq. 2-1 (lactating), dry / heifer DMI estimates
-  let dmiReq = isLact
+  const dmiBase = isLact
     ? Math.max(4, (3.7 + 5.7 * parityP + 0.305 * milkE + 0.022 * bw + (-0.689 - 1.87 * parityP) * bcsVal) * (1 - (0.212 + 0.136 * parityP) * Math.exp(-0.053 * dim)))
     : (isDry ? 0.0185 * bw * (preg > 259 ? 0.85 : 1) : bw * 0.022);
+  let dmiReq = dmiBase;
   const effHeatStress = temp <= 10 ? 'none' : (a.stress || 'none');
   if (temp < 0) dmiReq *= 1.04;
   if (effHeatStress === 'mild') dmiReq *= (a.nightCooling ? 0.97 : 0.95);
@@ -79,38 +81,51 @@ export function calculateRation(animal, items, feeds) {
   else if (effHeatStress === 'severe') dmiReq *= (a.nightCooling ? 0.91 : 0.88);
   else if (temp > 25) dmiReq *= 0.97;
 
-  let nelMaint = 0.10 * mbw * breed.maintFactor;
+  const nelMaintBase = 0.10 * mbw * breed.maintFactor;
+  let nelMaint = nelMaintBase;
   if (effHeatStress === 'mild') nelMaint *= (a.nightCooling ? 1.04 : 1.07);
   else if (effHeatStress === 'moderate') nelMaint *= (a.nightCooling ? 1.09 : 1.14);
   else if (effHeatStress === 'severe') nelMaint *= (a.nightCooling ? 1.14 : 1.25);
   else if (temp > 25) nelMaint *= 1.04;
 
   // Cold stress adjustment (coat condition, hair depth, wind speed, prior month temp)
+  let coldAdd = 0;
   if (temp < 10) {
     const coatMult = a.coatCond === 'wet_matted' ? 1.22 : (a.coatCond === 'mud_wet' ? 1.15 : (a.coatCond === 'mud_lower' ? 1.06 : 1.0));
     const coldDeg = Math.max(0, 10 - temp);
     const windFactor = Math.min(0.18, wind * 0.006);
     const hairShield = Math.min(0.08, (hair - 1) * 0.015);
     const acclimAdj = prevTemp < temp ? -0.02 : 0;
-    const coldAdd = Math.max(0, Math.min(0.35, (coldDeg * 0.008 * coatMult) + windFactor - hairShield + acclimAdj));
+    coldAdd = Math.max(0, Math.min(0.35, (coldDeg * 0.008 * coatMult) + windFactor - hairShield + acclimAdj));
     nelMaint *= (1 + coldAdd);
   }
 
   // Grazing / walking activity energy
+  let walkGrazeMcal = 0;
+  let totalKm = 0;
   if (a.grazing) {
     const distM = Math.max(0, Number(a.grazeDist) || 0);
     const trips = Math.max(0, Number(a.grazeTrips) || 0);
-    const totalKm = (distM * 2 * trips) / 1000;
+    totalKm = (distM * 2 * trips) / 1000;
     const walkMcal = (a.terrain === 'hilly' ? 0.00075 : 0.00045) * bw * totalKm;
     const grazeMcal = 0.0012 * bw;
-    nelMaint += walkMcal + grazeMcal;
+    walkGrazeMcal = walkMcal + grazeMcal;
+    nelMaint += walkGrazeMcal;
   }
 
   // NASEM 2021 Gravid Uterus growth model (k_ME_preg = 0.14, k_ME_lact = 0.66)
   const grUter = (t) => t <= 0 ? 0 : (1.825 * bda) * Math.exp(-(0.0243 - 0.0000245 * t) * (280 - t));
   const dGrUter = preg > 190 ? Math.max(0, grUter(preg) - grUter(preg - 1)) : 0;
   const nelPreg = preg > 190 ? ((dGrUter * 0.85) / 0.14) * 0.66 : 0;
-  const activeAdg = (isHeifer || a.useTargetAdg) ? Math.max(0, numOr(a.adg, 0)) : 0;
+
+  // Age-linked physiological maturity & growth allowance (only activates below 42 months; mature cows >= 42 mo stay unchanged)
+  const bwMatRatio = Math.min(1.0, Math.max(0.2, bw / Math.max(bw, matureBw)));
+  const ageMatRatio = Math.min(1.0, Math.max(0.25, ageMonths / 42));
+  const matRatio = ageMonths < 42 ? Math.min(bwMatRatio, (bwMatRatio + ageMatRatio) / 2) : bwMatRatio;
+  const autoAgeAdg = (!isHeifer && !a.useTargetAdg && ageMonths < 42)
+    ? Math.min(450, Math.max(0, Math.round(((42 - ageMonths) / 18) * 280)))
+    : 0;
+  const activeAdg = (isHeifer || a.useTargetAdg) ? Math.max(0, numOr(a.adg, 0)) : autoAgeAdg;
   const adgKg = activeAdg / 1000;
   const nelGain = adgKg * 3.1;
   const nelReq = nelMaint + milkE + nelPreg + nelGain;
@@ -118,7 +133,6 @@ export function calculateRation(animal, items, feeds) {
   const rdpReq = dmiReq * 95;
   const mpMilk = isLact ? milk * (prot * 10) / 0.69 : 0;
   const mpPreg = preg > 190 ? (dGrUter * 125) / 0.33 : 0;
-  const matRatio = Math.min(1.0, Math.max(0.2, bw / Math.max(bw, matureBw)));
   const bodyProtPerKgGain = 175 * (1.15 - 0.35 * matRatio);
   const mpGain = (adgKg * bodyProtPerKgGain) / 0.50;
   let mpMaint = 0, mpReq = 0, cpReq = 0;
@@ -204,7 +218,33 @@ export function calculateRation(animal, items, feeds) {
   const eeMax = isDry ? 5.0 : 6.5;
 
   return {
-    req: { dmiReq, dmiFill, nelReq, cpReq, rdpReq, mpReq, caReq, pReq, forageNdfMin, ndfMin, nfcMax, eeMax, targetMilk: milk, headCount, leadFactor, fcm, parityFactor, lagFill },
+    req: {
+      dmiReq, dmiFill, nelReq, cpReq, rdpReq, mpReq, caReq, pReq,
+      forageNdfMin, ndfMin, nfcMax, eeMax, targetMilk: milk, headCount, leadFactor,
+      fcm, parityFactor, lagFill,
+      envImpact: {
+        temp,
+        prevTemp,
+        wind,
+        coatCond: a.coatCond || 'clean',
+        effHeatStress,
+        nightCooling: Boolean(a.nightCooling),
+        coldAdd,
+        dmiPctDelta: dmiBase > 0 ? ((dmiReq / dmiBase) - 1) * 100 : 0,
+        nelMaintPctDelta: nelMaintBase > 0 ? (((nelMaint - walkGrazeMcal) / nelMaintBase) - 1) * 100 : 0,
+        walkGrazeMcal,
+        grazing: Boolean(a.grazing),
+        totalKm
+      },
+      ageImpact: {
+        ageMonths,
+        matRatio,
+        effectiveAdgG: activeAdg,
+        isAutoAgeGrowth: autoAgeAdg > 0,
+        nelGain,
+        mpGain
+      }
+    },
     sup: {
       asFed, dm, forageDm, concDm, minDm, cost, feedCost, freightCost, nel, cp, rdp, rup, micp, mp, ca, p,
       foragePct: dm > 0 ? (forageDm / dm) * 100 : 0,
@@ -375,6 +415,236 @@ export function getBalanceSuggestions(req, sup, animalType, items) {
     });
   }
   return suggestions;
+}
+
+/**
+ * Pure ration-aware advisory generator for interactive chart bars & slices.
+ * Inspects actual feeds in `items` to give concrete, actionable Turkish recommendations.
+ */
+export function getMetricAdvice(metricKey, req, sup, animalType, items, feeds) {
+  const resolveFeed = buildFeedLookup(feeds);
+  const rationRows = (Array.isArray(items) ? items : [])
+    .map(it => ({ kg: Math.max(0, Number(it.kg) || 0), f: resolveFeed(it.feedId) }))
+    .filter(x => x.f && x.f.id);
+
+  const st = evalTierStatuses(req, sup, animalType);
+  const isDry = animalType === 'dry';
+  const isLact = animalType === 'lactating';
+  const hasDm = sup.dm > 0.01;
+  const fN = (n, d = 1) => Number.isFinite(n) ? n.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+
+  const byCat = (fn) => rationRows.filter(x => fn(x.f)).sort((a, b) => b.kg - a.kg).map(x => x.f.name);
+  const joinNames = (arr, fallback) => arr.length > 0 ? arr.slice(0, 3).join(', ') : fallback;
+  const forageNames = joinNames(byCat(f => f.isForage), 'mısır silajı / yonca / kuru ot');
+  const energyNames = joinNames(byCat(f => f.cat === 'energy' || f.cat === 'compound'), 'arpa / mısır / karma yem');
+  const proteinNames = joinNames(byCat(f => f.cat === 'protein' || f.cat === 'byproduct' || (f.cp >= 20 && !f.isForage)), 'soya küspesi / ayçiçeği / DDGS');
+  const fatNames = joinNames(byCat(f => (Number(f.ee) || 0) >= 8), 'bitkisel yağ / by-pass yağ / tam yağlı soya');
+  const hasFeed = (id) => rationRows.some(x => x.f.id === id);
+
+  if (!hasDm) {
+    return {
+      key: metricKey,
+      title: 'Rasyon Verisi Yok',
+      status: { text: 'Veri Yok', cls: 'status-neutral' },
+      summary: 'Önce "2. Rasyon Bileşenleri" sekmesinden en az birkaç kaba ve kesif yem ekleyin.',
+      actions: ['Kaba yem (ör. Mısır Silajı, Yonca Kuru Otu) ve enerji/protein kaynağı ekleyin.']
+    };
+  }
+
+  switch (metricKey) {
+    case 'dmi': {
+      const diff = sup.dm - req.dmiReq;
+      const fillWarn = isLact && sup.dm > req.dmiFill;
+      const actions = [];
+      if (diff < -0.8) {
+        actions.push(`Mevcut rasyondaki kaba veya enerji yemlerini (${forageNames}, ${energyNames}) kademeli artırın.`);
+        actions.push('Kuru madde tüketimi düşükse yaş silaj payını çok yükseltmeden kaliteli kuru ot veya pancar posası ekleyerek lezzet ve doluluk dengesini iyileştirin.');
+      } else if (diff > 1.8 || fillWarn) {
+        actions.push(`Fiziksel doluluk veya tüketim hedefi aşıldı; ${forageNames} içindeki hacimli/düşük sindirilebilir kaba yem miktarını hafifçe düşürün.`);
+        actions.push('Aynı enerjiyi daha düşük kuru madde ile karşılamak için enerji yoğunluğu yüksek tahıl/karma yem payını optimize edin.');
+      } else {
+        actions.push('Kuru madde tüketimi ve rumen doluluk dengesi sağlıklı aralıktadır.');
+      }
+      return {
+        key: 'dmi',
+        title: 'Kuru Madde Tüketimi (DMI)',
+        status: fillWarn ? st.fillSt : st.dmSt,
+        summary: `Mevcut: ${fN(sup.dm, 2)} kg/gün · Hedef: ${fN(req.dmiReq, 2)} kg/gün${isLact ? ` (Eq. 2-2 doluluk sınırı: ${fN(req.dmiFill, 2)} kg)` : ''}.`,
+        actions
+      };
+    }
+    case 'nel': {
+      const diff = sup.nel - req.nelReq;
+      const actions = [];
+      if (diff < -0.8) {
+        actions.push(`Enerji açığı (${fN(diff, 2)} Mcal): mevcut rasyondaki ${energyNames} miktarını artırın.`);
+        actions.push('Diyet NFC oranı %44 sınırına yakınsa tahıl yerine korunmuş yağ (by-pass yağ) veya şeker pancarı posası değerlendirin.');
+      } else if (diff > 2.2) {
+        actions.push(`Enerji fazlası (+${fN(diff, 2)} Mcal): ${energyNames} payını hafif düşürerek yem maliyetini ve yağlanma riskini azaltabilirsiniz.`);
+      } else {
+        actions.push('Günlük Net Enerji (NEl) arzı hedeflenen süt/bakım ihtiyacını dengeli şekilde karşılıyor.');
+      }
+      return {
+        key: 'nel',
+        title: 'Net Enerji Laktasyon (NEl)',
+        status: st.nelSt,
+        summary: `Mevcut: ${fN(sup.nel, 2)} Mcal/gün · Hedef: ${fN(req.nelReq, 2)} Mcal/gün (Fark: ${diff >= 0 ? '+' : ''}${fN(diff, 2)} Mcal).`,
+        actions
+      };
+    }
+    case 'mp': {
+      const diff = sup.mp - req.mpReq;
+      const actions = [];
+      if (diff < -95) {
+        actions.push(`Protein açığı (${fN(diff, 0)} g MP): mevcut rasyondaki ${proteinNames} miktarını artırın.`);
+        actions.push('Süt verimi yüksekse RUP (by-pass protein) oranı yüksek soya küspesi, korunmuş soya veya kan unu/DDGS ekleyin.');
+      } else if (diff > 220) {
+        actions.push(`Protein fazlası (+${fN(diff, 0)} g MP): ${proteinNames} miktarını azaltarak azot kaybını ve maliyeti düşürebilirsiniz.`);
+      } else {
+        actions.push('Metabolize edilebilir protein (MP) arzı hayvanın verim ve doku gereksinimiyle uyumludur.');
+      }
+      return {
+        key: 'mp',
+        title: 'Metabolize Protein (MP)',
+        status: st.mpSt,
+        summary: `Mevcut: ${fN(sup.mp, 0)} g/gün · Hedef: ${fN(req.mpReq, 0)} g/gün (MiCP: ${fN(sup.micp, 0)} g, RUP: ${fN(sup.rup, 0)} g).`,
+        actions
+      };
+    }
+    case 'forageNdf': {
+      const actions = [];
+      if (sup.forageNdfPct < req.forageNdfMin) {
+        actions.push(`Kaba yem lif oranı düşük (%${fN(sup.forageNdfPct, 1)} < %${req.forageNdfMin}): ${forageNames} miktarını artırarak geviş getirmeyi destekleyin.`);
+        actions.push('Kaba yem artırılamıyorsa küçük miktar buğday samanı veya yonca kuru otu ekleyin ve tahıl yükünü kontrol edin.');
+      } else {
+        actions.push(`Kaba yem NDF düzeyi (%${fN(sup.forageNdfPct, 1)}) rumen sağlığı ve tamponlama için güvenli alt sınırın (%${req.forageNdfMin}) üzerindedir.`);
+      }
+      return {
+        key: 'forageNdf',
+        title: 'Kaba Yem NDF (% KM)',
+        status: st.fNdfSt,
+        summary: `Mevcut: %${fN(sup.forageNdfPct, 1)} KM · Minimum sınır: ≥ %${fN(req.forageNdfMin, 0)} KM (Toplam NDF: %${fN(sup.ndfPct, 1)}).`,
+        actions
+      };
+    }
+    case 'nfc': {
+      const actions = [];
+      if (sup.nfcPct > req.nfcMax) {
+        actions.push(`Yüksek NFC/nişasta yükü (%${fN(sup.nfcPct, 1)} > %${req.nfcMax}): ${energyNames} miktarını azaltıp ${forageNames} veya soya kabuğu/pancar posası gibi lif kaynakları ekleyin.`);
+        if (!hasFeed('soda')) actions.push('Subakut rumen asidozu (SARA) riskine karşı 0,15–0,25 kg Sodyum Bikarbonat (Soda) ilave etmeyi değerlendirin.');
+      } else {
+        actions.push(`NFC oranı (%${fN(sup.nfcPct, 1)}) güvenli üst sınır (≤ %${req.nfcMax}) içerisindedir.`);
+      }
+      return {
+        key: 'nfc',
+        title: 'Nişasta ve Şeker (NFC % KM)',
+        status: st.nfcSt,
+        summary: `Mevcut: %${fN(sup.nfcPct, 1)} KM · Maksimum sınır: ≤ %${fN(req.nfcMax, 0)} KM.`,
+        actions
+      };
+    }
+    case 'ca': {
+      const actions = [];
+      if (sup.ca < req.caReq) {
+        actions.push(`Kalsiyum eksik (${fN(sup.ca, 1)} / ${fN(req.caReq, 1)} g): ${hasFeed('limestone') ? 'Mermer Tozu (CaCO₃)' : 'Mermer Tozu (CaCO₃) veya Yonca Kuru Otu'} miktarını artırın.`);
+        if (sup.caPRatio < 1.2) actions.push(`Ca/P oranı (${fN(sup.caPRatio, 2)}) 1,20 altında kalmaması için fosfor eklemeden kalsiyum kaynağını yükseltin.`);
+      } else {
+        actions.push(`Kalsiyum arzı yeterli ve Ca/P oranı (${fN(sup.caPRatio, 2)}) sağlıklı aralıktadır.`);
+      }
+      return {
+        key: 'ca',
+        title: 'Kalsiyum (Ca)',
+        status: st.caSt,
+        summary: `Mevcut: ${fN(sup.ca, 1)} g/gün · Hedef: ${fN(req.caReq, 1)} g/gün · Ca/P: ${fN(sup.caPRatio, 2)}.`,
+        actions
+      };
+    }
+    case 'p': {
+      const actions = [];
+      if (sup.p < req.pReq) {
+        actions.push(`Fosfor açığı (${fN(sup.p, 1)} / ${fN(req.pReq, 1)} g): ${hasFeed('dcp') || hasFeed('mcp') ? 'DCP/MCP miktarını' : 'Dikalsiyum Fosfat (DCP) veya buğday kepeği/DDGS gibi yan ürünleri'} artırın.`);
+      } else {
+        actions.push('Fosfor düzeyi fizyolojik gereksinimi karşılıyor; aşırı fosfor gübre yükünden kaçınılıyor.');
+      }
+      return {
+        key: 'p',
+        title: 'Fosfor (P)',
+        status: st.pSt,
+        summary: `Mevcut: ${fN(sup.p, 1)} g/gün · Hedef: ${fN(req.pReq, 1)} g/gün · Ca/P: ${fN(sup.caPRatio, 2)}.`,
+        actions
+      };
+    }
+    case 'ee': {
+      const actions = [];
+      if (sup.eePct > req.eeMax) {
+        actions.push(`Toplam ham yağ (%${fN(sup.eePct, 2)}) sınırın (%${fN(req.eeMax, 1)}) üzerinde: ${fatNames} miktarını düşürün.`);
+        actions.push('Aşırı sıvı/doymamış yağ rumen lif sindirimini baskılar; toplam yağ içinde korunmuş yağ dışındaki ek yağı sınırlayın.');
+      } else {
+        actions.push(`Rasyon ham yağ düzeyi (%${fN(sup.eePct, 2)}) rumen mikrobiyotası için güvenli sınır (≤ %${fN(req.eeMax, 1)}) içindedir.`);
+      }
+      return {
+        key: 'ee',
+        title: 'Ham Yağ (EE % KM)',
+        status: st.eeSt,
+        summary: `Mevcut: %${fN(sup.eePct, 2)} KM · Üst sınır: ≤ %${fN(req.eeMax, 1)} KM.`,
+        actions
+      };
+    }
+    case 'dcad': {
+      const actions = [];
+      if (isDry) {
+        if (sup.dcad > 50) {
+          actions.push(`Kuru dönem DCAD yüksek (${sup.dcad >= 0 ? '+' : ''}${fN(sup.dcad, 0)} mEq/kg): süt humması riskini azaltmak için potasyumu yüksek kaba yemleri (yonca, taze ot) kısıtlayın.`);
+          actions.push('Doğuma 21 gün kala anyonik tuz veya düşük potasyumlu saman/mısır silajı ile DCAD değerini −150…0 aralığına çekin.');
+        } else if (sup.dcad < -250) {
+          actions.push(`Kritik düşük DCAD (${fN(sup.dcad, 0)} mEq/kg): aşırı metabolik asidoz riskine karşı anyonik tuz miktarını azaltın.`);
+        } else {
+          actions.push('Kuru dönem/geçiş elektrolit dengesi (DCAD) güvenli aralıktadır.');
+        }
+      } else {
+        if (sup.dcad < 200) {
+          actions.push(`Sağmal DCAD düşük (${sup.dcad >= 0 ? '+' : ''}${fN(sup.dcad, 0)} mEq/kg < +200): ${hasFeed('soda') ? 'Sodyum Bikarbonat (Soda) veya Potasyum Karbonat (K₂CO₃) miktarını artırın.' : 'rasyona Sodyum Bikarbonat (Soda, 0,15–0,25 kg) veya Potasyum Karbonat ekleyin.'}`);
+          actions.push('Özellikle sıcak stresinde yüksek DCAD (+250…+400 mEq/kg) kuru madde tüketimini ve süt yağını destekler.');
+        } else if (sup.dcad > 450) {
+          actions.push(`Sağmal DCAD yüksek (+${fN(sup.dcad, 0)} mEq/kg): yüksek potasyumlu kaba yemleri veya ek alkali tamponlayıcıları dengeleyin.`);
+        } else {
+          actions.push('Sağmal dönem DCAD dengesi ideal tamponlama aralığındadır (+200…+450 mEq/kg KM).');
+        }
+      }
+      return {
+        key: 'dcad',
+        title: 'Elektrolit Dengesi (DCAD)',
+        status: st.dcadSt,
+        summary: `Mevcut: ${sup.dcad >= 0 ? '+' : ''}${fN(sup.dcad, 0)} mEq/kg KM · Hedef: ${isDry ? '−150…+50 mEq/kg' : '+200…+450 mEq/kg'}.`,
+        actions
+      };
+    }
+    case 'struct_forage':
+    case 'struct_conc':
+    case 'struct_min': {
+      const fPct = sup.foragePct;
+      const cPct = sup.concPct;
+      const mPct = sup.minPct;
+      const isOk = fPct >= (isDry ? 65 : 40) && cPct <= (isDry ? 35 : 58);
+      const actions = [];
+      if (fPct < (isDry ? 65 : 40)) {
+        actions.push(`Kaba yem payı düşük (%${fN(fPct, 1)}): sağmalda genellikle %40–60, kuruda %65–85 kaba yem hedeflenir; ${forageNames} payını artırın.`);
+      } else if (cPct > (isDry ? 35 : 58)) {
+        actions.push(`Kesif yem yoğunluğu yüksek (%${fN(cPct, 1)}): asidoz riskine karşı ${energyNames} miktarını düşürüp kaliteli kaba yem ekleyin.`);
+      } else {
+        actions.push(`Kaba / Kesif / Mineral dengesi (%${fN(fPct, 1)} / %${fN(cPct, 1)} / %${fN(mPct, 1)}) fizyolojik dönem için dengelidir.`);
+      }
+      return {
+        key: metricKey,
+        title: 'Rasyon Yapısı (Kaba / Kesif / Mineral % KM)',
+        status: isOk ? { text: 'Optimal', cls: 'status-ok' } : { text: 'Kabul Edilebilir', cls: 'status-high' },
+        summary: `Kaba: %${fN(fPct, 1)} (${fN(sup.forageDm, 2)} kg KM) · Kesif: %${fN(cPct, 1)} (${fN(sup.concDm, 2)} kg KM) · Mineral: %${fN(mPct, 1)}.`,
+        actions
+      };
+    }
+    default:
+      return getMetricAdvice('dmi', req, sup, animalType, items, feeds);
+  }
 }
 
 /**
