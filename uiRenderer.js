@@ -869,7 +869,7 @@ function buildTmrPrintReport() {
             <td>${esc(st.group)}</td>
             <td><strong>${esc(st.name)}</strong>${st.handWeigh ? ' [ELLE TART]' : ''}</td>
             <td class="num">${fmt(st.batchKg, st.handWeigh ? 2 : 1)} ${st.isWater ? 'L' : 'kg'}</td>
-            <td class="num" style="font-size:11px;color:#065f46;"><strong>${fmt(st.cumKg, 1)} kg</strong></td>
+            <td class="num" style="font-size:11px;color:#1e3a5f;"><strong>${fmt(st.cumKg, 1)} kg</strong></td>
             <td class="num">${fmt(st.dailyGroupKg, 1)} ${st.isWater ? 'L' : 'kg'}</td>
           </tr>`).join('')}
         </tbody>
@@ -1037,9 +1037,9 @@ function renderChartInsight(req, sup) {
   titleEl.textContent = adv.title;
   badgeEl.textContent = adv.status.text;
   badgeEl.className = `kpi-badge ${adv.status.cls}`;
-  panel.style.borderLeftColor = adv.status.cls === 'status-low' ? '#ef4444' : (adv.status.cls === 'status-high' ? '#f59e0b' : '#10b981');
+  panel.style.borderLeftColor = adv.status.cls === 'status-low' ? '#dc2626' : (adv.status.cls === 'status-high' ? '#d97706' : '#1e3a5f');
   sumEl.textContent = adv.summary;
-  actEl.innerHTML = adv.actions.map(a => `<li class="flex items-start gap-2"><span class="text-[#059669] font-bold">→</span><span>${esc(a)}</span></li>`).join('');
+  actEl.innerHTML = adv.actions.map(a => `<li class="flex items-start gap-2"><span class="text-[#1e3a5f] font-bold">→</span><span>${esc(a)}</span></li>`).join('');
 }
 
 function drawBarChart(canvas, items) {
@@ -1082,7 +1082,7 @@ function drawBarChart(canvas, items) {
     if (t > maxVal) continue;
     const x = Math.round(pad.left + (t / maxVal) * cw) + 0.5;
     if (t !== 100) {
-      ctx.strokeStyle = t === 0 ? '#cbd5e1' : '#e6eeea';
+      ctx.strokeStyle = t === 0 ? '#cbd5e1' : '#e5e7eb';
       ctx.lineWidth = 1;
       ctx.setLineDash([]);
       ctx.beginPath();
@@ -1091,7 +1091,7 @@ function drawBarChart(canvas, items) {
       ctx.stroke();
     }
     if (t === 100 || x - lastLabelX >= 36) {
-      ctx.fillStyle = t === 100 ? '#065f46' : '#64748b';
+      ctx.fillStyle = t === 100 ? '#1e3a5f' : '#6b7280';
       ctx.font = `${t === 100 ? '700' : '600'} 10.5px ${fontSans}`;
       ctx.fillText('%' + t, x, pad.top + ch + 7);
       lastLabelX = x;
@@ -1110,22 +1110,22 @@ function drawBarChart(canvas, items) {
     const y = Math.round(rowTop + (rowH - barH) / 2);
     const v = Math.min(maxVal, Math.max(0, Number(it.pctVal) || 0));
     const bw = Math.max(v > 0 ? 4 : 0, Math.min(cw, (v / maxVal) * cw));
-    const trackR = Math.min(6, barH / 2);
+    const trackR = 3;
     const isSel = _selectedMetricKey === it.key;
     const isHov = _hoveredMetricKey === it.key;
 
     if (isSel || isHov) {
-      ctx.fillStyle = isSel ? 'rgba(16, 185, 129, 0.10)' : 'rgba(15, 23, 42, 0.04)';
+      ctx.fillStyle = isSel ? 'rgba(30, 58, 95, 0.07)' : 'rgba(17, 24, 39, 0.03)';
       ctx.fillRect(2, rowTop + 1, w - 4, rowH - 2);
     }
 
-    ctx.fillStyle = isSel ? '#065f46' : '#0f172a';
-    ctx.font = `${isSel ? '800' : '700'} 11px ${fontSans}`;
+    ctx.fillStyle = isSel ? '#1e3a5f' : '#111827';
+    ctx.font = `${isSel ? '700' : '600'} 11px ${fontSans}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(it.label, pad.left - 8, y + barH / 2);
 
-    ctx.fillStyle = '#eef3f0';
+    ctx.fillStyle = '#f1f5f9';
     ctx.beginPath();
     ctx.moveTo(pad.left, y);
     ctx.lineTo(pad.left + cw - trackR, y);
@@ -1136,14 +1136,10 @@ function drawBarChart(canvas, items) {
     ctx.closePath();
     ctx.fill();
 
-    const baseCol = it.cls === 'status-low' ? '#dc2626' : (it.cls === 'status-high' ? '#d97706' : '#10b981');
-    const lightCol = it.cls === 'status-low' ? '#f87171' : (it.cls === 'status-high' ? '#fbbf24' : '#34d399');
+    const barCol = it.cls === 'status-low' ? '#dc2626' : (it.cls === 'status-high' ? '#d97706' : '#15803d');
     if (bw > 0) {
-      const r = Math.min(6, barH / 2, bw / 2);
-      const grad = ctx.createLinearGradient(pad.left, y, pad.left + bw, y);
-      grad.addColorStop(0, lightCol);
-      grad.addColorStop(1, baseCol);
-      ctx.fillStyle = grad;
+      const r = Math.min(3, barH / 2, bw / 2);
+      ctx.fillStyle = barCol;
       ctx.beginPath();
       ctx.moveTo(pad.left, y);
       ctx.lineTo(pad.left + bw - r, y);
@@ -1156,7 +1152,7 @@ function drawBarChart(canvas, items) {
     }
 
     if (isSel) {
-      ctx.strokeStyle = '#0f172a';
+      ctx.strokeStyle = '#1e3a5f';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pad.left - 1, y - 1, cw + 2, barH + 2);
     }
@@ -1167,7 +1163,7 @@ function drawBarChart(canvas, items) {
 
   const x100 = Math.round(pad.left + (100 / maxVal) * cw) + 0.5;
   ctx.save();
-  ctx.strokeStyle = '#065f46';
+  ctx.strokeStyle = '#1e3a5f';
   ctx.lineWidth = 1.5;
   ctx.setLineDash([4, 3]);
   ctx.beginPath();
@@ -1183,9 +1179,9 @@ function drawBarChart(canvas, items) {
   const bhPill = 16;
   const bx = Math.max(4, Math.min(w - bwPill - 4, Math.round(x100 - bwPill / 2)));
   const by = 3;
-  const br = 8;
-  ctx.fillStyle = '#ecfdf5';
-  ctx.strokeStyle = '#10b981';
+  const br = 4;
+  ctx.fillStyle = '#eff4f9';
+  ctx.strokeStyle = '#1e3a5f';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(bx + br, by);
@@ -1201,7 +1197,7 @@ function drawBarChart(canvas, items) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#065f46';
+  ctx.fillStyle = '#1e3a5f';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(badgeTxt, bx + bwPill / 2, by + bhPill / 2 + 0.5);
@@ -1219,7 +1215,7 @@ function drawBarChart(canvas, items) {
     const py = Math.round(cy - 7.5);
     const pw = Math.ceil(tw) + 6;
     const ph = 15;
-    const pr = 4;
+    const pr = 3;
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
     ctx.beginPath();
@@ -1235,7 +1231,7 @@ function drawBarChart(canvas, items) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = b.item.cls === 'status-low' ? '#b91c1c' : (b.item.cls === 'status-high' ? '#b45309' : '#065f46');
+    ctx.fillStyle = b.item.cls === 'status-low' ? '#991b1b' : (b.item.cls === 'status-high' ? '#92400e' : '#166534');
     ctx.fillText(valTxt, valX, cy + 0.5);
   }
 }
@@ -1266,7 +1262,7 @@ function drawDoughnutChart(canvas, labels, vals, colors, keys) {
   _donutHitboxes = [];
 
   if (total <= 0) {
-    ctx.fillStyle = '#e6eeea';
+    ctx.fillStyle = '#e5e7eb';
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -1288,7 +1284,7 @@ function drawDoughnutChart(canvas, labels, vals, colors, keys) {
       ctx.closePath();
       ctx.fill();
       if (activeSliceCount > 1 || isSel) {
-        ctx.strokeStyle = isSel ? '#0f172a' : '#ffffff';
+        ctx.strokeStyle = isSel ? '#111827' : '#ffffff';
         ctx.lineWidth = isSel ? 2.5 : 2.5;
         ctx.stroke();
       }
@@ -1305,14 +1301,14 @@ function drawDoughnutChart(canvas, labels, vals, colors, keys) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (total > 0) {
-    ctx.fillStyle = '#0f172a';
-    ctx.font = `800 15px ${fontSans}`;
+    ctx.fillStyle = '#111827';
+    ctx.font = `700 15px ${fontSans}`;
     ctx.fillText(`%${Math.round(cleanVals[0] || 0)}/${Math.round(cleanVals[1] || 0)}`, cx, cy - 6);
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#6b7280';
     ctx.font = `600 10.5px ${fontSans}`;
     ctx.fillText('Kaba / Kesif', cx, cy + 11);
   } else {
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = '#6b7280';
     ctx.font = `700 12px ${fontSans}`;
     ctx.fillText('Veri Yok', cx, cy);
   }
@@ -1328,7 +1324,7 @@ function drawDoughnutChart(canvas, labels, vals, colors, keys) {
     const gap = 5;
     const startX = lx - (sw + gap + tw) / 2;
     const sy = legY - 13;
-    const sr = 2.5;
+    const sr = 2;
 
     ctx.fillStyle = colors[i];
     ctx.beginPath();
@@ -1344,13 +1340,13 @@ function drawDoughnutChart(canvas, labels, vals, colors, keys) {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#6b7280';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(lbl, startX + sw + gap, sy + sw / 2 + 0.5);
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = `800 11.5px ${fontSans}`;
+    ctx.fillStyle = '#111827';
+    ctx.font = `700 11.5px ${fontSans}`;
     ctx.textAlign = 'center';
     ctx.fillText(`%${fmt(cleanVals[i] || 0, 1)}`, lx, legY + 7);
   }
@@ -1382,7 +1378,7 @@ function updateCharts(req, sup) {
   }
 
   const structData = [Number(sup.foragePct.toFixed(1)), Number(sup.concPct.toFixed(1)), Number(sup.minPct.toFixed(1))];
-  const structColors = ['#10b981', '#4f46e5', '#64748b'];
+  const structColors = ['#1e3a5f', '#64748b', '#cbd5e1'];
   const structKeys = ['struct_forage', 'struct_conc', 'struct_min'];
   _lastChartData = { req, sup, barItems, structData, structColors, structKeys };
 

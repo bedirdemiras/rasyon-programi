@@ -7,10 +7,10 @@
 
 
   <style id="offline-ui">
-    /* Self-contained offline utility stylesheet (zero CDN dependency) */
-    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
+    /* Self-contained offline clinical engineering stylesheet (zero CDN dependency) */
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
     html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-    body { margin: 0; line-height: inherit; color: #0f172a; background: #f4f7f5; }
+    body { margin: 0; line-height: inherit; color: #111827; background: #f7f8fa; }
     h1,h2,h3,h4,h5,h6 { font-size: inherit; font-weight: inherit; margin: 0; }
     p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
     ul, ol { list-style: none; }
@@ -21,9 +21,9 @@
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; font-size: 100%; color: inherit; margin: 0; padding: 0; background-color: transparent; }
     button, [type='button'], [type='submit'] { cursor: pointer; }
-    input[type='checkbox'] { accent-color: #059669; }
+    input[type='checkbox'] { accent-color: #1e3a5f; }
     table { border-collapse: collapse; text-indent: 0; }
-    code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+    code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-size: 0.9em; background: #f3f4f6; color: #1f2937; padding: 1px 5px; border-radius: 4px; border: 1px solid #e5e7eb; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
     .hidden { display: none !important; }
     .block { display: block; }
@@ -66,7 +66,7 @@
     .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #f1f5f9; }
     .w-px { width: 1px; } .w-5 { width: 1.25rem; } .w-8 { width: 2rem; } .w-16 { width: 4rem; } .w-20 { width: 5rem; } .w-full { width: 100%; }
     .h-5 { height: 1.25rem; } .h-8 { height: 2rem; }
-    .min-w-\[230px\] { min-width: 230px; } .min-h-\[210px\] { min-height: 210px; }
+    .min-w-\[175px\] { min-width: 175px; } .min-w-\[230px\] { min-width: 230px; } .min-h-\[210px\] { min-height: 210px; }
     .max-w-full { max-width: 100%; } .max-w-lg { max-width: 32rem; } .max-w-2xl { max-width: 42rem; } .max-w-4xl { max-width: 56rem; } .max-w-7xl { max-width: 80rem; }
     .max-h-\[86vh\] { max-height: 86vh; }
     .mx-auto { margin-left: auto; margin-right: auto; } .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
@@ -101,60 +101,60 @@
     .tracking-tight { letter-spacing: -0.025em; } .tracking-wide { letter-spacing: 0.025em; } .tracking-wider { letter-spacing: 0.05em; }
     .leading-tight { line-height: 1.25; } .leading-snug { line-height: 1.375; } .leading-relaxed { line-height: 1.625; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .rounded { border-radius: 0.25rem; } .rounded-md { border-radius: 0.375rem; } .rounded-lg { border-radius: 0.5rem; }
-    .rounded-xl { border-radius: 0.75rem; } .rounded-2xl { border-radius: 1rem; } .rounded-full { border-radius: 9999px; }
+    .rounded { border-radius: 0.25rem; } .rounded-md { border-radius: 0.375rem; } .rounded-lg { border-radius: 0.375rem; }
+    .rounded-xl { border-radius: 0.5rem; } .rounded-2xl { border-radius: 0.5rem; } .rounded-full { border-radius: 9999px; }
     .border { border-width: 1px; } .border-t { border-top-width: 1px; } .border-b { border-bottom-width: 1px; }
-    .border-b-2 { border-bottom-width: 2px; } .border-t-\[3px\] { border-top-width: 3px; }
+    .border-b-2 { border-bottom-width: 2px; } .border-t-\[3px\] { border-top-width: 1px; }
     .border-white\/10 { border-color: rgba(255,255,255,0.1); } .border-white\/15 { border-color: rgba(255,255,255,0.15); } .border-white\/20 { border-color: rgba(255,255,255,0.2); }
-    .border-slate-100 { border-color: #f1f5f9; } .border-slate-200 { border-color: #e2e8f0; } .border-slate-200\/80 { border-color: rgba(226,232,240,0.8); } .border-slate-300 { border-color: #cbd5e1; }
-    .border-emerald-200 { border-color: #a7f3d0; } .border-emerald-400\/30 { border-color: rgba(52,211,153,0.3); }
+    .border-slate-100 { border-color: #f3f4f6; } .border-slate-200 { border-color: #e5e7eb; } .border-slate-200\/80 { border-color: rgba(229,231,235,0.9); } .border-slate-300 { border-color: #d1d5db; }
+    .border-emerald-200 { border-color: #d1d5db; } .border-emerald-400\/30 { border-color: #d1d5db; }
     .border-amber-200 { border-color: #fde68a; } .border-amber-300 { border-color: #fcd34d; } .border-amber-300\/60 { border-color: rgba(252,211,77,0.6); }
     .border-rose-200 { border-color: #fecdd3; }
-    .border-\[\#10b981\] { border-color: #10b981; } .border-\[\#10b981\]\/35 { border-color: rgba(16,185,129,0.35); }
-    .border-\[\#10b981\]\/45 { border-color: rgba(16,185,129,0.45); } .border-\[\#10b981\]\/50 { border-color: rgba(16,185,129,0.5); }
-    .border-\[\#10b981\]\/60 { border-color: rgba(16,185,129,0.6); } .border-\[\#059669\]\/25 { border-color: rgba(5,150,105,0.25); }
-    .border-\[\#4f46e5\]\/25 { border-color: rgba(79,70,229,0.25); }
-    .border-t-\[\#059669\] { border-top-color: #059669; } .border-t-\[\#10b981\] { border-top-color: #10b981; }
-    .border-t-\[\#4f46e5\] { border-top-color: #4f46e5; } .border-t-\[\#f59e0b\] { border-top-color: #f59e0b; }
+    .border-\[\#10b981\] { border-color: #1e3a5f; } .border-\[\#10b981\]\/35 { border-color: #cbd5e1; }
+    .border-\[\#10b981\]\/45 { border-color: #cbd5e1; } .border-\[\#10b981\]\/50 { border-color: #cbd5e1; }
+    .border-\[\#10b981\]\/60 { border-color: #94a3b8; } .border-\[\#059669\]\/25 { border-color: #cbd5e1; }
+    .border-\[\#4f46e5\]\/25 { border-color: #cbd5e1; }
+    .border-t-\[\#059669\] { border-top-color: #e5e7eb; } .border-t-\[\#10b981\] { border-top-color: #e5e7eb; }
+    .border-t-\[\#4f46e5\] { border-top-color: #e5e7eb; } .border-t-\[\#f59e0b\] { border-top-color: #e5e7eb; }
     .bg-white { background-color: #ffffff; } .bg-white\/10 { background-color: rgba(255,255,255,0.1); } .bg-white\/15 { background-color: rgba(255,255,255,0.15); }
-    .bg-slate-50 { background-color: #f8fafc; } .bg-slate-50\/70 { background-color: rgba(248,250,252,0.7); } .bg-slate-100 { background-color: #f1f5f9; }
-    .bg-emerald-400\/15 { background-color: rgba(52,211,153,0.15); } .bg-emerald-400 { background-color: #34d399; }
+    .bg-slate-50 { background-color: #f8fafc; } .bg-slate-50\/70 { background-color: rgba(248,250,252,0.85); } .bg-slate-100 { background-color: #f3f4f6; }
+    .bg-emerald-400\/15 { background-color: #eff4f9; } .bg-emerald-400 { background-color: #1e3a5f; }
     .bg-amber-50 { background-color: #fffbeb; } .bg-rose-50 { background-color: #fff1f2; }
-    .bg-\[\#f8fafc\] { background-color: #f8fafc; } .bg-\[\#ecfdf5\] { background-color: #ecfdf5; } .bg-\[\#eef2ff\] { background-color: #eef2ff; }
-    .bg-\[\#fffbeb\] { background-color: #fffbeb; } .bg-\[\#0f172a\] { background-color: #0f172a; } .bg-\[\#065f46\] { background-color: #065f46; }
-    .bg-\[\#059669\] { background-color: #059669; } .bg-\[\#10b981\] { background-color: #10b981; } .bg-\[\#34d399\] { background-color: #34d399; }
-    .bg-\[\#4f46e5\] { background-color: #4f46e5; } .bg-\[\#b45309\] { background-color: #b45309; }
-    .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#059669\] { background-image: linear-gradient(to right, #0f172a, #059669); }
-    .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#065f46\] { background-image: linear-gradient(to right, #0f172a, #065f46); }
-    .bg-gradient-to-br.from-\[\#0f172a\].via-\[\#111827\].to-\[\#064e3b\] { background-image: linear-gradient(to bottom right, #0f172a, #111827, #064e3b); }
-    .text-white { color: #ffffff; } .text-slate-200 { color: #e2e8f0; } .text-slate-200\/90 { color: rgba(226,232,240,0.9); }
-    .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; } .text-slate-500 { color: #64748b; }
-    .text-slate-600 { color: #475569; } .text-slate-700 { color: #334155; } .text-slate-800 { color: #1e293b; }
-    .text-emerald-300 { color: #6ee7b7; } .text-emerald-300\/90 { color: rgba(110,231,183,0.9); }
+    .bg-\[\#f8fafc\] { background-color: #f8fafc; } .bg-\[\#ecfdf5\] { background-color: #f4f7fb; } .bg-\[\#eef2ff\] { background-color: #f3f4f6; }
+    .bg-\[\#fffbeb\] { background-color: #fffbeb; } .bg-\[\#0f172a\] { background-color: #111827; } .bg-\[\#065f46\] { background-color: #1e3a5f; }
+    .bg-\[\#059669\] { background-color: #1e3a5f; } .bg-\[\#10b981\] { background-color: #1e3a5f; } .bg-\[\#34d399\] { background-color: #eff4f9; border: 1px solid #bfcfe0; }
+    .bg-\[\#4f46e5\] { background-color: #1e3a5f; } .bg-\[\#b45309\] { background-color: #92400e; }
+    .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#059669\] { background-color: #1e3a5f; }
+    .bg-gradient-to-r.from-\[\#0f172a\].to-\[\#065f46\] { background-color: #ffffff; color: #111827; }
+    .bg-gradient-to-br.from-\[\#0f172a\].via-\[\#111827\].to-\[\#064e3b\] { background-color: #ffffff; color: #111827; }
+    .text-white { color: #ffffff; } .text-slate-200 { color: #e5e7eb; } .text-slate-200\/90 { color: rgba(229,231,235,0.9); }
+    .text-slate-300 { color: #9ca3af; } .text-slate-400 { color: #9ca3af; } .text-slate-500 { color: #6b7280; }
+    .text-slate-600 { color: #4b5563; } .text-slate-700 { color: #374151; } .text-slate-800 { color: #1f2937; }
+    .text-emerald-300 { color: #1e3a5f; } .text-emerald-300\/90 { color: #1e3a5f; }
     .text-amber-700 { color: #b45309; } .text-amber-800 { color: #92400e; } .text-amber-900 { color: #78350f; }
-    .text-rose-700 { color: #be123c; } .text-rose-800 { color: #9f1239; }
-    .text-\[\#047857\] { color: #047857; } .text-\[\#047857\]\/80 { color: rgba(4,120,87,0.8); }
-    .text-\[\#059669\] { color: #059669; } .text-\[\#064e3b\] { color: #064e3b; } .text-\[\#065f46\] { color: #065f46; }
-    .text-\[\#0f172a\] { color: #0f172a; } .text-\[\#4f46e5\] { color: #4f46e5; } .text-\[\#b45309\] { color: #b45309; }
-    .placeholder-slate-300::placeholder { color: #cbd5e1; }
-    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
-    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
-    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-    .transition { transition: all 0.15s cubic-bezier(0.4,0,0.2,1); }
-    .hover\:bg-slate-50:hover, .hover\:bg-slate-50\/70:hover, .hover\:bg-slate-50\/80:hover { background-color: #f8fafc; }
-    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
-    .hover\:bg-white\/20:hover, .hover\:bg-white\/25:hover { background-color: rgba(255,255,255,0.22); }
-    .hover\:bg-\[\#047857\]:hover { background-color: #047857; } .hover\:bg-\[\#059669\]:hover { background-color: #059669; }
-    .hover\:bg-\[\#065f46\]:hover { background-color: #065f46; } .hover\:bg-\[\#0f172a\]:hover { background-color: #0f172a; }
-    .hover\:bg-\[\#34d399\]:hover { background-color: #34d399; } .hover\:bg-\[\#6ee7b7\]:hover { background-color: #6ee7b7; }
-    .hover\:bg-\[\#d1fae5\]:hover { background-color: #d1fae5; } .hover\:bg-\[\#e0e7ff\]:hover { background-color: #e0e7ff; }
-    .hover\:bg-\[\#ecfdf5\]:hover { background-color: #ecfdf5; } .hover\:bg-\[\#fef3c7\]:hover { background-color: #fef3c7; }
-    .hover\:bg-emerald-300:hover { background-color: #6ee7b7; }
-    .hover\:text-\[\#059669\]:hover { color: #059669; } .hover\:text-rose-600:hover { color: #e11d48; } .hover\:text-slate-800:hover { color: #1e293b; }
-    .hover\:border-\[\#059669\]\/60:hover { border-color: rgba(5,150,105,0.6); }
+    .text-rose-700 { color: #b91c1c; } .text-rose-800 { color: #991b1b; }
+    .text-\[\#047857\] { color: #1e3a5f; } .text-\[\#047857\]\/80 { color: #475569; }
+    .text-\[\#059669\] { color: #1e3a5f; } .text-\[\#064e3b\] { color: #1e3a5f; } .text-\[\#065f46\] { color: #1e3a5f; }
+    .text-\[\#0f172a\] { color: #111827; } .text-\[\#4f46e5\] { color: #1e3a5f; } .text-\[\#b45309\] { color: #b45309; }
+    .placeholder-slate-300::placeholder { color: #9ca3af; }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(17,24,39,0.04); }
+    .shadow-lg { box-shadow: 0 4px 12px -2px rgba(17,24,39,0.08); }
+    .shadow-2xl { box-shadow: 0 20px 36px -12px rgba(17,24,39,0.22); }
+    .backdrop-blur-md { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .transition { transition: all 0.14s cubic-bezier(0.4,0,0.2,1); }
+    .hover\:bg-slate-50:hover, .hover\:bg-slate-50\/70:hover, .hover\:bg-slate-50\/80:hover { background-color: #f3f4f6; }
+    .hover\:bg-slate-200:hover { background-color: #e5e7eb; }
+    .hover\:bg-white\/20:hover, .hover\:bg-white\/25:hover { background-color: #f3f4f6; }
+    .hover\:bg-\[\#047857\]:hover { background-color: #162c49; } .hover\:bg-\[\#059669\]:hover { background-color: #162c49; }
+    .hover\:bg-\[\#065f46\]:hover { background-color: #162c49; } .hover\:bg-\[\#0f172a\]:hover { background-color: #111827; }
+    .hover\:bg-\[\#34d399\]:hover { background-color: #e2eaf4; } .hover\:bg-\[\#6ee7b7\]:hover { background-color: #e2eaf4; }
+    .hover\:bg-\[\#d1fae5\]:hover { background-color: #e2eaf4; } .hover\:bg-\[\#e0e7ff\]:hover { background-color: #e5e7eb; }
+    .hover\:bg-\[\#ecfdf5\]:hover { background-color: #eff4f9; } .hover\:bg-\[\#fef3c7\]:hover { background-color: #fef3c7; }
+    .hover\:bg-emerald-300:hover { background-color: #e2eaf4; }
+    .hover\:text-\[\#059669\]:hover { color: #1e3a5f; } .hover\:text-rose-600:hover { color: #dc2626; } .hover\:text-slate-800:hover { color: #111827; }
+    .hover\:border-\[\#059669\]\/60:hover { border-color: #94a3b8; }
     .hover\:underline:hover { text-decoration: underline; }
-    .focus\:outline-none:focus { outline: none; } .focus\:ring-2:focus { box-shadow: 0 0 0 2px #34d399; }
+    .focus\:outline-none:focus { outline: none; } .focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.18); }
     @media (min-width: 640px) {
       .sm\:block { display: block; }
       .sm\:flex-row { flex-direction: row; }
@@ -212,12 +212,12 @@
     .p-2\.5 { padding: 0.625rem; }
     .pt-5 { padding-top: 1.25rem; } .pb-4 { padding-bottom: 1rem; } .pb-12 { padding-bottom: 3rem; }
     .bg-slate-200 { background-color: #e2e8f0; }
-    .text-\[\#6ee7b7\] { color: #6ee7b7; }
-    .accent-\[\#059669\] { accent-color: #059669; }
-    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); }
-    .disabled\:bg-slate-100:disabled { background-color: #f1f5f9; }
-    .disabled\:text-slate-400:disabled { color: #94a3b8; }
-    .focus\:ring-emerald-400:focus { box-shadow: 0 0 0 2px #34d399; }
+    .text-\[\#6ee7b7\] { color: #1e3a5f; }
+    .accent-\[\#059669\] { accent-color: #1e3a5f; }
+    .shadow-xl { box-shadow: 0 12px 24px -6px rgba(17,24,39,0.14); }
+    .disabled\:bg-slate-100:disabled { background-color: #f3f4f6; }
+    .disabled\:text-slate-400:disabled { color: #9ca3af; }
+    .focus\:ring-emerald-400:focus { box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.2); }
     @media (min-width: 640px) {
       .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
     }
@@ -237,31 +237,31 @@
     .w-1\.5 { width: 0.375rem; } .h-1\.5 { height: 0.375rem; }
     .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
     .pb-3\.5 { padding-bottom: 0.875rem; }
-    .bg-amber-50\/70 { background-color: rgba(255,251,235,0.7); }
-    .hover\:bg-\[\#f0fdf7\]:hover { background-color: #f0fdf7; }
+    .bg-amber-50\/70 { background-color: rgba(255,251,235,0.8); }
+    .hover\:bg-\[\#f0fdf7\]:hover { background-color: #f4f7fb; }
     @media print { .no-print { display: none !important; } }
     .print-only { display: none; }
-    .lab-badge { background: #eef2ff; color: #4f46e5; border: 1px solid rgba(79,70,229,0.28); }
-    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+    .lab-badge { background: #eff4f9; color: #1e3a5f; border: 1px solid #bfcfe0; }
+    .hover\:bg-rose-100:hover { background-color: #fee2e2; }
   </style>
   <style>
     :root {
-      --bg: #f4f7f5;
+      --bg: #f7f8fa;
       --surface: #ffffff;
-      --surface-subtle: #f8faf9;
-      --surface-tint: #ecfdf5;
-      --ink: #0f172a;
-      --ink-secondary: #334155;
-      --ink-muted: #475569;
-      --emerald-deep: #065f46;
-      --accent: #059669;
-      --accent-bright: #10b981;
-      --accent-soft: #ecfdf5;
-      --secondary: #4f46e5;
-      --border: #dce6e0;
-      --border-strong: #cbd5e1;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -8px rgba(6, 95, 70, 0.08);
-      --shadow-card-hover: 0 10px 26px -10px rgba(6, 95, 70, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --surface-subtle: #f8fafc;
+      --surface-tint: #eff4f9;
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --emerald-deep: #1e3a5f;
+      --accent: #1e3a5f;
+      --accent-bright: #1e3a5f;
+      --accent-soft: #eff4f9;
+      --secondary: #475569;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.03);
+      --shadow-card-hover: 0 2px 6px rgba(17, 24, 39, 0.06);
     }
 
     * { box-sizing: border-box; }
@@ -269,8 +269,7 @@
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.07), transparent 38%),
-                        radial-gradient(circle at 90% 4%, rgba(6, 95, 70, 0.045), transparent 34%);
+      background-image: none;
       color: var(--ink);
       font-size: 14px;
       line-height: 1.5;
@@ -278,7 +277,7 @@
 
     .font-serif-academic {
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -286,24 +285,22 @@
     .academic-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 1rem;
+      border-radius: 0.5rem;
       box-shadow: var(--shadow-card);
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    /* Compact Modern Header & Pill Navigation */
+    /* Swiss Clinical Top Bar & Underline Tabs */
     .modern-header {
-      background: linear-gradient(135deg, #0b1320 0%, #0f172a 55%, #065f46 100%);
+      background: #ffffff;
+      color: #111827;
+      border-bottom: 1px solid #e5e7eb;
       position: relative;
       overflow: hidden;
+      box-shadow: none !important;
     }
     .modern-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 86% -12%, rgba(16, 185, 129, 0.22), transparent 46%),
-                  radial-gradient(circle at 14% 110%, rgba(16, 185, 129, 0.08), transparent 40%);
-      pointer-events: none;
+      display: none;
     }
 
     .pill-nav-wrap {
@@ -312,13 +309,15 @@
     }
     .pill-nav {
       display: flex;
-      gap: 0.25rem;
-      padding: 0.3rem;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      gap: 1.25rem;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-top: 1px solid #f3f4f6;
+      margin-top: 0.25rem;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scroll-snap-type: x proximity;
@@ -328,28 +327,30 @@
     .pill-nav::-webkit-scrollbar { display: none; }
 
     .tab-btn {
-      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 9999px;
-      border-bottom: none;
-      min-height: 36px;
-      padding: 0.45rem 0.9rem;
-      color: #cbd5e1;
+      transition: color 0.14s ease, border-color 0.14s ease;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      min-height: 40px;
+      padding: 0.6rem 0.15rem;
+      color: #6b7280;
       white-space: nowrap;
       flex-shrink: 0;
       scroll-snap-align: start;
       font-size: 0.8125rem;
-      font-weight: 600;
+      font-weight: 500;
       line-height: 1.25;
+      background: transparent;
     }
     .tab-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.1);
+      color: #111827;
+      background: transparent;
     }
     .tab-btn.active {
-      background: #10b981;
-      color: #052e22;
+      background: transparent;
+      color: #111827;
       font-weight: 700;
-      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border-bottom: 2px solid #1e3a5f;
+      box-shadow: none;
     }
 
     @media (max-width: 767px) {
@@ -357,59 +358,64 @@
         content: "";
         position: absolute;
         top: 1px;
-        right: 1px;
+        right: 0;
         bottom: 1px;
         width: 24px;
-        border-radius: 0 9999px 9999px 0;
-        background: linear-gradient(to right, transparent, rgba(6, 78, 59, 0.85));
+        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.96));
         pointer-events: none;
       }
+      .pill-nav {
+        gap: 0.9rem;
+      }
       .pill-nav .tab-btn {
-        padding: 0.375rem 0.75rem;
-        font-size: 0.75rem;
+        padding: 0.55rem 0.1rem;
+        font-size: 0.78rem;
       }
     }
 
-    /* 7-Card Responsive KPI Strip */
+    /* 7-Card Clinical KPI Strip (No pastel flood, no progress-bar noise) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.625rem;
     }
     .kpi-card {
-      border-top: 3px solid #10b981;
-      padding: 0.875rem 1rem;
+      border: 1px solid #e5e7eb;
+      border-left: 3px solid #cbd5e1;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      padding: 0.75rem 0.875rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.5rem;
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      gap: 0.375rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .kpi-card.kpi-state-ok {
-      border-color: #86efac;
-      border-top-color: #10b981;
-      background: linear-gradient(180deg, #ffffff 0%, #f0fdf7 100%);
+      border-color: #e5e7eb;
+      border-left-color: #15803d;
+      background: #ffffff;
     }
     .kpi-card.kpi-state-warn {
-      border-color: #fde68a;
-      border-top-color: #f59e0b;
-      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+      border-color: #e5e7eb;
+      border-left-color: #d97706;
+      background: #ffffff;
     }
     .kpi-card.kpi-state-danger {
-      border-color: #fca5a5;
-      border-top-color: #ef4444;
-      background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+      border-color: #fecaca;
+      border-left-color: #dc2626;
+      background: #ffffff;
     }
     .kpi-card.kpi-state-neutral {
-      border-color: #cbd5e1;
-      border-top-color: #94a3b8;
+      border-color: #e5e7eb;
+      border-left-color: #cbd5e1;
       background: #ffffff;
     }
     .kpi-card-cost {
       grid-column: span 2 / span 2;
-      background: #f0fdf7;
-      border-color: rgba(16, 185, 129, 0.4);
-      border-top-color: #059669;
+      background: #f8fafc;
+      border-color: #d1d5db;
+      border-left: 3px solid #1e3a5f;
     }
     @media (min-width: 768px) {
       .kpi-grid {
@@ -419,172 +425,179 @@
     }
     .kpi-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.375rem;
+      gap: 0.25rem 0.375rem;
     }
     .kpi-label {
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #475569;
+      color: #6b7280;
       line-height: 1.25;
     }
     .kpi-card-cost .kpi-label {
-      color: #065f46;
+      color: #1e3a5f;
     }
     .kpi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
       font-size: 10px;
-      font-weight: 700;
-      padding: 0.125rem 0.5rem;
-      border-radius: 9999px;
+      font-weight: 600;
+      padding: 0.125rem 0.45rem;
+      border-radius: 0.25rem;
       white-space: nowrap;
       flex-shrink: 0;
       line-height: 1.35;
     }
+    .kpi-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #6b7280;
+      flex-shrink: 0;
+    }
+    .kpi-badge.status-ok::before { background: #15803d; }
+    .kpi-badge.status-high::before { background: #d97706; }
+    .kpi-badge.status-low::before { background: #dc2626; }
+    .kpi-badge.status-neutral::before { background: #6b7280; }
     .kpi-value {
-      font-size: 1.25rem;
-      font-weight: 800;
+      font-size: 1.2rem;
+      font-weight: 700;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .kpi-milk-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0.2rem;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .kpi-milk-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #6b7280;
     }
     .kpi-sub {
-      font-size: 11.5px;
-      color: #475569;
+      font-size: 11px;
+      color: #6b7280;
       font-variant-numeric: tabular-nums;
       line-height: 1.35;
-      margin-top: 0.2rem;
+      margin-top: 0.15rem;
     }
     .kpi-card-cost .kpi-sub {
-      color: #047857;
+      color: #374151;
     }
     .kpi-progress-track {
-      height: 5px;
-      width: 100%;
-      border-radius: 9999px;
-      background: #e6eeea;
-      overflow: hidden;
+      display: none !important;
     }
     .kpi-progress-fill {
-      height: 100%;
-      border-radius: 9999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+      display: none !important;
     }
-    .kpi-bar-ok { background: linear-gradient(90deg, #059669, #10b981); }
-    .kpi-bar-low { background: linear-gradient(90deg, #dc2626, #ef4444); }
-    .kpi-bar-high { background: linear-gradient(90deg, #d97706, #f59e0b); }
-    .kpi-bar-neutral { background: #cbd5e1; }
 
     /* Ration & Data Tables */
     .rt-table-wrap {
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 0.5rem;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       background: #ffffff;
     }
     .rt-table thead tr {
-      background: #f4f7f5;
-      border-bottom: 1px solid #dce6e0;
+      background: #f8fafc;
+      border-bottom: 1px solid #e5e7eb;
     }
     .rt-table thead th {
-      padding: 0.75rem 0.625rem;
+      padding: 0.65rem 0.625rem;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #475569;
+      color: #6b7280;
       white-space: nowrap;
     }
     .rt-table tbody tr {
-      border-top: 1px solid #edf2ef;
+      border-top: 1px solid #f3f4f6;
     }
     .rt-table tbody tr:first-child {
       border-top-width: 0;
     }
     .rt-table tbody tr:hover {
-      background-color: #f0fdf7;
+      background-color: #f4f7fb;
     }
     .rt-table tbody td {
-      padding: 0.625rem 0.625rem;
+      padding: 0.55rem 0.625rem;
       vertical-align: middle;
     }
     .rt-table tfoot tr {
-      background: #065f46;
-      color: #ffffff;
+      background: #f1f5f9;
+      color: #111827;
+      border-top: 2px solid #cbd5e1;
       font-weight: 700;
     }
     .rt-table tfoot td {
-      padding: 0.75rem 0.625rem;
+      padding: 0.7rem 0.625rem;
       font-variant-numeric: tabular-nums;
     }
 
     .rt-feed, .rt-kg, .rt-dm, .rt-price, .rt-freight {
-      min-height: 36px;
-      padding: 0.4375rem 0.625rem;
+      min-height: 34px;
+      padding: 0.375rem 0.55rem;
       font-size: 0.8125rem;
-      border-radius: 0.5rem;
-      border: 1px solid #cbd5e1;
+      border-radius: 0.375rem;
+      border: 1px solid #d1d5db;
       background: #ffffff;
     }
-    .rt-feed { min-width: 220px; width: 100%; font-weight: 600; color: var(--ink); }
-    .rt-kg { width: 5.5rem; text-align: right; font-weight: 700; color: #065f46; font-variant-numeric: tabular-nums; }
-    .rt-dm { width: 5.25rem; text-align: right; font-weight: 600; color: #334155; background: #f8fafc; font-variant-numeric: tabular-nums; }
-    .rt-price { width: 5.5rem; text-align: right; font-weight: 600; color: var(--ink); background: #f8faf9; font-variant-numeric: tabular-nums; }
-    .rt-freight { width: 5rem; text-align: right; font-weight: 600; color: #047857; background: #f0fdf7; border-color: rgba(16, 185, 129, 0.45); font-variant-numeric: tabular-nums; }
-    .rt-row-inactive { opacity: 0.52; background-color: #f8fafc; }
+    .rt-feed { min-width: 175px; width: 100%; font-weight: 600; color: var(--ink); }
+    .rt-kg { width: 4.75rem; text-align: right; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
+    .rt-dm { width: 4.75rem; text-align: right; font-weight: 600; color: #374151; background: #f8fafc; font-variant-numeric: tabular-nums; }
+    .rt-price { width: 4.75rem; text-align: right; font-weight: 600; color: var(--ink); background: #f8fafc; font-variant-numeric: tabular-nums; }
+    .rt-freight { width: 4.5rem; text-align: right; font-weight: 600; color: #1e3a5f; background: #f4f7fb; border-color: #bfcfe0; font-variant-numeric: tabular-nums; }
+    .rt-row-inactive { opacity: 0.48; background-color: #f9fafb; }
 
     .rt-del {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 0.5rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 0.375rem;
       border: 1px solid transparent;
-      color: #94a3b8;
+      color: #9ca3af;
       background: transparent;
       font-size: 0.875rem;
       font-weight: 700;
       line-height: 1;
     }
     .rt-del:hover {
-      background: #fff1f2;
-      border-color: #fecdd3;
-      color: #e11d48;
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
     }
     .rt-lab, .rt-buy {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 30px;
-      padding: 0 0.55rem;
-      border-radius: 0.45rem;
+      min-height: 28px;
+      padding: 0 0.5rem;
+      border-radius: 0.375rem;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .rt-toolbar button,
     .rt-toolbar label {
-      min-height: 36px;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 0.5rem;
+      border-radius: 0.375rem;
     }
 
     /* Chart containers & interactive states */
@@ -619,52 +632,52 @@
     .advisory-warn {
       background: #fffbeb;
       border: 1px solid #fde68a;
-      border-left: 4px solid #f59e0b;
-      border-radius: 0.875rem;
+      border-left: 3px solid #d97706;
+      border-radius: 0.5rem;
       padding: 0.875rem 1rem;
       color: #78350f;
       font-size: 0.8125rem;
       line-height: 1.55;
     }
     .advisory-analysis {
-      background: #f0fdf7;
-      border: 1px solid #bbf7d0;
-      border-left: 4px solid #10b981;
-      border-radius: 0.875rem;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-left: 3px solid #1e3a5f;
+      border-radius: 0.5rem;
       padding: 1rem;
-      color: #1e293b;
+      color: #1f2937;
       font-size: 0.8125rem;
       line-height: 1.6;
     }
 
-    .status-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .status-low { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .status-high { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .status-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .status-ok { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+    .status-low { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+    .status-high { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+    .status-neutral { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
 
-    .tag-forage { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .tag-conc { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
-    .tag-mineral { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .tag-forage { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+    .tag-conc { background: #eff4f9; color: #1e3a5f; border: 1px solid #bfcfe0; }
+    .tag-mineral { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
 
     .cat-pill {
       transition: all 0.14s ease;
-      border-radius: 9999px;
+      border-radius: 0.375rem;
     }
     .cat-pill.active {
-      background: linear-gradient(135deg, #059669, #10b981);
+      background: #1e3a5f;
       color: #ffffff;
-      border-color: #059669;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+      border-color: #1e3a5f;
+      box-shadow: none;
     }
 
     .formula-box {
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      background: #f8faf9;
+      background: #f8fafc;
       border: 1px solid var(--border);
-      border-left: 3px solid #10b981;
-      color: #0f172a;
-      border-radius: 0.65rem;
+      border-left: 3px solid #1e3a5f;
+      color: #111827;
+      border-radius: 0.375rem;
     }
 
     /* Form Controls, Contrast & Focus Rings */
@@ -672,7 +685,7 @@
     #custom-feed-form label,
     #freight-calc-panel label,
     #lab-modal label {
-      color: #334155;
+      color: #374151;
       font-weight: 600;
       font-size: 0.8125rem;
     }
@@ -682,27 +695,27 @@
     #custom-feed-form select,
     #freight-calc-panel input,
     #lab-modal input {
-      min-height: 36px;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.55rem;
+      min-height: 34px;
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
       background: #ffffff;
     }
 
     input[type=number], select, input[type=text], input[type=search], input[type=url] {
-      border-radius: 0.55rem;
+      border-radius: 0.375rem;
       transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
     input[type=number]:focus, select:focus, input[type=text]:focus, input[type=search]:focus, input[type=url]:focus {
       outline: none;
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      border-color: #1e3a5f !important;
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
     }
     button:focus-visible,
     a:focus-visible,
     .tab-btn:focus-visible,
     input[type="checkbox"]:focus-visible,
     input[type="radio"]:focus-visible {
-      outline: 2px solid #10b981;
+      outline: 2px solid #1e3a5f;
       outline-offset: 2px;
     }
 
@@ -724,16 +737,16 @@
 
     /* Toast Polish */
     #toast {
-      border-left: 4px solid #10b981;
-      border-color: rgba(16, 185, 129, 0.45);
-      border-left-color: #10b981;
-      box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(16, 185, 129, 0.2);
+      border-left: 3px solid #93c5fd;
+      border-color: #374151;
+      border-left-color: #93c5fd;
+      box-shadow: 0 10px 24px -8px rgba(17, 24, 39, 0.35);
     }
 
     .modal-backdrop {
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(17, 24, 39, 0.48);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
     }
 
     /* Responsive Mobile Touch & Form Stack */
@@ -747,8 +760,8 @@
         min-height: 42px;
         font-size: 16px !important;
       }
-      .rt-feed, .rt-kg, .rt-price, .rt-freight {
-        min-height: 44px;
+      .rt-feed, .rt-kg, .rt-dm, .rt-price, .rt-freight {
+        min-height: 42px;
         font-size: 16px !important;
         padding: 0.5rem 0.625rem;
       }
@@ -781,48 +794,48 @@
 
     @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      body { background: #ffffff !important; color: #0f172a !important; font-size: 10px; padding: 0 !important; margin: 0 !important; background-image: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; font-size: 10px; padding: 0 !important; margin: 0 !important; background-image: none !important; }
       body > *:not(#print-report) { display: none !important; }
       .no-print { display: none !important; }
       #print-report { display: block !important; width: 100%; }
       #print-report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-header { border-bottom: 2px solid #065f46; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-      .pr-title { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2; }
-      .pr-sub { font-size: 9.5px; color: #475569; margin-top: 2px; }
-      .pr-meta { text-align: right; font-size: 9px; color: #334155; line-height: 1.35; }
+      .pr-header { border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+      .pr-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0; line-height: 1.2; }
+      .pr-sub { font-size: 9.5px; color: #4b5563; margin-top: 2px; }
+      .pr-meta { text-align: right; font-size: 9px; color: #374151; line-height: 1.35; }
       .pr-section { margin-bottom: 10px; break-inside: avoid; }
       .pr-section-table { margin-bottom: 10px; }
-      .pr-h2 { font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 0 0 6px 0; }
+      .pr-h2 { font-size: 11px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; margin: 0 0 6px 0; }
       .pr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
       .pr-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-      .pr-kv { border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; background: #f8fafc; }
-      .pr-kv-k { font-size: 7.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.03em; }
-      .pr-kv-v { font-size: 10.5px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; margin-top: 1px; }
-      .pr-kv-s { font-size: 7.5px; color: #475569; font-variant-numeric: tabular-nums; }
+      .pr-kv { border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 6px; background: #f8fafc; }
+      .pr-kv-k { font-size: 7.5px; font-weight: 700; text-transform: uppercase; color: #6b7280; letter-spacing: 0.03em; }
+      .pr-kv-v { font-size: 10.5px; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; margin-top: 1px; }
+      .pr-kv-s { font-size: 7.5px; color: #4b5563; font-variant-numeric: tabular-nums; }
       .pr-table { width: 100%; border-collapse: collapse; font-size: 8.5px; font-variant-numeric: tabular-nums; }
-      .pr-table th { background: #0f172a; color: #ffffff; padding: 4px 4px; text-align: left; font-weight: 700; border: 1px solid #0f172a; font-size: 7.8px; }
+      .pr-table th { background: #111827; color: #ffffff; padding: 4px 4px; text-align: left; font-weight: 700; border: 1px solid #111827; font-size: 7.8px; }
       .pr-table th.num, .pr-table td.num { text-align: right; }
       .pr-table th.ctr, .pr-table td.ctr { text-align: center; }
-      .pr-table td { padding: 3px 4px; border: 1px solid #cbd5e1; color: #0f172a; }
+      .pr-table td { padding: 3px 4px; border: 1px solid #d1d5db; color: #111827; }
       .pr-table tbody tr:nth-child(even) td { background: #f8fafc; }
-      .pr-table tfoot td { background: #ecfdf5; font-weight: 800; border: 1px solid #065f46; color: #064e3b; }
+      .pr-table tfoot td { background: #eff4f9; font-weight: 800; border: 1px solid #1e3a5f; color: #1e3a5f; }
       .pr-table tr { break-inside: avoid; }
       .pr-badge { display: inline-block; padding: 1px 4px; border-radius: 3px; font-size: 7.5px; font-weight: 700; }
-      .pr-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-      .pr-low { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-      .pr-high { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-      .pr-notes { border: 1px solid #cbd5e1; border-left: 3px solid #059669; background: #f8fafc; border-radius: 4px; padding: 6px 8px; font-size: 8.5px; line-height: 1.45; }
+      .pr-ok { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+      .pr-low { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+      .pr-high { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+      .pr-notes { border: 1px solid #d1d5db; border-left: 3px solid #1e3a5f; background: #f8fafc; border-radius: 4px; padding: 6px 8px; font-size: 8.5px; line-height: 1.45; }
       .pr-notes ul { list-style: disc; list-style-position: inside; margin: 0; padding: 0; }
-      .pr-footer { margin-top: 10px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 7.5px; color: #64748b; display: flex; justify-content: space-between; }
+      .pr-footer { margin-top: 10px; border-top: 1px solid #d1d5db; padding-top: 5px; font-size: 7.5px; color: #6b7280; display: flex; justify-content: space-between; }
     }
   </style>
   <style id="ui-animations">
     @keyframes tabFadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes modalScaleIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.975); }
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes backdropFade {
@@ -830,72 +843,48 @@
       to { opacity: 1; }
     }
     @keyframes toastPopIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Smooth tab panel entrance */
     .tab-panel:not(.hidden) {
-      animation: tabFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: tabFadeSlide 0.16s ease-out;
     }
 
-    /* Subtle tactile cards & KPI hover */
     .academic-card {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(16, 185, 129, 0.42);
-      box-shadow: var(--shadow-card-hover);
-    }
-    .academic-card:not(.kpi-card):hover {
+      border-color: #cbd5e1;
       box-shadow: var(--shadow-card-hover);
     }
 
-    /* Smooth button & tab pill interactions */
     button, .tab-btn {
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    button:active, .tab-btn:active {
-      transform: scale(0.97);
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
 
-    /* Table row hover smoothness */
     tbody tr {
-      transition: background-color 0.15s ease;
+      transition: background-color 0.12s ease;
     }
 
-    /* Smooth input focus glow */
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      border-color: #1e3a5f !important;
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
-    /* Modals */
     #library-modal:not(.hidden), #price-modal:not(.hidden), #lab-modal:not(.hidden) {
-      animation: backdropFade 0.18s ease-out;
+      animation: backdropFade 0.14s ease-out;
     }
     #library-modal:not(.hidden) > div, #price-modal:not(.hidden) > div, #lab-modal:not(.hidden) > div {
-      animation: modalScaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: modalScaleIn 0.18s ease-out;
     }
 
-    /* Toast notification pop */
     #toast:not(.hidden) {
-      animation: toastPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: toastPopIn 0.18s ease-out;
     }
 
-    /* Status badge micro-hover */
-    .status-ok, .status-low, .status-high {
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .status-ok:hover, .status-low:hover, .status-high:hover {
-      transform: scale(1.04);
-      filter: brightness(0.97);
-    }
-
-    /* Respect user reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto !important; }
       *, *::before, *::after {
@@ -903,35 +892,34 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      .kpi-card:hover, button:active, .tab-btn:active, .status-ok:hover, .status-low:hover, .status-high:hover {
-        transform: none !important;
-      }
     }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-12">
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-xl bg-[#0f172a] text-white px-4 py-3 text-xs font-semibold shadow-xl border border-[#10b981]/60 no-print"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-lg bg-[#0f172a] text-white px-4 py-3 text-xs font-semibold shadow-xl border border-slate-700 no-print"></div>
 
-  <!-- Compact Modern Header (zero institutional branding) -->
-  <header class="modern-header text-white shadow-lg">
-    <div class="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-3.5 flex flex-col gap-3">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+  <!-- Clinical Engineering Header (zero institutional branding) -->
+  <header class="modern-header">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-3.5 pb-0 flex flex-col gap-2">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-1">
         <div class="flex items-center">
           <div>
-            <h1 class="font-serif-academic text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
-              Süt Sığırı Rasyon Analiz ve Formülasyon Sistemi
-            </h1>
-            <p class="inline-flex items-center gap-2 text-xs text-slate-300 mt-0.5 tracking-wide">
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" aria-hidden="true"></span>
-              <span>NASEM (2021) Temelli Besin Madde Gereksinim ve Denge Hesaplama Modeli</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-serif-academic text-lg sm:text-xl font-bold tracking-tight text-[#0f172a] leading-tight">
+                Süt Sığırı Rasyon Analiz ve Formülasyon Sistemi
+              </h1>
+              <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">NASEM 2021</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Kuru madde, enerji, metabolize protein, elektrolit dengesi ve TMR yükleme çalışma masası
             </p>
           </div>
         </div>
       </div>
 
-      <!-- Modern Pill Tab Bar (6 Dedicated Tabs) -->
+      <!-- Swiss Underline Navigation Bar -->
       <div class="pill-nav-wrap no-print">
         <nav class="pill-nav no-print" aria-label="Bölümler">
           <button type="button" class="tab-btn active" data-tab="animal" aria-current="page">
@@ -1632,7 +1620,7 @@
               <tr class="text-left">
                 <th class="py-3 px-2 text-center no-print" title="Yemi silmeden geçici olarak hesaptan çıkar veya dahil et">Aktif</th>
                 <th class="py-3 px-2.5">Sınıf</th>
-                <th class="py-3 px-2.5 min-w-[230px]">Yem Maddesi</th>
+                <th class="py-3 px-2.5 min-w-[175px]">Yem Maddesi</th>
                 <th class="py-3 px-2.5 text-right">HB (kg/baş)</th>
                 <th class="py-3 px-2.5 text-right text-[#065f46]">Grup TMR (kg)</th>
                 <th class="py-3 px-2.5 text-right">KM (kg/baş)</th>
@@ -2064,85 +2052,85 @@
 
     <!-- TAB 5: REFERENCE RATIONS (PRESETS) -->
     <div id="tab-presets" class="tab-panel hidden space-y-5">
-      <section class="rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#111827] to-[#064e3b] text-white p-6 shadow-lg border border-white/10">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-wide uppercase">
+      <section class="academic-card p-5 sm:p-6 space-y-1.5">
+        <span class="font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 inline-block">
           Hazır Şablonlar
         </span>
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">Referans Rasyonlar</h2>
-        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mt-1 leading-relaxed">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#0f172a] mt-1">Referans Rasyonlar</h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
           Sıfırdan başlamak yerine aşağıdaki dengeli örnek rasyonlardan birini tek tıkla yükleyip kendi hayvanınıza, yemlerinize ve fiyatlarınıza göre uyarlayabilirsiniz.
         </p>
       </section>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Preset: Mid 20 -->
-        <article class="academic-card p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#10b981]">
+        <article class="academic-card p-5 flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">Orta Verim</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">20 kg / gün Süt</h3>
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Orta Verim</p>
+                <h3 class="text-base font-bold text-[#0f172a] mt-0.5">20 kg / gün Süt</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#065f46] text-[11px] font-bold shrink-0">Laktasyon</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-semibold shrink-0">Laktasyon</span>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
               Standart orta laktasyon sağmal inek için dengelenmiş örnek başlangıç rasyonu. Enerji ve protein süt potansiyeli birbirine yakındır.
             </p>
-            <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
+            <div class="rounded-md bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
               <div class="flex justify-between"><span class="text-slate-500">Hedef Süt</span><span class="font-bold tabular-nums">20 kg/gün</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Dönem</span><span class="font-semibold">Orta Laktasyon</span></div>
               <div class="flex justify-between"><span class="text-slate-500">İçerik Tipi</span><span class="font-semibold">Silaj + Yonca + Kesif</span></div>
             </div>
           </div>
-          <button data-preset="mid20" type="button" class="preset-btn w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">
+          <button data-preset="mid20" type="button" class="preset-btn w-full py-2 rounded-md bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold transition">
             Bu Referansı Yükle →
           </button>
         </article>
 
         <!-- Preset: High 30 -->
-        <article class="academic-card p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#4f46e5]">
+        <article class="academic-card p-5 flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#4f46e5]">Yüksek Verim</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">30 kg / gün Süt</h3>
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Yüksek Verim</p>
+                <h3 class="text-base font-bold text-[#0f172a] mt-0.5">30 kg / gün Süt</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#eef2ff] text-[#4f46e5] text-[11px] font-bold shrink-0">Pik Dönem</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-semibold shrink-0">Pik Dönem</span>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
               Yüksek verimli sağmal sürüler için daha yoğun enerji ve metabolize olabilir protein (MP) içeren örnek rasyon.
             </p>
-            <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
+            <div class="rounded-md bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
               <div class="flex justify-between"><span class="text-slate-500">Hedef Süt</span><span class="font-bold tabular-nums">30 kg/gün</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Dönem</span><span class="font-semibold">Erken / Pik Laktasyon</span></div>
               <div class="flex justify-between"><span class="text-slate-500">İçerik Tipi</span><span class="font-semibold">Yüksek Enerji + Küspe</span></div>
             </div>
           </div>
-          <button data-preset="high30" type="button" class="preset-btn w-full py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">
+          <button data-preset="high30" type="button" class="preset-btn w-full py-2 rounded-md bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold transition">
             Bu Referansı Yükle →
           </button>
         </article>
 
         <!-- Preset: Dry -->
-        <article class="academic-card p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#f59e0b]">
+        <article class="academic-card p-5 flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#b45309]">Dinlenme Dönemi</p>
-                <h3 class="text-lg font-extrabold text-[#0f172a]">Kuru Dönem</h3>
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Dinlenme Dönemi</p>
+                <h3 class="text-base font-bold text-[#0f172a] mt-0.5">Kuru Dönem</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#fffbeb] text-[#b45309] text-[11px] font-bold shrink-0">Gebelik</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-semibold shrink-0">Gebelik</span>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
               Sağımda olmayan gebe inekler için düşük nişastalı, yüksek lifli (NDF) ve dengeli mineralli bakım rasyonu.
             </p>
-            <div class="rounded-xl bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
+            <div class="rounded-md bg-[#f8fafc] border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
               <div class="flex justify-between"><span class="text-slate-500">Hedef Süt</span><span class="font-bold tabular-nums">0 kg/gün</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Dönem</span><span class="font-semibold">Kuru Dönem</span></div>
               <div class="flex justify-between"><span class="text-slate-500">İçerik Tipi</span><span class="font-semibold">Kaba Yem Ağırlıklı</span></div>
             </div>
           </div>
-          <button data-preset="dry" type="button" class="preset-btn w-full py-2.5 rounded-xl bg-[#b45309] hover:bg-[#0f172a] text-white text-xs font-bold shadow-sm transition">
+          <button data-preset="dry" type="button" class="preset-btn w-full py-2 rounded-md bg-[#059669] hover:bg-[#0f172a] text-white text-xs font-bold transition">
             Bu Referansı Yükle →
           </button>
         </article>
@@ -2150,7 +2138,7 @@
 
       <div class="academic-card p-4 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3">
         <span>Kendi kayıtlı bir rasyon dosyanız (<code>.json</code>) varsa <strong>2. Rasyon Bileşenleri</strong> sekmesindeki <strong>Rasyon Yükle</strong> butonunu kullanabilirsiniz.</span>
-        <button type="button" data-go-tab="ration" class="go-tab-btn px-3.5 py-1.5 rounded-lg bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#059669] font-bold transition no-print">
+        <button type="button" data-go-tab="ration" class="go-tab-btn px-3.5 py-1.5 rounded-md bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#059669] border border-slate-300 font-bold transition no-print">
           2. Rasyon Sekmesine Git →
         </button>
       </div>
@@ -2158,71 +2146,71 @@
 
     <!-- TAB 6: PRACTICAL FIELD HELP & GUIDE -->
     <div id="tab-help" class="tab-panel hidden space-y-5">
-      <!-- Guide Hero + Instant Search -->
-      <section class="rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#111827] to-[#064e3b] text-white p-5 sm:p-7 shadow-lg border border-white/10">
+      <!-- Guide Header + Instant Search -->
+      <section class="academic-card p-5 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <div class="space-y-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-wide uppercase">
+            <span class="font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 inline-block">
               Saha Rehberi · Hızlı Kullanım
             </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">3 Adımda Pratik Rasyon Rehberi</h2>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Karmaşık terimlere boğulmadan rasyon kurun, üstteki renkli kartlardan durumu görün ve olası sorunları tek bakışta çözün.
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#0f172a]">3 Adımda Pratik Rasyon Rehberi</h2>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+              Karmaşık terimlere boğulmadan rasyon kurun, üstteki özet kartlarından durumu görün ve olası sorunları tek bakışta çözün.
             </p>
           </div>
           <div class="w-full lg:w-80 no-print">
             <label for="help-search" class="sr-only">Kılavuzda ara</label>
-            <input id="help-search" type="search" placeholder="Sorun veya konu ara... (ör. DCAD, süt, asidoz, yaş)" class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-            <p id="help-search-count" class="text-[11px] text-emerald-300/90 mt-1.5 hidden"></p>
+            <input id="help-search" type="search" placeholder="Sorun veya konu ara... (ör. DCAD, süt, asidoz, yaş)" class="w-full rounded-md bg-[#f8fafc] border border-slate-300 text-[#0f172a] placeholder-slate-400 px-3 py-2 text-xs focus:outline-none focus:ring-2" />
+            <p id="help-search-count" class="text-[11px] font-semibold text-[#059669] mt-1.5 hidden"></p>
           </div>
         </div>
       </section>
 
       <!-- 3-Step Quick Start Cards -->
       <section class="space-y-3">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#065f46]">3 Adımda Hızlı Başlangıç</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">3 Adımda Hızlı Başlangıç</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#10b981] flex flex-col justify-between">
+          <article class="academic-card p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold flex items-center justify-center shrink-0">1</span>
-                <h4 class="text-sm font-extrabold text-[#0f172a]">Hayvan ve Ortamı Gir</h4>
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-[#0f172a] border border-slate-200 shrink-0">01</span>
+                <h4 class="text-sm font-bold text-[#0f172a]">Hayvan ve Ortamı Gir</h4>
               </div>
               <p class="text-slate-600 leading-relaxed">
                 Irk, canlı ağırlık, yaş (ay), süt verimi ve ortam sıcaklığını girin. Sıcak stresi, soğuk rüzgâr veya mera yürüyüşü seçtiğinizde enerji ve kuru madde hedefi <strong>anında</strong> güncellenir.
               </p>
             </div>
-            <button type="button" data-go-tab="animal" class="go-tab-btn w-full py-2 rounded-lg bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] font-bold transition no-print">
+            <button type="button" data-go-tab="animal" class="go-tab-btn w-full py-2 rounded-md bg-slate-100 hover:bg-slate-200 text-[#0f172a] border border-slate-200 font-semibold transition no-print">
               1. Sekmeye Git →
             </button>
           </article>
 
-          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#4f46e5] flex flex-col justify-between">
+          <article class="academic-card p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-[#4f46e5] text-white font-extrabold flex items-center justify-center shrink-0">2</span>
-                <h4 class="text-sm font-extrabold text-[#0f172a]">Yemleri Ekle ve Tart</h4>
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-[#0f172a] border border-slate-200 shrink-0">02</span>
+                <h4 class="text-sm font-bold text-[#0f172a]">Yemleri Ekle ve Tart</h4>
               </div>
               <p class="text-slate-600 leading-relaxed">
                 118 yemden kaba ve kesif yemleri seçin, hayvan başı kg girin. Sürü baş sayısını yazıp <strong>Optimuma Dön</strong> ile yemleri otomatik dengeleyebilir veya karma vagon tartımını görebilirsiniz.
               </p>
             </div>
-            <button type="button" data-go-tab="ration" class="go-tab-btn w-full py-2 rounded-lg bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4338ca] font-bold transition no-print">
+            <button type="button" data-go-tab="ration" class="go-tab-btn w-full py-2 rounded-md bg-slate-100 hover:bg-slate-200 text-[#0f172a] border border-slate-200 font-semibold transition no-print">
               2. Rasyona Geç →
             </button>
           </article>
 
-          <article class="academic-card p-5 space-y-3 border-t-[3px] border-t-[#059669] flex flex-col justify-between">
+          <article class="academic-card p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-[#0f172a] text-white font-extrabold flex items-center justify-center shrink-0">3</span>
-                <h4 class="text-sm font-extrabold text-[#0f172a]">Renkleri ve Grafikleri Kontrol Et</h4>
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-[#0f172a] border border-slate-200 shrink-0">03</span>
+                <h4 class="text-sm font-bold text-[#0f172a]">Renkleri ve Grafikleri Kontrol Et</h4>
               </div>
               <p class="text-slate-600 leading-relaxed">
-                Üstteki özet kartlarının renklerine bakın. <strong>3. Rasyon Özeti</strong> sekmesindeki grafik çubuklarına dokunarak eksik veya fazla kalemler için doğrudan yem önerisi alın.
+                Üstteki özet kartlarının durum rozetlerine bakın. <strong>3. Rasyon Özeti</strong> sekmesindeki grafik çubuklarına dokunarak eksik veya fazla kalemler için doğrudan yem önerisi alın.
               </p>
             </div>
-            <button type="button" data-go-tab="summary" class="go-tab-btn w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a] font-bold transition no-print">
+            <button type="button" data-go-tab="summary" class="go-tab-btn w-full py-2 rounded-md bg-slate-100 hover:bg-slate-200 text-[#0f172a] border border-slate-200 font-semibold transition no-print">
               3. Özeti ve Grafikleri Aç →
             </button>
           </article>
@@ -2231,28 +2219,25 @@
 
       <!-- Color Code Legend -->
       <section class="academic-card p-5 space-y-3">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#065f46]">Renk Kodları Rehberi (Kartlar &amp; Tablo)</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Durum İşaretleri Rehberi (Kartlar &amp; Tablo)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="rounded-xl border border-emerald-300 bg-[#ecfdf5] p-3.5 space-y-1">
+          <div class="rounded-md border border-slate-200 bg-white p-3.5 space-y-1" style="border-left: 3px solid #15803d;">
             <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-[#10b981] shrink-0"></span>
-              <p class="font-extrabold text-[#065f46]">Yeşil · Optimal / İyi</p>
+              <span class="kpi-badge status-ok">Optimal</span>
             </div>
-            <p class="text-slate-700 leading-relaxed">Besin değeri güvenli hedef aralığındadır. Rumen sağlığı ve hedeflenen süt verimi desteklenmektedir.</p>
+            <p class="text-slate-600 leading-relaxed pt-1">Besin değeri güvenli hedef aralığındadır. Rumen sağlığı ve hedeflenen süt verimi desteklenmektedir.</p>
           </div>
-          <div class="rounded-xl border border-amber-300 bg-[#fffbeb] p-3.5 space-y-1">
+          <div class="rounded-md border border-slate-200 bg-white p-3.5 space-y-1" style="border-left: 3px solid #d97706;">
             <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-[#f59e0b] shrink-0"></span>
-              <p class="font-extrabold text-[#b45309]">Sarı · Sınırda / Kabul Edilebilir</p>
+              <span class="kpi-badge status-high">Kabul Edilebilir</span>
             </div>
-            <p class="text-slate-700 leading-relaxed">Hafif sapma veya tolerans sınırında değer var. Acil risk oluşturmasa da ince ayarla maliyet veya verim iyileştirilebilir.</p>
+            <p class="text-slate-600 leading-relaxed pt-1">Hafif sapma veya tolerans sınırında değer var. Acil risk oluşturmasa da ince ayarla maliyet veya verim iyileştirilebilir.</p>
           </div>
-          <div class="rounded-xl border border-rose-300 bg-[#fef2f2] p-3.5 space-y-1">
+          <div class="rounded-md border border-slate-200 bg-white p-3.5 space-y-1" style="border-left: 3px solid #dc2626;">
             <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-[#ef4444] shrink-0"></span>
-              <p class="font-extrabold text-[#b91c1c]">Kırmızı · Kritik / Müdahale Gerekli</p>
+              <span class="kpi-badge status-low">Kritik / Müdahale</span>
             </div>
-            <p class="text-slate-700 leading-relaxed">Ciddi eksiklik (süt düşüşü) veya tehlikeli aşım (asidoz, aşırı yağ, düşük DCAD, aşırı doluluk). Yem miktarını mutlaka düzeltin.</p>
+            <p class="text-slate-600 leading-relaxed pt-1">Ciddi eksiklik (süt düşüşü) veya tehlikeli aşım (asidoz, aşırı yağ, düşük DCAD, aşırı doluluk). Yem miktarını mutlaka düzeltin.</p>
           </div>
         </div>
       </section>
@@ -2369,13 +2354,13 @@
 
   <!-- Feed Library Modal -->
   <div id="library-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="library-title">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981]">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="bg-white text-[#0f172a] px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-200">
         <div>
-          <h3 id="library-title" class="font-serif-academic text-lg font-bold">Yem Kütüphanesinden Ekle</h3>
-          <p class="text-[11px] text-slate-200">KM bazlı besin değerleri ile hızlı arama ve rasyona ekleme.</p>
+          <h3 id="library-title" class="font-serif-academic text-base font-bold">Yem Kütüphanesinden Ekle</h3>
+          <p class="text-[11px] text-slate-500">KM bazlı besin değerleri ile hızlı arama ve rasyona ekleme.</p>
         </div>
-        <button id="btn-close-library" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+        <button id="btn-close-library" type="button" class="w-8 h-8 shrink-0 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <div class="p-4 bg-[#f8fafc] border-b border-slate-200 space-y-2.5">
         <input id="lib-search" type="search" placeholder="Yem adı ara... (Örn: fiğ, ddgs, pamuk, melas, soda)" class="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm" />
@@ -2391,13 +2376,13 @@
 
   <!-- Price Sync Modal -->
   <div id="price-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981]">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-white text-[#0f172a] px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-200">
         <div>
-          <h3 id="price-modal-title" class="font-serif-academic text-base sm:text-lg font-bold">Fiyat Senkronizasyonu ve JSON</h3>
-          <p id="price-updated-label" class="text-[11px] text-slate-200">Referans: Aralık 2026 Türkiye Piyasa Verisi</p>
+          <h3 id="price-modal-title" class="font-serif-academic text-base font-bold">Fiyat Senkronizasyonu ve JSON</h3>
+          <p id="price-updated-label" class="text-[11px] text-slate-500">Referans: Aralık 2026 Türkiye Piyasa Verisi</p>
         </div>
-        <button id="btn-close-prices" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+        <button id="btn-close-prices" type="button" class="w-8 h-8 shrink-0 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
         <!-- Source Tier Summary & Lossless Retail Margin -->
@@ -2419,10 +2404,10 @@
           </div>
         </div>
 
-        <div class="rounded-lg bg-[#ecfdf5] border border-[#10b981]/45 p-3.5 space-y-2">
+        <div class="rounded-lg bg-[#ecfdf5] border border-slate-300 p-3.5 space-y-2">
           <p class="font-bold text-[#0f172a]">1. Hazır Piyasa Referansı (Aralık 2026)</p>
           <p class="text-slate-600 leading-relaxed">Arpa (15,86 ₺), mısır (13,98 ₺), buğday (17,10 ₺), soya küspesi (35,00 ₺), ayçiçeği küspesi (20,50 ₺), yonca (13,75 ₺), saman (4,00 ₺), mısır silajı (4,53 ₺) ve süt yemi (21,78 ₺) fiyatlarını uygular.</p>
-          <button id="btn-apply-market" type="button" class="px-3.5 py-1.5 rounded-md bg-[#10b981] hover:bg-[#34d399] text-[#0f172a] font-bold transition">
+          <button id="btn-apply-market" type="button" class="px-3.5 py-1.5 rounded-md bg-[#059669] hover:bg-[#065f46] text-white font-bold transition">
             Güncel Referans Fiyatlarını Uygula
           </button>
         </div>
@@ -2430,7 +2415,7 @@
         <div class="rounded-lg bg-[#f8fafc] border border-slate-200 p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="font-bold text-[#0f172a]">2. Otomatik JSON Bağlantısı (Canlı Sunucu / GitHub)</p>
-            <button id="btn-refresh-live-prices" type="button" class="px-2.5 py-1 rounded-md bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-[#10b981]/50 text-[11px] font-bold transition whitespace-nowrap">
+            <button id="btn-refresh-live-prices" type="button" class="px-2.5 py-1 rounded-md bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] border border-slate-300 text-[11px] font-bold transition whitespace-nowrap">
               Canlı fiyatlar.json Yenile
             </button>
           </div>
@@ -2444,7 +2429,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
-          <label class="cursor-pointer px-3 py-1.5 rounded-md bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#065f46] border border-[#059669]/25 font-semibold transition">
+          <label class="cursor-pointer px-3 py-1.5 rounded-md bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#065f46] border border-slate-300 font-semibold transition">
             JSON Dosyası Yükle
             <input id="price-file-input" type="file" accept=".json,application/json" class="hidden" />
           </label>
@@ -2458,13 +2443,13 @@
 
   <!-- Feed Lab Analysis Edit Modal (EE, NDFD, Na, K, Cl, S) -->
   <div id="lab-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-6 no-print" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-[#0f172a] to-[#065f46] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#10b981] shrink-0">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="bg-white text-[#0f172a] px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-200 shrink-0">
         <div>
-          <h3 id="lab-modal-title" class="font-serif-academic text-base sm:text-lg font-bold">Laboratuvar Analizi Düzenle</h3>
-          <p id="lab-modal-sub" class="text-[11px] text-slate-200">Kuru madde (KM) esasına göre EE, NDFD, Na, K, Cl ve S değerlerini güncelleyin.</p>
+          <h3 id="lab-modal-title" class="font-serif-academic text-base font-bold">Laboratuvar Analizi Düzenle</h3>
+          <p id="lab-modal-sub" class="text-[11px] text-slate-500">Kuru madde (KM) esasına göre EE, NDFD, Na, K, Cl ve S değerlerini güncelleyin.</p>
         </div>
-        <button id="btn-close-lab" type="button" class="w-9 h-9 shrink-0 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
+        <button id="btn-close-lab" type="button" class="w-8 h-8 shrink-0 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center" aria-label="Kapat">✕</button>
       </div>
       <form id="lab-edit-form" class="p-5 space-y-4 text-xs overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f8fafc] border border-slate-200 px-3.5 py-2.5">
