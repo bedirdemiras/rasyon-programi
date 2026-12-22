@@ -884,3 +884,124 @@ export function autoBalanceRation({ animal, items, feeds }) {
     summary: { nelPct, mpPct, isDryNow, caPctReq, pPctReq, eeMax, dcadOut, partial, hasAnionicSalt }
   };
 }
+
+/**
+ * Pure TMR / mixer-wagon batch loading plan with loading order, cumulative scale weights,
+ * hand-weigh flags for small micro-ingredients, and target-DM water addition.
+ */
+export function buildTmrBatchPlan({ animal, items, feeds, feedingsPerDay = 2, targetTmrDmPct = 0, fixedBatchKg = 0 }) {
+  const resolveFeed = buildFeedLookup(feeds);
+  const heads = Math.max(1, Math.round(Number(animal?.headCount) || 1));
+  const feedings = Math.min(6, Math.max(1, Math.round(Number(feedingsPerDay) || 2)));
+  const fixedKg = Math.max(0, Number(fixedBatchKg) || 0);
+  const targetDm = Math.max(0, Number(targetTmrDmPct) || 0);
+
+  const activeItems = (Array.isArray(items) ? items : [])
+    .filter(it => it && it.active !== false && (Number(it.kg) || 0) > 0)
+    .map(it => {
+      const f = resolveFeed(it.feedId);
+      const kg = Math.max(0, Number(it.kg) || 0);
+      const dmPct = Math.max(0, Number(f.dm) || 0);
+      return { it, f, kg, dmPct, dmKg: kg * (dmPct / 100) };
+    });
+
+  const totalAsFedPerHead = activeItems.reduce((s, x) => s + x.kg, 0);
+  const totalDmPerHead = activeItems.reduce((s, x) => s + x.dmKg, 0);
+
+  let mode = 'herd';
+  let batchScale = heads / feedings;
+  let coveredHeads = heads / feedings;
+  if (fixedKg > 0 && totalAsFedPerHead > 0) {
+    mode = 'fixed';
+    batchScale = fixedKg / totalAsFedPerHead;
+    coveredHeads = batchScale;
+  }
+
+  const classify = (f, dmPct) => {
+    if (f.cat === 'mineral') return { orderRank: 3, group: 'Mineral / Katkı' };
+    if (f.isForage && dmPct >= 50) return { orderRank: 1, group: 'Kuru Kaba' };
+    if (!f.isForage && dmPct >= 50) return { orderRank: 2, group: 'Kesif / Tahıl' };
+    return { orderRank: 4, group: 'Sulu / Silaj' };
+  };
+
+  const ordered = activeItems.map(x => {
+    const cls = classify(x.f, x.dmPct);
+    const batchKg = x.kg * batchScale;
+    const dailyGroupKg = x.kg * heads;
+    return {
+      feedId: x.f.id,
+      name: x.f.name,
+      orderRank: cls.orderRank,
+      group: cls.group,
+      dmPct: x.dmPct,
+      batchKg,
+      dailyGroupKg,
+      handWeigh: (x.f.cat === 'mineral' || batchKg < 15),
+      isWater: false
+    };
+  }).sort((a, b) => (a.orderRank - b.orderRank) || (b.batchKg - a.batchKg));
+
+  let runningCum = 0;
+  const steps = ordered.map((row, idx) => {
+    runningCum += row.batchKg;
+    return {
+      stepNo: idx + 1,
+      feedId: row.feedId,
+      name: row.name,
+      group: row.group,
+      dmPct: row.dmPct,
+      batchKg: row.batchKg,
+      dailyGroupKg: row.dailyGroupKg,
+      handWeigh: row.handWeigh,
+      isWater: false,
+      cumKg: runningCum
+    };
+  });
+
+  const batchAsFedKg = totalAsFedPerHead * batchScale;
+  const batchDmKg = totalDmPerHead * batchScale;
+  const currentTmrDmPct = batchAsFedKg > 0 ? (batchDmKg / batchAsFedKg) * 100 : 0;
+
+  let waterAddLiters = 0;
+  if (targetDm > 0 && batchDmKg > 0 && currentTmrDmPct > targetDm) {
+    waterAddLiters = Math.max(0, (batchDmKg / (targetDm / 100)) - batchAsFedKg);
+    if (waterAddLiters > 0.05) {
+      runningCum += waterAddLiters;
+      steps.push({
+        stepNo: steps.length + 1,
+        feedId: '_water',
+        name: `Su İlavesi (Hedef %${targetDm} KM)`,
+        group: 'Su',
+        dmPct: 0,
+        batchKg: waterAddLiters,
+        dailyGroupKg: mode === 'fixed' ? waterAddLiters : waterAddLiters * feedings,
+        handWeigh: false,
+        isWater: true,
+        cumKg: runningCum
+      });
+    } else {
+      waterAddLiters = 0;
+    }
+  }
+
+  const finalBatchKg = batchAsFedKg + waterAddLiters;
+  const finalTmrDmPct = finalBatchKg > 0 ? (batchDmKg / finalBatchKg) * 100 : 0;
+  const dailyGroupTotalKg = totalAsFedPerHead * heads + (mode === 'fixed' ? 0 : waterAddLiters * feedings);
+
+  return {
+    mode,
+    heads,
+    feedings,
+    fixedKg,
+    coveredHeads,
+    steps,
+    batchAsFedKg,
+    batchDmKg,
+    currentTmrDmPct,
+    targetTmrDmPct: targetDm,
+    waterAddLiters,
+    finalBatchKg,
+    finalTmrDmPct,
+    dailyGroupTotalKg
+  };
+}

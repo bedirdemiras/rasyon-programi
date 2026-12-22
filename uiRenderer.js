@@ -11,7 +11,8 @@ import {
   buildBalanceRows,
   getBalanceSuggestions,
   getMetricAdvice,
-  autoBalanceRation
+  autoBalanceRation,
+  buildTmrBatchPlan
 } from './nasemEngine.js';
 
 import {
@@ -744,7 +745,142 @@ function renderResults(updateCellsOnly = false) {
   renderAnimalAdvisory();
   renderEconBcsPanel(req, sup, heads, isLact);
   renderScenarioPanel();
+  renderTmrPanel();
   updateCharts(req, sup);
+}
+
+let _printingTmrCard = false;
+
+function renderTmrPanel() {
+  const tbody = document.getElementById('tmr-tbody');
+  if (!tbody) return;
+  if (!state.tmr || typeof state.tmr !== 'object') {
+    state.tmr = { feedingsPerDay: 2, targetDmPct: 50, fixedBatchKg: 0 };
+  }
+  const feedEl = document.getElementById('tmr-feedings');
+  const dmEl = document.getElementById('tmr-target-dm');
+  const fixEl = document.getElementById('tmr-fixed-batch');
+  if (feedEl && feedEl !== document.activeElement) feedEl.value = String(state.tmr.feedingsPerDay || 2);
+  if (dmEl && dmEl !== document.activeElement) dmEl.value = String(state.tmr.targetDmPct ?? 50);
+  if (fixEl && fixEl !== document.activeElement) fixEl.value = String(state.tmr.fixedBatchKg || 0);
+  document.querySelectorAll('.tmr-batch-preset').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.tmrBatch) === (Number(state.tmr.fixedBatchKg) || 0));
+  });
+
+  const plan = buildTmrBatchPlan({
+    animal: state.animal,
+    items: state.items,
+    feeds: state.feeds,
+    feedingsPerDay: state.tmr.feedingsPerDay,
+    targetTmrDmPct: state.tmr.targetDmPct,
+    fixedBatchKg: state.tmr.fixedBatchKg
+  });
+
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('tmr-batch-total', `${fmt(plan.finalBatchKg, 1)} kg`);
+  setTxt('tmr-batch-scope', plan.mode === 'fixed'
+    ? `Sabit parti (~${fmt(plan.coveredHeads, 1)} başlık yem)`
+    : `${plan.heads} baş · ${plan.feedings} öğün/gün`);
+  setTxt('tmr-dm-pct', `%${fmt(plan.finalTmrDmPct, 1)}`);
+  setTxt('tmr-dm-sub', plan.waterAddLiters > 0
+    ? `Su öncesi: %${fmt(plan.currentTmrDmPct, 1)} KM`
+    : (plan.targetTmrDmPct > 0 ? `Hedef %${plan.targetTmrDmPct} KM (su gerekmedi)` : 'Doğal karışım nemi'));
+  setTxt('tmr-water-val', `${fmt(plan.waterAddLiters, 0)} L`);
+  setTxt('tmr-water-sub', plan.waterAddLiters > 0
+    ? (plan.mode === 'fixed' ? '1 sabit parti için' : `Günlük toplam: ${fmt(plan.waterAddLiters * plan.feedings, 0)} L`)
+    : 'Su eklenmesine gerek yok');
+  setTxt('tmr-daily-total', `${fmt(plan.dailyGroupTotalKg, 1)} kg`);
+  setTxt('tmr-daily-loads', plan.mode === 'fixed'
+    ? `Günlük ihtiyaç: ~${fmt(plan.dailyGroupTotalKg / Math.max(1, plan.finalBatchKg), 1)} parti`
+    : `${plan.feedings} eşit yükleme × ${fmt(plan.finalBatchKg, 1)} kg`);
+
+  if (plan.steps.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-500">Yükleme listesi oluşturmak için aktif yem ekleyin.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = plan.steps.map(st => {
+    const rowCls = st.isWater ? 'bg-sky-50/70' : '';
+    const badge = st.handWeigh
+      ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold status-high">Elle Tart</span>'
+      : '';
+    return `
+      <tr class="${rowCls}">
+        <td class="py-2 px-2.5 text-center font-extrabold text-[#065f46]">${st.stepNo}</td>
+        <td class="py-2 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.isWater ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-slate-100 text-slate-700'}">${esc(st.group)}</span></td>
+        <td class="py-2 px-2.5 font-semibold text-[#0f172a]">${esc(st.name)}${badge}</td>
+        <td class="py-2 px-2.5 text-right font-semibold text-slate-800 tabular-nums">${fmt(st.batchKg, st.handWeigh ? 2 : 1)} ${st.isWater ? 'L' : 'kg'}</td>
+        <td class="py-2 px-2.5 text-right font-extrabold text-[#065f46] bg-[#f0fdf7]/70 tabular-nums">${fmt(st.cumKg, 1)} kg</td>
+        <td class="py-2 px-2.5 text-right text-slate-600 tabular-nums">${fmt(st.dailyGroupKg, 1)} ${st.isWater ? 'L' : 'kg'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function buildTmrPrintReport() {
+  const container = document.getElementById('print-report');
+  if (!container) return;
+  const plan = buildTmrBatchPlan({
+    animal: state.animal,
+    items: state.items,
+    feeds: state.feeds,
+    feedingsPerDay: state.tmr?.feedingsPerDay ?? 2,
+    targetTmrDmPct: state.tmr?.targetDmPct ?? 50,
+    fixedBatchKg: state.tmr?.fixedBatchKg ?? 0
+  });
+  const dateTr = new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+  const handItems = plan.steps.filter(s => s.handWeigh);
+  container.innerHTML = `
+    <div class="pr-header">
+      <div>
+        <h1 class="pr-title">Mikser Vagon (TMR) Yükleme Kartı</h1>
+        <p class="pr-sub">Ahır İçi Tartım, Yükleme Sırası ve Kümülatif Kantar Çizelgesi</p>
+      </div>
+      <div class="pr-meta">
+        <div><strong>Tarih:</strong> ${esc(dateTr)}</div>
+        <div><strong>Grup:</strong> ${plan.heads} baş · <strong>Öğün:</strong> ${plan.feedings}/gün</div>
+        <div><strong>Mod:</strong> ${plan.mode === 'fixed' ? `Sabit Parti (${fmt(plan.fixedKg, 0)} kg)` : 'Grup Bazlı'}</div>
+      </div>
+    </div>
+    <div class="pr-section">
+      <div class="pr-grid">
+        <div class="pr-kv"><div class="pr-kv-k">1 Parti Toplam Yük</div><div class="pr-kv-v">${fmt(plan.finalBatchKg, 1)} kg</div></div>
+        <div class="pr-kv"><div class="pr-kv-k">Karışım KM Oranı</div><div class="pr-kv-v">%${fmt(plan.finalTmrDmPct, 1)} KM</div></div>
+        <div class="pr-kv"><div class="pr-kv-k">Eklenecek Su (1 Parti)</div><div class="pr-kv-v">${fmt(plan.waterAddLiters, 0)} L</div></div>
+        <div class="pr-kv"><div class="pr-kv-k">Günlük Grup Toplam</div><div class="pr-kv-v">${fmt(plan.dailyGroupTotalKg, 1)} kg</div></div>
+      </div>
+    </div>
+    <div class="pr-section-table">
+      <h2 class="pr-h2">Sıralı Yükleme ve Kümülatif Kantar Tablosu</h2>
+      <table class="pr-table">
+        <thead>
+          <tr>
+            <th class="ctr">Sıra</th>
+            <th>Grup</th>
+            <th>Yem Maddesi</th>
+            <th class="num">Bu Parti (kg/L)</th>
+            <th class="num">KANTAR (Kümülatif kg)</th>
+            <th class="num">Günlük Grup</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${plan.steps.map(st => `<tr>
+            <td class="ctr"><strong>${st.stepNo}</strong></td>
+            <td>${esc(st.group)}</td>
+            <td><strong>${esc(st.name)}</strong>${st.handWeigh ? ' [ELLE TART]' : ''}</td>
+            <td class="num">${fmt(st.batchKg, st.handWeigh ? 2 : 1)} ${st.isWater ? 'L' : 'kg'}</td>
+            <td class="num" style="font-size:11px;color:#065f46;"><strong>${fmt(st.cumKg, 1)} kg</strong></td>
+            <td class="num">${fmt(st.dailyGroupKg, 1)} ${st.isWater ? 'L' : 'kg'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    ${handItems.length > 0 ? `<div class="pr-section"><h2 class="pr-h2">Elle Tartılacak Mikro / Küçük Miktarlar</h2><div class="pr-notes"><ul>${handItems.map(h => `<li><strong>${esc(h.name)}:</strong> ${fmt(h.batchKg, 2)} kg (parti öncesi hassas terazide tartıp miksere ekleyin)</li>`).join('')}</ul></div></div>` : ''}
+    <div class="pr-footer">
+      <span>Operatör Notu: Yükleme sırasında her adımda kantar ekranını <strong>KANTAR (Kümülatif kg)</strong> sütununa göre kontrol edin.</span>
+      <span>NASEM 2021 Rasyon Sistemi</span>
+    </div>
+  `;
 }
 
 function renderScenarioPanel() {
@@ -1976,12 +2112,24 @@ document.querySelectorAll('.go-tab-btn').forEach(btn => btn.addEventListener('cl
   window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
 }));
 document.querySelectorAll('.js-export-print').forEach(btn => btn.addEventListener('click', () => {
+  _printingTmrCard = false;
   buildPrintReport();
   window.print();
 }));
+const btnPrintTmr = document.getElementById('btn-print-tmr');
+if (btnPrintTmr) btnPrintTmr.addEventListener('click', () => {
+  _printingTmrCard = true;
+  buildTmrPrintReport();
+  window.print();
+  setTimeout(() => { _printingTmrCard = false; }, 1000);
+});
+window.addEventListener('afterprint', () => { _printingTmrCard = false; });
 document.querySelectorAll('.js-export-csv').forEach(btn => btn.addEventListener('click', exportRationCsv));
 document.querySelectorAll('.js-export-xls').forEach(btn => btn.addEventListener('click', exportRationExcel));
-window.addEventListener('beforeprint', buildPrintReport);
+window.addEventListener('beforeprint', () => {
+  if (_printingTmrCard) buildTmrPrintReport();
+  else buildPrintReport();
+});
 
 document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
   const p = PRESETS[b.dataset.preset];
@@ -2143,6 +2291,34 @@ const syncMilkPrice = (val) => {
     clearScenario(slot);
     renderScenarioPanel();
     toast(`Senaryo ${slot} temizlendi.`);
+  });
+});
+
+// TMR Mixer Wagon controls
+const tmrFeedingsEl = document.getElementById('tmr-feedings');
+const tmrTargetDmEl = document.getElementById('tmr-target-dm');
+const tmrFixedEl = document.getElementById('tmr-fixed-batch');
+if (tmrFeedingsEl) tmrFeedingsEl.addEventListener('change', e => {
+  state.tmr.feedingsPerDay = Math.min(6, Math.max(1, Math.round(Number(e.target.value) || 2)));
+  save(); renderTmrPanel();
+});
+if (tmrTargetDmEl) tmrTargetDmEl.addEventListener('change', e => {
+  state.tmr.targetDmPct = Math.min(70, Math.max(0, Number(e.target.value) || 0));
+  save(); renderTmrPanel();
+});
+['input', 'change'].forEach(evt => {
+  if (tmrFixedEl) tmrFixedEl.addEventListener(evt, e => {
+    const val = Math.max(0, parseFloat(e.target.value) || 0);
+    state.tmr.fixedBatchKg = val;
+    save(); renderTmrPanel();
+  });
+});
+document.querySelectorAll('.tmr-batch-preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = Math.max(0, Number(btn.dataset.tmrBatch) || 0);
+    state.tmr.fixedBatchKg = val;
+    if (tmrFixedEl) tmrFixedEl.value = String(val);
+    save(); renderTmrPanel();
   });
 });
 

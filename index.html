@@ -1729,6 +1729,88 @@
           </table>
         </div>
       </section>
+
+      <!-- TMR Mixer Wagon Loading & Water Addition Card -->
+      <section id="tmr-mixer-panel" class="academic-card p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Mikser Vagon (TMR) Yükleme ve Su Ekleme Kartı</h3>
+            <p class="text-[11px] text-slate-500">Yükleme sırası, kümülatif kantar ağırlığı ve hedef nem için eklenecek su miktarı.</p>
+          </div>
+          <button id="btn-print-tmr" type="button" class="no-print px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#065f46] hover:bg-[#0f172a] text-white shadow-sm transition whitespace-nowrap">
+            TMR Kartını Yazdır
+          </button>
+        </div>
+
+        <div class="rounded-lg bg-[#f8fafc] border border-slate-200 p-3 flex flex-wrap items-center gap-3 text-xs no-print">
+          <div class="flex items-center gap-1.5">
+            <label for="tmr-feedings" class="text-[11px] font-bold text-[#065f46]">Günlük Öğün:</label>
+            <select id="tmr-feedings" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#0f172a]">
+              <option value="1">1 öğün / gün</option>
+              <option value="2" selected>2 öğün / gün</option>
+              <option value="3">3 öğün / gün</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label for="tmr-target-dm" class="text-[11px] font-bold text-[#065f46]">Hedef TMR KM:</label>
+            <select id="tmr-target-dm" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#0f172a]">
+              <option value="0">Su Ekleme Yok</option>
+              <option value="48">%48 KM (Islak)</option>
+              <option value="50" selected>%50 KM (İdeal)</option>
+              <option value="52">%52 KM</option>
+              <option value="55">%55 KM</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label for="tmr-fixed-batch" class="text-[11px] font-bold text-[#065f46]">Sabit Parti:</label>
+            <input id="tmr-fixed-batch" type="number" step="100" min="0" max="30000" value="0" class="w-24 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-right tabular-nums" title="0 bırakılırsa grup baş sayısı / öğün sayısına göre hesaplanır" />
+            <span class="text-[11px] text-slate-500">kg</span>
+            <button type="button" data-tmr-batch="0" class="tmr-batch-preset cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">Grup</button>
+            <button type="button" data-tmr-batch="1000" class="tmr-batch-preset cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">1000</button>
+            <button type="button" data-tmr-batch="2000" class="tmr-batch-preset cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">2000</button>
+            <button type="button" data-tmr-batch="3000" class="tmr-batch-preset cat-pill px-2.5 py-1 text-[11px] font-bold border border-slate-300 bg-white text-slate-700">3000</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs tabular-nums">
+          <div class="rounded-lg border border-emerald-200 bg-[#f0fdf7] p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">1 Parti Toplam Yük</p>
+            <p id="tmr-batch-total" class="text-lg font-extrabold text-[#0f172a] mt-0.5">0,0 kg</p>
+            <p id="tmr-batch-scope" class="text-[10.5px] text-slate-600 mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Karışım Kuru Madde</p>
+            <p id="tmr-dm-pct" class="text-lg font-extrabold text-[#0f172a] mt-0.5">%0,0</p>
+            <p id="tmr-dm-sub" class="text-[10.5px] text-slate-600 mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg border border-sky-200 bg-sky-50/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Eklenecek Su (1 Parti)</p>
+            <p id="tmr-water-val" class="text-lg font-extrabold text-sky-900 mt-0.5">0 L</p>
+            <p id="tmr-water-sub" class="text-[10.5px] text-sky-800/80 mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Günlük Grup Toplam</p>
+            <p id="tmr-daily-total" class="text-lg font-extrabold text-[#0f172a] mt-0.5">0,0 kg</p>
+            <p id="tmr-daily-loads" class="text-[10.5px] text-slate-600 mt-0.5">—</p>
+          </div>
+        </div>
+
+        <div class="rt-table-wrap">
+          <table class="rt-table w-full text-xs tabular-nums">
+            <thead>
+              <tr class="text-left">
+                <th class="py-2.5 px-2.5 text-center">Sıra</th>
+                <th class="py-2.5 px-2.5">Grup</th>
+                <th class="py-2.5 px-2.5">Yem Maddesi</th>
+                <th class="py-2.5 px-2.5 text-right">Bu Parti (kg)</th>
+                <th class="py-2.5 px-2.5 text-right text-[#065f46]">Kantar (Kümülatif kg)</th>
+                <th class="py-2.5 px-2.5 text-right">Günlük Grup (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="tmr-tbody"></tbody>
+          </table>
+        </div>
+      </section>
       <div class="flex items-center justify-between gap-2 no-print">
         <button type="button" data-go-tab="animal" class="go-tab-btn px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#065f46] border border-slate-300 text-xs sm:text-sm font-semibold transition">
           ← Hayvan ve Ortam

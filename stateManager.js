@@ -478,7 +478,8 @@ export const state = {
   priceSourceMap: {},
   usdTry: null,
   priceUpdatedLabel: '',
-  scenarios: { A: null, B: null }
+  scenarios: { A: null, B: null },
+  tmr: { feedingsPerDay: 2, targetDmPct: 50, fixedBatchKg: 0 }
 };
 
 export const undoStack = [];
@@ -587,7 +588,12 @@ export function load() {
         priceSourceMap: (p.priceSourceMap && typeof p.priceSourceMap === 'object' && !Array.isArray(p.priceSourceMap)) ? p.priceSourceMap : {},
         usdTry: (typeof p.usdTry === 'number' && Number.isFinite(p.usdTry) && p.usdTry > 0) ? p.usdTry : null,
         priceUpdatedLabel: typeof p.priceUpdatedLabel === 'string' ? p.priceUpdatedLabel : '',
-        scenarios: sanitizeScenarios(p.scenarios, knownIds)
+        scenarios: sanitizeScenarios(p.scenarios, knownIds),
+        tmr: {
+          feedingsPerDay: (p.tmr && Number.isFinite(Number(p.tmr.feedingsPerDay))) ? Math.min(6, Math.max(1, Math.round(Number(p.tmr.feedingsPerDay)))) : 2,
+          targetDmPct: (p.tmr && Number.isFinite(Number(p.tmr.targetDmPct))) ? Math.min(70, Math.max(0, Number(p.tmr.targetDmPct))) : 50,
+          fixedBatchKg: (p.tmr && Number.isFinite(Number(p.tmr.fixedBatchKg))) ? Math.max(0, Number(p.tmr.fixedBatchKg)) : 0
+        }
       });
       summary.loaded = true;
       summary.droppedCount = droppedCount;
