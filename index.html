@@ -1214,6 +1214,13 @@
                 <span class="text-slate-500">%</span>
               </div>
             </div>
+            <div class="grid grid-cols-12 items-center gap-2 pt-2">
+              <label for="in-milk-price" class="col-span-5 font-semibold text-slate-600">Süt satış fiyatı</label>
+              <div class="col-span-7 flex items-center gap-2">
+                <input id="in-milk-price" type="number" step="0.25" min="0" max="200" class="w-28 rounded border border-slate-300 px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+                <span class="text-slate-500">₺/L</span>
+              </div>
+            </div>
           </div>
 
           <!-- Column B: Growth, Coat, Climate & Grazing -->
@@ -1721,6 +1728,55 @@
         </div>
         <p id="insight-summary" class="text-xs text-slate-700 font-semibold">—</p>
         <ul id="insight-actions" class="space-y-1 text-xs text-slate-700"></ul>
+      </section>
+
+      <!-- Economics (IOFC, Break-Even Milk, Cost/L) & BCS Change Panel -->
+      <section id="econ-bcs-panel" class="academic-card p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Ekonomi, Kârlılık (IOFC) ve Kondisyon (BCS) Özeti</h3>
+            <p class="text-[11px] text-slate-500">Süt satış fiyatına göre elde kalan kâr, başa baş süt verimi ve kondisyon skoru değişim hızı.</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-[#ecfdf5] border border-[#10b981]/50 rounded-md px-2.5 py-1 no-print">
+            <label for="sum-milk-price" class="text-[11px] font-bold text-[#047857]">Süt Fiyatı:</label>
+            <input id="sum-milk-price" type="number" step="0.25" min="0" max="200" value="19" class="w-20 rounded border border-[#10b981]/50 bg-white px-2 py-0.5 text-xs font-bold text-right text-[#0f172a] tabular-nums" />
+            <span class="text-[11px] font-semibold text-[#065f46]">₺/L</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Elde Kalan (IOFC)</span>
+              <span id="econ-iofc-badge" class="kpi-badge status-neutral">—</span>
+            </div>
+            <p id="econ-iofc-val" class="text-lg font-extrabold text-[#0f172a] tabular-nums">—</p>
+            <p id="econ-iofc-sub" class="text-[11px] text-slate-600 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">1 L Süt Yem Maliyeti</span>
+              <span id="econ-cpm-badge" class="kpi-badge status-neutral">—</span>
+            </div>
+            <p id="econ-cpm-val" class="text-lg font-extrabold text-[#0f172a] tabular-nums">—</p>
+            <p id="econ-cpm-sub" class="text-[11px] text-slate-600 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Başa Baş Süt Verimi</span>
+              <span id="econ-be-badge" class="kpi-badge status-neutral">—</span>
+            </div>
+            <p id="econ-be-val" class="text-lg font-extrabold text-[#0f172a] tabular-nums">—</p>
+            <p id="econ-be-sub" class="text-[11px] text-slate-600 tabular-nums">—</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Kondisyon (BCS) Değişimi</span>
+              <span id="econ-bcs-badge" class="kpi-badge status-neutral">—</span>
+            </div>
+            <p id="econ-bcs-val" class="text-lg font-extrabold text-[#0f172a] tabular-nums">—</p>
+            <p id="econ-bcs-sub" class="text-[11px] text-slate-600 tabular-nums">—</p>
+          </div>
+        </div>
       </section>
 
       <!-- Nutrient Balance Table Card -->

@@ -355,7 +355,7 @@ for (const f of FEEDS_BASE) {
 
 export const PRESETS = {
   mid20: {
-    animal: { breed: 'holstein', type: 'lactating', parity: 2, bw: 650, bcs: 3.0, milk: 20, fat: 3.5, prot: 3.2, lac: 4.8, dim: 183, preg: 100, temp: 20, stress: 'none', adg: 680, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
+    animal: { breed: 'holstein', type: 'lactating', parity: 2, bw: 650, bcs: 3.0, milk: 20, milkPrice: 19, fat: 3.5, prot: 3.2, lac: 4.8, dim: 183, preg: 100, temp: 20, stress: 'none', adg: 680, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
     items: [
       { feedId: 'corn_silage', kg: 20 },
       { feedId: 'alfalfa_hay', kg: 4.5 },
@@ -368,7 +368,7 @@ export const PRESETS = {
     ]
   },
   high30: {
-    animal: { breed: 'holstein', type: 'lactating', parity: 2, bw: 650, bcs: 2.75, milk: 30, fat: 3.6, prot: 3.2, lac: 4.8, dim: 90, preg: 30, temp: 20, stress: 'none', adg: 680, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
+    animal: { breed: 'holstein', type: 'lactating', parity: 2, bw: 650, bcs: 2.75, milk: 30, milkPrice: 19, fat: 3.6, prot: 3.2, lac: 4.8, dim: 90, preg: 30, temp: 20, stress: 'none', adg: 680, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
     items: [
       { feedId: 'corn_silage', kg: 22 },
       { feedId: 'alfalfa_hay', kg: 5.0 },
@@ -382,7 +382,7 @@ export const PRESETS = {
     ]
   },
   dry: {
-    animal: { breed: 'holstein', type: 'dry', parity: 2, bw: 650, bcs: 3.5, milk: 0, fat: 3.6, prot: 3.2, lac: 4.8, dim: 0, preg: 245, temp: 20, stress: 'none', adg: 0, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
+    animal: { breed: 'holstein', type: 'dry', parity: 2, bw: 650, bcs: 3.5, milk: 0, milkPrice: 19, fat: 3.6, prot: 3.2, lac: 4.8, dim: 0, preg: 245, temp: 20, stress: 'none', adg: 0, age: 54, firstCalvingAge: 24, calvingInterval: 12, lactNo: 3, matureBw: 650, autoMatureBw: false, bda: 43, autoBda: false, useTargetAdg: false, coatCond: 'clean', hairLen: 1, prevTemp: 20, windSpeed: 1, nightCooling: false, grazing: false, terrain: 'flat', grazeDist: 1, grazeTrips: 1, headCount: 1, leadFactor: 0 },
     items: [
       { feedId: 'corn_silage', kg: 12 },
       { feedId: 'oat_hay', kg: 5.0 },

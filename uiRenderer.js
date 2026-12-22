@@ -187,6 +187,8 @@ function renderAnimalInputs() {
   setVal('in-fat', a.fat);
   setVal('in-prot', a.prot);
   setVal('in-lac', a.lac ?? 4.8);
+  setVal('in-milk-price', a.milkPrice ?? 19);
+  setVal('sum-milk-price', a.milkPrice ?? 19);
 
   setVal('in-mature-bw', a.matureBw ?? br.matureBw);
   setChk('in-auto-mature', a.autoMatureBw);
@@ -579,12 +581,17 @@ function renderResults(updateCellsOnly = false) {
 
   // 7. Günlük Yem / Grup Maliyeti
   const { headCount: heads, dailyGroupCost, monthlyGroupCost, dailyGroupAsFed: grpDayTmr, monthlyGroupTon: grpMonthTon } = getHerdCostSummary(req, sup);
+  const econ = sup.econ || {};
   const costLblEl = document.getElementById('kpi-cost-label');
   if (costLblEl) costLblEl.textContent = heads > 1 ? `Grup Maliyeti (${heads} Baş/Gün)` : 'Günlük Yem Maliyeti';
   document.getElementById('kpi-cost').textContent = heads > 1 ? `${fmt(dailyGroupCost, 0)} ₺` : `${fmt(sup.cost, 2)} ₺`;
-  document.getElementById('kpi-cost-sub').textContent = heads > 1
-    ? `1 baş: ${fmt(sup.cost, 2)} ₺ · Aylık: ${fmt(monthlyGroupCost, 0)} ₺`
-    : (isLact ? (state.animal.milk > 0 ? `1 kg süt maliyeti: ${fmt(sup.cost / state.animal.milk, 2)} ₺` : 'Süt verimi: 0 kg') : 'Süt dışı dönem');
+  document.getElementById('kpi-cost-sub').textContent = (isLact && econ.actualMilk > 0)
+    ? (heads > 1
+      ? `1 baş: ${fmt(sup.cost, 2)} ₺ · IOFC: ${econ.iofcHead >= 0 ? '+' : ''}${fmt(econ.iofcHead, 0)} ₺/baş · Aylık net: ${fmt(econ.iofcGroupMonth, 0)} ₺`
+      : `1 L süt: ${fmt(econ.costPerMilk, 2)} ₺ · Elde kalan (IOFC): ${econ.iofcHead >= 0 ? '+' : ''}${fmt(econ.iofcHead, 2)} ₺/gün`)
+    : (heads > 1
+      ? `1 baş: ${fmt(sup.cost, 2)} ₺ · Aylık: ${fmt(monthlyGroupCost, 0)} ₺`
+      : (isLact ? 'Süt verimi: 0 kg' : 'Süt dışı dönem'));
   const dmCost = hasDm ? sup.cost / sup.dm : 0;
   const freightShare = sup.cost > 0 ? (sup.freightCost / sup.cost) * 100 : 0;
   const costSt = (!hasDm || sup.cost <= 0)
@@ -685,7 +692,80 @@ function renderResults(updateCellsOnly = false) {
 
   renderEnvAgeImpact(req);
   renderAnimalAdvisory();
+  renderEconBcsPanel(req, sup, heads, isLact);
   updateCharts(req, sup);
+}
+
+function renderEconBcsPanel(req, sup, heads, isLact) {
+  const econ = sup.econ || {};
+  const hasDm = sup.dm > 0.01;
+  const setBadge = (id, text, cls) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = text; el.className = `kpi-badge ${cls}`; }
+  };
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  // 1. IOFC
+  if (!hasDm || !isLact || econ.actualMilk <= 0) {
+    setTxt('econ-iofc-val', '—');
+    setTxt('econ-iofc-sub', !hasDm ? 'Rasyona yem ekleyin' : (!isLact ? 'Sadece sağmal dönemde' : 'Süt verimi 0 kg'));
+    setBadge('econ-iofc-badge', !hasDm ? 'Veri Yok' : 'Süt Dışı', 'status-neutral');
+  } else {
+    setTxt('econ-iofc-val', `${econ.iofcHead >= 0 ? '+' : ''}${fmt(econ.iofcHead, 2)} ₺/gün`);
+    setTxt('econ-iofc-sub', heads > 1
+      ? `Aylık grup net (${heads} baş): ${econ.iofcGroupMonth >= 0 ? '+' : ''}${fmt(econ.iofcGroupMonth, 0)} ₺`
+      : `Aylık net (30g): ${econ.iofcGroupMonth >= 0 ? '+' : ''}${fmt(econ.iofcGroupMonth, 0)} ₺ · Gelir: ${fmt(econ.milkRevenueHead, 0)} ₺`);
+    if (econ.iofcHead < 0) setBadge('econ-iofc-badge', 'Zarar', 'status-low');
+    else if (econ.milkPrice > 0 && econ.feedCostSharePct <= 55) setBadge('econ-iofc-badge', 'Kârlı', 'status-ok');
+    else setBadge('econ-iofc-badge', 'Dar Marj', 'status-high');
+  }
+
+  // 2. Cost per L milk
+  if (!hasDm || !isLact || econ.actualMilk <= 0) {
+    setTxt('econ-cpm-val', '—');
+    setTxt('econ-cpm-sub', 'Sağmal ve süt > 0 iken hesaplanır');
+    setBadge('econ-cpm-badge', '—', 'status-neutral');
+  } else {
+    setTxt('econ-cpm-val', `${fmt(econ.costPerMilk, 2)} ₺/L`);
+    setTxt('econ-cpm-sub', econ.milkPrice > 0 ? `Süt gelirinin %${fmt(econ.feedCostSharePct, 1)}'i yeme gidiyor` : 'Süt satış fiyatı girin');
+    if (econ.milkPrice <= 0) setBadge('econ-cpm-badge', 'Fiyat 0', 'status-neutral');
+    else if (econ.feedCostSharePct <= 50) setBadge('econ-cpm-badge', 'Çok İyi', 'status-ok');
+    else if (econ.feedCostSharePct <= 65) setBadge('econ-cpm-badge', 'Orta', 'status-high');
+    else setBadge('econ-cpm-badge', 'Yüksek Pay', 'status-low');
+  }
+
+  // 3. Break-even milk
+  if (!hasDm || !isLact || econ.milkPrice <= 0) {
+    setTxt('econ-be-val', '—');
+    setTxt('econ-be-sub', 'Süt fiyatı > 0 iken hesaplanır');
+    setBadge('econ-be-badge', '—', 'status-neutral');
+  } else {
+    setTxt('econ-be-val', `${fmt(econ.breakEvenMilk, 1)} L/gün`);
+    setTxt('econ-be-sub', `Güvenlik marjı: ${econ.safetyMarginMilk >= 0 ? '+' : ''}${fmt(econ.safetyMarginMilk, 1)} L/gün`);
+    if (econ.safetyMarginMilk >= 5) setBadge('econ-be-badge', 'Güvenli', 'status-ok');
+    else if (econ.safetyMarginMilk >= 0) setBadge('econ-be-badge', 'Sınırda', 'status-high');
+    else setBadge('econ-be-badge', 'Başa Baş Altı', 'status-low');
+  }
+
+  // 4. BCS change days
+  if (!hasDm) {
+    setTxt('econ-bcs-val', '—');
+    setTxt('econ-bcs-sub', 'Rasyona yem ekleyin');
+    setBadge('econ-bcs-badge', 'Veri Yok', 'status-neutral');
+  } else if (econ.bcsDirection === 'stable' || !econ.bcsDays) {
+    setTxt('econ-bcs-val', 'Dengeli');
+    setTxt('econ-bcs-sub', `Enerji dengesi: ${econ.nelBalance >= 0 ? '+' : ''}${fmt(econ.nelBalance, 2)} Mcal/gün`);
+    setBadge('econ-bcs-badge', 'Dengede', 'status-ok');
+  } else {
+    setTxt('econ-bcs-val', `${econ.bcsDirection === 'gain' ? '+1' : '−1'} BCS / ${econ.bcsDays} gün`);
+    setTxt('econ-bcs-sub', `Enerji dengesi: ${econ.nelBalance >= 0 ? '+' : ''}${fmt(econ.nelBalance, 2)} Mcal/gün`);
+    if (econ.bcsDays >= 90) setBadge('econ-bcs-badge', 'Dengeli', 'status-ok');
+    else if (econ.bcsDays >= 45) setBadge('econ-bcs-badge', econ.bcsDirection === 'gain' ? 'Hafif Artış' : 'Hafif Kayıp', 'status-high');
+    else setBadge('econ-bcs-badge', econ.bcsDirection === 'loss' ? '⚠ Hızlı Kayıp' : '⚠ Hızlı Yağlanma', 'status-low');
+  }
 }
 
 // Zero-dependency offline HTML5 Canvas Chart engine (HiDPI crisp rendering + interactive hit-testing)
@@ -1308,8 +1388,13 @@ function buildExportData() {
     grpDayCost: sup.cost * heads,
     grpMonthCost: sup.cost * heads * 30,
     costPerDm: sup.dm > 0 ? sup.cost / sup.dm : 0,
-    costPerMilk: (isLact && Number(a.milk) > 0) ? sup.cost / Number(a.milk) : 0
+    costPerMilk: (isLact && Number(a.milk) > 0) ? sup.cost / Number(a.milk) : 0,
+    econ: sup.econ || {}
   };
+
+  const bcsExportText = (!totals.econ.bcsDays || totals.econ.bcsDirection === 'stable')
+    ? 'Dengeli'
+    : `${totals.econ.bcsDirection === 'gain' ? '+1' : '-1'} BCS / ${totals.econ.bcsDays} gün`;
 
   const animalSummary = [
     ['Tip', TYPE_LABELS[a.type] || a.type],
@@ -1319,6 +1404,7 @@ function buildExportData() {
     ['Sağım Günü (DIM) / Gebelik', `${fmt(numOr(a.dim, 0), 0)} gün / ${fmt(numOr(a.preg, 0), 0)} gün`],
     ['Kondisyon Puanı (BCS)', fmt(numOr(a.bcs, 3), 2)],
     ['Süt Verimi (Baz / Hedef)', isLact ? `${fmt(numOr(a.milk, 0), 1)} / ${fmt(req.targetMilk, 1)} kg/gün` : '0 kg/gün (Süt dışı)'],
+    ['Süt Satış Fiyatı', `${fmt(totals.econ.milkPrice ?? 19, 2)} ₺/L`],
     ['Süt İçeriği (Y / P / L)', `%${fmt(numOr(a.fat, br.fat), 1)} / %${fmt(numOr(a.prot, br.prot), 1)} / %${fmt(numOr(a.lac, br.lac), 1)}`],
     ['Grup Büyüklüğü', `${heads} baş`],
     ['Güvenlik Payı (Lead Factor)', `%${fmt(req.leadFactor, 0)}`],
@@ -1326,7 +1412,7 @@ function buildExportData() {
     ['Deri / Otlama', `${COAT_LABELS[a.coatCond] || 'Temiz'}${a.grazing ? ` · Mera (${numOr(a.grazeDist, 0)}m × ${numOr(a.grazeTrips, 0)} tur)` : ' · Ahır içi'}`]
   ];
 
-  return { req, sup, isLact, heads, dateIso, dateTr, feedRows, balanceRows, notes, labRows, totals, animalSummary };
+  return { req, sup, isLact, heads, dateIso, dateTr, feedRows, balanceRows, notes, labRows, totals, bcsExportText, animalSummary };
 }
 
 function buildPrintReport() {
@@ -1400,7 +1486,10 @@ function buildPrintReport() {
         <strong>Kaba / Kesif (% KM):</strong> %${fmt(d.sup.foragePct, 1)} / %${fmt(d.sup.concPct, 1)} &nbsp;|&nbsp;
         <strong>Diyet HP:</strong> %${fmt(d.sup.cpPct, 2)} KM &nbsp;|&nbsp;
         <strong>Enerji Yoğunluğu:</strong> ${fmt(d.sup.nelDensity, 2)} Mcal/kg KM &nbsp;|&nbsp;
-        <strong>₺/kg Süt:</strong> ${d.totals.costPerMilk > 0 ? fmt(d.totals.costPerMilk, 2) + ' ₺' : '—'} &nbsp;|&nbsp;
+        <strong>₺/L Süt:</strong> ${d.totals.costPerMilk > 0 ? fmt(d.totals.costPerMilk, 2) + ' ₺' : '—'} &nbsp;|&nbsp;
+        <strong>IOFC (Elde Kalan):</strong> ${d.isLact && d.totals.econ.actualMilk > 0 ? `${d.totals.econ.iofcHead >= 0 ? '+' : ''}${fmt(d.totals.econ.iofcHead, 2)} ₺/baş/g · Aylık Grup: ${fmt(d.totals.econ.iofcGroupMonth, 0)} ₺` : '—'} &nbsp;|&nbsp;
+        <strong>Başa Baş Süt:</strong> ${d.isLact && d.totals.econ.milkPrice > 0 ? `${fmt(d.totals.econ.breakEvenMilk, 1)} L/gün (Pay: %${fmt(d.totals.econ.feedCostSharePct, 1)})` : '—'} &nbsp;|&nbsp;
+        <strong>BCS Tahmini:</strong> ${esc(d.bcsExportText)} &nbsp;|&nbsp;
         <strong>Toplam Günlük TMR:</strong> ${fmt(d.totals.grpDayKg, 1)} kg/gün &nbsp;|&nbsp;
         <strong>Aylık TMR:</strong> ${fmt(d.totals.grpMonthTon, 2)} ton/30 gün
       </div>
@@ -1542,7 +1631,16 @@ function exportRationCsv() {
   row(csvCell('Günlük Grup Toplam Maliyet'), csvCell(d.totals.grpDayCost, 2), csvCell('TL/gün'));
   row(csvCell('Aylık Grup Toplam Maliyet (30 gün)'), csvCell(d.totals.grpMonthCost, 2), csvCell('TL/ay'));
   row(csvCell('KM Başına Maliyet'), csvCell(d.totals.costPerDm, 2), csvCell('TL/kg KM'));
-  if (d.totals.costPerMilk > 0) row(csvCell('Süt Başına Maliyet'), csvCell(d.totals.costPerMilk, 2), csvCell('TL/kg süt'));
+  if (d.totals.costPerMilk > 0) row(csvCell('Süt Başına Maliyet'), csvCell(d.totals.costPerMilk, 2), csvCell('TL/L süt'));
+  if (d.isLact && d.totals.econ.actualMilk > 0) {
+    row(csvCell('Elde Kalan IOFC (1 Baş/Gün)'), csvCell(d.totals.econ.iofcHead, 2), csvCell('TL/baş/gün'));
+    row(csvCell(`Elde Kalan IOFC (Grup 30 Gün)`), csvCell(d.totals.econ.iofcGroupMonth, 2), csvCell('TL/ay'));
+    if (d.totals.econ.milkPrice > 0) {
+      row(csvCell('Başa Baş Süt Verimi'), csvCell(d.totals.econ.breakEvenMilk, 2), csvCell('L/gün'));
+      row(csvCell('Yem Maliyeti / Süt Geliri Payı'), csvCell(d.totals.econ.feedCostSharePct, 1), csvCell('%'));
+    }
+  }
+  row(csvCell('Kondisyon (BCS) Değişim Tahmini'), csvCell(d.bcsExportText), csvCell('gün/1 BCS'));
   row();
 
   row(csvCell(`3. GRUP GÜNLÜK VE AYLIK (30 GÜN) YEM LİSTESİ (${d.heads} BAŞ)`));
@@ -1626,7 +1724,16 @@ function exportRationExcel() {
     sRow([sCell(`Günlük Grup Maliyeti (${d.heads} baş)`, 'lbl'), sCell(rNum(d.totals.grpDayCost, 2), 'num2'), sCell('TL/gün')]),
     sRow([sCell(`Aylık Grup Maliyeti (30 gün)`, 'lbl'), sCell(rNum(d.totals.grpMonthCost, 2), 'num2'), sCell('TL/ay')]),
     sRow([sCell('KM Başına Maliyet', 'lbl'), sCell(rNum(d.totals.costPerDm, 2), 'num2'), sCell('TL/kg KM')]),
-    ...(d.totals.costPerMilk > 0 ? [sRow([sCell('Süt Başına Maliyet', 'lbl'), sCell(rNum(d.totals.costPerMilk, 2), 'num2'), sCell('TL/kg süt')])] : []),
+    ...(d.totals.costPerMilk > 0 ? [sRow([sCell('Süt Başına Maliyet', 'lbl'), sCell(rNum(d.totals.costPerMilk, 2), 'num2'), sCell('TL/L süt')])] : []),
+    ...(d.isLact && d.totals.econ.actualMilk > 0 ? [
+      sRow([sCell('Elde Kalan IOFC (1 Baş/Gün)', 'lbl'), sCell(rNum(d.totals.econ.iofcHead, 2), 'num2'), sCell('TL/baş/gün')]),
+      sRow([sCell('Elde Kalan IOFC (Grup 30 Gün)', 'lbl'), sCell(rNum(d.totals.econ.iofcGroupMonth, 2), 'num2'), sCell('TL/ay')]),
+      ...(d.totals.econ.milkPrice > 0 ? [
+        sRow([sCell('Başa Baş Süt Verimi', 'lbl'), sCell(rNum(d.totals.econ.breakEvenMilk, 2), 'num2'), sCell('L/gün')]),
+        sRow([sCell('Yem Maliyeti / Süt Geliri Payı', 'lbl'), sCell(rNum(d.totals.econ.feedCostSharePct, 1), 'num1'), sCell('%')])
+      ] : [])
+    ] : []),
+    sRow([sCell('Kondisyon (BCS) Değişim Tahmini', 'lbl'), sCell(d.bcsExportText), sCell('gün/1 BCS')]),
     sRow([]),
     sRow([sCell('Besin Madde Parametresi', 'hdr'), sCell('Birim', 'hdr'), sCell('Gereksinim / Sınır', 'hdr'), sCell('Rasyon Arzı', 'hdr'), sCell('Fark', 'hdr'), sCell('Karşılama (%)', 'hdr'), sCell('Değerlendirme', 'hdr')]),
     ...d.balanceRows.map(r => sRow([
@@ -1882,6 +1989,23 @@ document.querySelectorAll('.grp-preset-btn').forEach(btn => btn.addEventListener
 }));
 document.getElementById('in-lead-factor').addEventListener('change', e => syncLeadFactor(e.target.value));
 document.getElementById('rt-lead-factor').addEventListener('change', e => syncLeadFactor(e.target.value));
+
+const syncMilkPrice = (val) => {
+  const parsed = val === '' ? 0 : parseFloat(val);
+  const mp = Math.min(200, Math.max(0, Number.isFinite(parsed) ? parsed : 0));
+  state.animal.milkPrice = mp;
+  const inMp = document.getElementById('in-milk-price');
+  const sumMp = document.getElementById('sum-milk-price');
+  if (inMp && inMp !== document.activeElement && Number(inMp.value) !== mp) inMp.value = mp;
+  if (sumMp && sumMp !== document.activeElement && Number(sumMp.value) !== mp) sumMp.value = mp;
+  save(); renderResults(true);
+};
+['input', 'change'].forEach(evt => {
+  const inMp = document.getElementById('in-milk-price');
+  const sumMp = document.getElementById('sum-milk-price');
+  if (inMp) inMp.addEventListener(evt, e => syncMilkPrice(e.target.value));
+  if (sumMp) sumMp.addEventListener(evt, e => syncMilkPrice(e.target.value));
+});
 
 document.getElementById('btn-load-defaults').addEventListener('click', () => {
   state.animal = { ...PRESETS.mid20.animal };

@@ -217,6 +217,35 @@ export function calculateRation(animal, items, feeds) {
     : dmiReq;
   const eeMax = isDry ? 5.0 : 6.5;
 
+  // Economics (IOFC, break-even milk, feed cost share) & BCS change projection
+  const milkPrice = Math.max(0, numOr(a.milkPrice, 19));
+  const actualMilk = isLact ? baseMilk : 0;
+  const milkRevenueHead = actualMilk * milkPrice;
+  const iofcHead = milkRevenueHead - cost;
+  const iofcGroupDay = iofcHead * headCount;
+  const iofcGroupMonth = iofcGroupDay * 30;
+  const milkRevenueGroupMonth = milkRevenueHead * headCount * 30;
+  const costPerMilk = (isLact && actualMilk > 0) ? cost / actualMilk : 0;
+  const feedCostSharePct = (isLact && milkRevenueHead > 0) ? (cost / milkRevenueHead) * 100 : 0;
+  const breakEvenMilk = (isLact && milkPrice > 0) ? cost / milkPrice : 0;
+  const safetyMarginMilk = isLact ? actualMilk - breakEvenMilk : 0;
+  const milkToFeedRatio = (isLact && cost > 0) ? milkRevenueHead / cost : 0;
+
+  const nelBalance = nel - nelReq;
+  const bcsUnitMcalGain = 0.137 * bw * 5.60;
+  const bcsUnitMcalLoss = 0.137 * bw * 4.92;
+  let bcsDirection = 'stable';
+  let bcsDays = null;
+  if (dm > 0.01 && Math.abs(nelBalance) >= 0.15) {
+    if (nelBalance > 0) {
+      bcsDirection = 'gain';
+      bcsDays = Math.max(1, Math.round(bcsUnitMcalGain / nelBalance));
+    } else {
+      bcsDirection = 'loss';
+      bcsDays = Math.max(1, Math.round(bcsUnitMcalLoss / Math.abs(nelBalance)));
+    }
+  }
+
   return {
     req: {
       dmiReq, dmiFill, nelReq, cpReq, rdpReq, mpReq, caReq, pReq,
@@ -264,7 +293,24 @@ export function calculateRation(animal, items, feeds) {
       clPct: (clKg / safeDm) * 100,
       sPct: (sKg / safeDm) * 100,
       dcad: dm > 0 ? (435 * ((naKg / safeDm) * 100) + 256 * ((kKg / safeDm) * 100) - 282 * ((clKg / safeDm) * 100) - 624 * ((sKg / safeDm) * 100)) : 0,
-      milkFromNel, milkFromMp
+      milkFromNel, milkFromMp,
+      econ: {
+        milkPrice,
+        actualMilk,
+        milkRevenueHead,
+        milkRevenueGroupMonth,
+        iofcHead,
+        iofcGroupDay,
+        iofcGroupMonth,
+        costPerMilk,
+        feedCostSharePct,
+        breakEvenMilk,
+        safetyMarginMilk,
+        milkToFeedRatio,
+        nelBalance,
+        bcsDays,
+        bcsDirection
+      }
     }
   };
 }
