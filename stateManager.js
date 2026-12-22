@@ -645,7 +645,10 @@ export function compareScenarios() {
       milkFromMp: resB.sup.milkFromMp - resA.sup.milkFromMp,
       cost: resB.sup.cost - resA.sup.cost,
       groupDailyCost: groupDailyB - groupDailyA,
-      groupMonthlyCost: (groupDailyB - groupDailyA) * 30
+      groupMonthlyCost: (groupDailyB - groupDailyA) * 30,
+      iofcHead: (resB.sup.econ?.iofcHead || 0) - (resA.sup.econ?.iofcHead || 0),
+      iofcGroupMonth: (resB.sup.econ?.iofcGroupMonth || 0) - (resA.sup.econ?.iofcGroupMonth || 0),
+      costPerMilk: (resB.sup.econ?.costPerMilk || 0) - (resA.sup.econ?.costPerMilk || 0)
     }
   };
 }

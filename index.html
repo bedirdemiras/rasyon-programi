@@ -533,7 +533,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .rt-feed, .rt-kg, .rt-price, .rt-freight {
+    .rt-feed, .rt-kg, .rt-dm, .rt-price, .rt-freight {
       min-height: 36px;
       padding: 0.4375rem 0.625rem;
       font-size: 0.8125rem;
@@ -543,8 +543,10 @@
     }
     .rt-feed { min-width: 220px; width: 100%; font-weight: 600; color: var(--ink); }
     .rt-kg { width: 5.5rem; text-align: right; font-weight: 700; color: #065f46; font-variant-numeric: tabular-nums; }
+    .rt-dm { width: 5.25rem; text-align: right; font-weight: 600; color: #334155; background: #f8fafc; font-variant-numeric: tabular-nums; }
     .rt-price { width: 5.5rem; text-align: right; font-weight: 600; color: var(--ink); background: #f8faf9; font-variant-numeric: tabular-nums; }
     .rt-freight { width: 5rem; text-align: right; font-weight: 600; color: #047857; background: #f0fdf7; border-color: rgba(16, 185, 129, 0.45); font-variant-numeric: tabular-nums; }
+    .rt-row-inactive { opacity: 0.52; background-color: #f8fafc; }
 
     .rt-del {
       display: inline-flex;
@@ -1628,11 +1630,12 @@
           <table class="rt-table w-full text-xs tabular-nums">
             <thead>
               <tr class="text-left">
+                <th class="py-3 px-2 text-center no-print" title="Yemi silmeden geçici olarak hesaptan çıkar veya dahil et">Aktif</th>
                 <th class="py-3 px-2.5">Sınıf</th>
                 <th class="py-3 px-2.5 min-w-[230px]">Yem Maddesi</th>
                 <th class="py-3 px-2.5 text-right">HB (kg/baş)</th>
                 <th class="py-3 px-2.5 text-right text-[#065f46]">Grup TMR (kg)</th>
-                <th class="py-3 px-2.5 text-right">KM (kg)</th>
+                <th class="py-3 px-2.5 text-right">KM (kg/baş)</th>
                 <th class="py-3 px-2.5 text-right">Pay (% KM)</th>
                 <th class="py-3 px-2.5 text-right">Birim Fiyat (₺/kg)</th>
                 <th class="py-3 px-2.5 text-right text-[#047857]">Nakliye (₺/kg)</th>
@@ -1643,7 +1646,7 @@
             <tbody id="ration-tbody"></tbody>
             <tfoot>
               <tr>
-                <td colspan="2" class="py-3 px-3">Toplam Rasyon (1 Baş)</td>
+                <td colspan="3" class="py-3 px-3">Toplam Rasyon (1 Baş)</td>
                 <td id="foot-asfed" class="py-3 px-2.5 text-right tabular-nums">0,00</td>
                 <td id="foot-tmr" class="py-3 px-2.5 text-right tabular-nums text-[#6ee7b7]">0,00</td>
                 <td id="foot-dm" class="py-3 px-2.5 text-right tabular-nums">0,00</td>
@@ -1677,6 +1680,53 @@
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">Aylık Tahmini Maliyet (30 Gün)</p>
             <p id="grp-cost-month" class="text-lg font-extrabold text-[#065f46] mt-0.5">0,00 ₺</p>
           </div>
+        </div>
+      </section>
+
+      <!-- Scenario A / B Snapshot & Comparison Panel -->
+      <section id="scenario-ab-panel" class="academic-card p-4 sm:p-5 space-y-3.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h3 class="font-serif-academic text-sm sm:text-base font-bold text-[#0f172a]">Senaryo A / B Karşılaştırma (Anlık Görüntü)</h3>
+            <p class="text-[11px] text-slate-500">Mevcut rasyonu A olarak kaydedin, değişiklik yapıp B olarak kaydedin; maliyet, IOFC ve besin farkını yan yana görün.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#0f172a]">Senaryo A</span>
+              <span id="sc-a-meta" class="text-[11px] text-slate-500">Henüz kaydedilmedi</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-save-sc-a" type="button" class="px-3 py-1.5 rounded-md bg-[#065f46] hover:bg-[#0f172a] text-white font-bold transition">Mevcut Rasyonu A Kaydet</button>
+              <button id="btn-load-sc-a" type="button" class="hidden px-2.5 py-1.5 rounded-md bg-white hover:bg-[#ecfdf5] text-[#065f46] border border-[#10b981]/50 font-semibold transition">Yükle</button>
+              <button id="btn-clear-sc-a" type="button" class="hidden px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold transition">Sil</button>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-[#f8fafc] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#0f172a]">Senaryo B</span>
+              <span id="sc-b-meta" class="text-[11px] text-slate-500">Henüz kaydedilmedi</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-save-sc-b" type="button" class="px-3 py-1.5 rounded-md bg-[#059669] hover:bg-[#0f172a] text-white font-bold transition">Mevcut Rasyonu B Kaydet</button>
+              <button id="btn-load-sc-b" type="button" class="hidden px-2.5 py-1.5 rounded-md bg-white hover:bg-[#ecfdf5] text-[#065f46] border border-[#10b981]/50 font-semibold transition">Yükle</button>
+              <button id="btn-clear-sc-b" type="button" class="hidden px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold transition">Sil</button>
+            </div>
+          </div>
+        </div>
+        <div id="sc-compare-wrap" class="hidden rt-table-wrap">
+          <table class="rt-table w-full text-xs tabular-nums">
+            <thead>
+              <tr class="text-left">
+                <th class="py-2.5 px-2.5">Parametre</th>
+                <th class="py-2.5 px-2.5 text-right">Senaryo A</th>
+                <th class="py-2.5 px-2.5 text-right">Senaryo B</th>
+                <th class="py-2.5 px-2.5 text-right">Fark (B − A)</th>
+              </tr>
+            </thead>
+            <tbody id="sc-compare-tbody"></tbody>
+          </table>
         </div>
       </section>
       <div class="flex items-center justify-between gap-2 no-print">

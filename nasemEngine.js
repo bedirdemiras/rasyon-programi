@@ -143,6 +143,7 @@ export function calculateRation(animal, items, feeds) {
   let asFed = 0, dm = 0, forageDm = 0, concDm = 0, minDm = 0, cost = 0, feedCost = 0, freightCost = 0;
   let nel = 0, cp = 0, rdp = 0, ndfKg = 0, forageNdfKg = 0, forageRdNdfKg = 0, adfKg = 0, nfcKg = 0, rdNdfKg = 0, rdStarchKg = 0, eeKg = 0, ca = 0, p = 0, naKg = 0, kKg = 0, mgKg = 0, clKg = 0, sKg = 0;
   for (const it of rationItems) {
+    if (it.active === false) continue;
     const f = resolveFeed(it.feedId);
     const kg = Math.max(0, Number(it.kg) || 0);
     const fDm = kg * ((Number(f.dm) || 0) / 100);
@@ -417,7 +418,7 @@ export function buildBalanceRows(req, sup, animalType) {
 export function getBalanceSuggestions(req, sup, animalType, items) {
   const isDryNow = animalType === 'dry';
   const rationItems = Array.isArray(items) ? items : [];
-  const hasFeed = (id) => rationItems.some(x => x.feedId === id);
+  const hasFeed = (id) => rationItems.some(x => x.active !== false && x.feedId === id);
   const suggestions = [];
 
   if (!isDryNow && sup.dcad < 200 && !hasFeed('soda') && !hasFeed('k2co3')) {
@@ -470,6 +471,7 @@ export function getBalanceSuggestions(req, sup, animalType, items) {
 export function getMetricAdvice(metricKey, req, sup, animalType, items, feeds) {
   const resolveFeed = buildFeedLookup(feeds);
   const rationRows = (Array.isArray(items) ? items : [])
+    .filter(it => it && it.active !== false)
     .map(it => ({ kg: Math.max(0, Number(it.kg) || 0), f: resolveFeed(it.feedId) }))
     .filter(x => x.f && x.f.id);
 
@@ -703,8 +705,8 @@ export function autoBalanceRation({ animal, items, feeds }) {
   const runCalc = () => calculateRation(animal, workItems, feeds);
 
   const movable = workItems
-    .map((it, idx) => ({ idx, f: resolveFeed(it.feedId) }))
-    .filter(x => x.f && x.f.cat !== 'mineral');
+    .map((it, idx) => ({ idx, it, f: resolveFeed(it.feedId) }))
+    .filter(x => x.it.active !== false && x.f && x.f.cat !== 'mineral');
 
   if (movable.length < 2) {
     return { ok: false, reason: 'insufficient_feeds', items: workItems };
@@ -720,8 +722,8 @@ export function autoBalanceRation({ animal, items, feeds }) {
     salt: { min: 0.03, max: +(0.12 * bwScale).toFixed(2) }
   };
   const tunableMin = workItems
-    .map((it, idx) => ({ idx, f: resolveFeed(it.feedId), bounds: TUNABLE_MINERALS[it.feedId] }))
-    .filter(x => x.f && x.bounds);
+    .map((it, idx) => ({ idx, it, f: resolveFeed(it.feedId), bounds: TUNABLE_MINERALS[it.feedId] }))
+    .filter(x => x.it.active !== false && x.f && x.bounds);
 
   const maxFor = (f) => {
     if (f.id === 'urea' || f.id === 'slow_urea') return Math.floor((runCalc().req.dmiReq * 0.005) / Math.max(0.5, (Number(f.dm) || 99) / 100) * 1000) / 1000;
@@ -744,8 +746,8 @@ export function autoBalanceRation({ animal, items, feeds }) {
     const fNdfDef = Math.max(0, (req.forageNdfMin - sup.forageNdfPct) / Math.max(1, req.forageNdfMin));
     const ndfDef = Math.max(0, (req.ndfMin - sup.ndfPct) / Math.max(1, req.ndfMin));
     const nfcExc = Math.max(0, (sup.nfcPct - req.nfcMax) / Math.max(1, req.nfcMax));
-    const totalNpn = workItems.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
-    const totalFat = workItems.filter(x => x.feedId === 'veg_oil' || x.feedId === 'bypass_fat').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+    const totalNpn = workItems.filter(x => x.active !== false && (x.feedId === 'urea' || x.feedId === 'slow_urea')).reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+    const totalFat = workItems.filter(x => x.active !== false && (x.feedId === 'veg_oil' || x.feedId === 'bypass_fat')).reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
     const isDryNow = animal.type === 'dry';
     const eeMax = isDryNow ? 5.0 : 6.5;
     const caDef = Math.max(0, (req.caReq - sup.ca) / Math.max(1, req.caReq));
@@ -843,7 +845,7 @@ export function autoBalanceRation({ animal, items, feeds }) {
   }
 
   // Hard combined urea + SRU dry-matter cap (<= 0.5% DMI)
-  const npnItems = workItems.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea');
+  const npnItems = workItems.filter(x => x.active !== false && (x.feedId === 'urea' || x.feedId === 'slow_urea'));
   if (npnItems.length > 0) {
     const maxNpnDm = runCalc().req.dmiReq * 0.005;
     const curNpnDm = npnItems.reduce((s, x) => s + Math.max(0, Number(x.kg) || 0) * ((Number(resolveFeed(x.feedId).dm) || 99) / 100), 0);
@@ -861,7 +863,7 @@ export function autoBalanceRation({ animal, items, feeds }) {
   const pPctReq = (sup.p / Math.max(1, req.pReq)) * 100;
   const eeMax = isDryNow ? 5.0 : 6.5;
   const dcadOut = isDryNow ? (sup.dcad <= -250 || sup.dcad > 100) : (sup.dcad < 200 || sup.dcad > 450);
-  const hasAnionicSalt = workItems.some(x => x.feedId === 'anionic_salt' && (Number(x.kg) || 0) > 0);
+  const hasAnionicSalt = workItems.some(x => x.active !== false && x.feedId === 'anionic_salt' && (Number(x.kg) || 0) > 0);
   const partial = (
     nelPct < 90 || nelPct > 110 ||
     mpPct < 90 || mpPct > 110 ||

@@ -44,7 +44,11 @@ import {
   getHerdCostSummary,
   applyRetailMargin,
   applyPriceMap,
-  tryAutoFetchPrices
+  tryAutoFetchPrices,
+  deepClone,
+  saveScenario,
+  clearScenario,
+  compareScenarios
 } from './stateManager.js';
 
 const calc = () => calculateRation(state.animal, state.items, state.feeds);
@@ -237,16 +241,24 @@ function renderAnimalInputs() {
 
 function renderRationTable(totalDm) {
   const tbody = document.getElementById('ration-tbody');
+  const heads = Math.max(1, Math.round(Number(state.animal.headCount) || 1));
   tbody.innerHTML = state.items.map(it => {
     const f = getFeed(it.feedId);
-    const kg = Number(it.kg) || 0;
-    const rowDm = kg * ((Number(f.dm) || 0) / 100);
-    const share = totalDm > 0 ? (rowDm / totalDm) * 100 : 0;
-    const rowCost = kg * ((Number(f.price) || 0) + (Number(f.freight) || 0));
+    const kg = Math.max(0, Number(it.kg) || 0);
+    const isActive = it.active !== false;
+    const dmFrac = Math.max(0.01, (Number(f.dm) || 100) / 100);
+    const rowDm = kg * dmFrac;
+    const effKg = isActive ? kg : 0;
+    const effDm = isActive ? rowDm : 0;
+    const share = totalDm > 0 ? (effDm / totalDm) * 100 : 0;
+    const rowCost = effKg * ((Number(f.price) || 0) + (Number(f.freight) || 0));
     const tag = feedTag(f);
     const labEdited = isLabEdited(f.id);
     return `
-      <tr>
+      <tr class="${isActive ? '' : 'rt-row-inactive'}" data-row-id="${esc(it.id)}">
+        <td class="text-center no-print">
+          <input type="checkbox" class="rt-active rounded accent-[#059669] w-4 h-4 cursor-pointer" data-id="${esc(it.id)}" ${isActive ? 'checked' : ''} aria-label="${esc(f.name)} aktif" title="Hesaba dahil et / devre dışı bırak" />
+        </td>
         <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${tag.cls}">${tag.txt}</span></td>
         <td>
           <div class="flex items-center gap-1.5">
@@ -259,15 +271,17 @@ function renderRationTable(totalDm) {
         <td class="text-right tabular-nums">
           <input type="number" step="${Number.isFinite(Number(f.step)) && Number(f.step) > 0 ? Number(f.step) : 0.5}" min="0" class="rt-kg tabular-nums" data-id="${esc(it.id)}" value="${kg}" />
         </td>
-        <td class="text-right font-bold text-[#065f46] bg-[#f8fafc] tabular-nums" data-tmr="${esc(it.id)}">${fmt(kg * Math.max(1, Math.round(Number(state.animal.headCount) || 1)), 1)}</td>
-        <td class="text-right text-slate-700 tabular-nums" data-dm="${esc(it.id)}">${fmt(rowDm, 2)}</td>
+        <td class="text-right font-bold text-[#065f46] bg-[#f8fafc] tabular-nums" data-tmr="${esc(it.id)}">${fmt(effKg * heads, 1)}</td>
+        <td class="text-right tabular-nums">
+          <input type="number" step="0.1" min="0" class="rt-dm tabular-nums" data-id="${esc(it.id)}" value="${Number(rowDm.toFixed(2))}" title="Kuru madde (kg) girildiğinde HB miktarı otomatik hesaplanır" />
+        </td>
         <td class="text-right text-slate-500 tabular-nums" data-share="${esc(it.id)}">%${fmt(share, 1)}</td>
         <td class="text-right tabular-nums">
           <input type="number" step="0.1" min="0" class="rt-price tabular-nums" data-id="${esc(it.id)}" value="${Number(f.price)}" />
         </td>
         <td class="text-right tabular-nums">
           <input type="number" step="0.05" min="0" class="rt-freight tabular-nums" data-id="${esc(it.id)}" value="${Number(f.freight) || 0}" />
-          <div class="text-[9px] text-[#047857]/80 font-semibold tabular-nums leading-tight mt-0.5 ${(Number(f.freight) || 0) > 0 ? '' : 'hidden'}" data-freight-dm="${esc(it.id)}">KM: ${fmt((Number(f.freight) || 0) / Math.max(0.05, (Number(f.dm) || 100) / 100), 2)} ₺</div>
+          <div class="text-[9px] text-[#047857]/80 font-semibold tabular-nums leading-tight mt-0.5 ${(Number(f.freight) || 0) > 0 ? '' : 'hidden'}" data-freight-dm="${esc(it.id)}">KM: ${fmt((Number(f.freight) || 0) / dmFrac, 2)} ₺</div>
         </td>
         <td class="text-right font-bold text-[#0f172a] tabular-nums" data-cost="${esc(it.id)}">${fmt(rowCost, 2)} ₺</td>
         <td class="text-center no-print whitespace-nowrap">
@@ -281,13 +295,41 @@ function renderRationTable(totalDm) {
     `;
   }).join('');
 
+  tbody.querySelectorAll('.rt-active').forEach(el => el.addEventListener('change', e => {
+    const it = state.items.find(x => x.id === e.target.dataset.id);
+    if (it) {
+      it.active = e.target.checked;
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.toggle('rt-row-inactive', !it.active);
+      save(); renderResults(true);
+    }
+  }));
   tbody.querySelectorAll('.rt-feed').forEach(el => el.addEventListener('change', e => {
     const it = state.items.find(x => x.id === e.target.dataset.id);
     if (it) { it.feedId = e.target.value; updateAll(); }
   }));
   tbody.querySelectorAll('.rt-kg').forEach(el => el.addEventListener('input', e => {
     const it = state.items.find(x => x.id === e.target.dataset.id);
-    if (it) { it.kg = Math.max(0, parseFloat(e.target.value) || 0); save(); renderResults(true); }
+    if (it) {
+      it.kg = Math.max(0, parseFloat(e.target.value) || 0);
+      const f = getFeed(it.feedId);
+      const dmFrac = Math.max(0.01, (Number(f.dm) || 100) / 100);
+      const dmInp = Array.from(tbody.querySelectorAll('.rt-dm')).find(x => x.dataset.id === String(it.id));
+      if (dmInp && dmInp !== document.activeElement) dmInp.value = Number((it.kg * dmFrac).toFixed(2));
+      save(); renderResults(true);
+    }
+  }));
+  tbody.querySelectorAll('.rt-dm').forEach(el => el.addEventListener('input', e => {
+    const it = state.items.find(x => x.id === e.target.dataset.id);
+    if (it) {
+      const f = getFeed(it.feedId);
+      const dmFrac = Math.max(0.01, (Number(f.dm) || 100) / 100);
+      const dmVal = Math.max(0, parseFloat(e.target.value) || 0);
+      it.kg = Math.round((dmVal / dmFrac) * 100) / 100;
+      const kgInp = Array.from(tbody.querySelectorAll('.rt-kg')).find(x => x.dataset.id === String(it.id));
+      if (kgInp && kgInp !== document.activeElement) kgInp.value = it.kg;
+      save(); renderResults(true);
+    }
   }));
   tbody.querySelectorAll('.rt-price').forEach(el => el.addEventListener('input', e => {
     const it = state.items.find(x => x.id === e.target.dataset.id);
@@ -440,8 +482,8 @@ function getAnalyticalNotes(req, sup, isLact) {
   if (sup.nfcPct > req.nfcMax) notes.push(`NFC oranı (%${fmt(sup.nfcPct, 1)}) üst sınırı (%${req.nfcMax}) aşmaktadır; rumen tamponlayıcı (NaHCO₃) ve yapısal lif kontrol edilmelidir.`);
   if (sup.caPRatio < 1.2) notes.push(`Ca/P oranı (${fmt(sup.caPRatio, 2)}) önerilen minimum düzeyin (1,20) altındadır.`);
   const bwScale = Math.max(0.5, (numOr(state.animal.bw, 650)) / 650);
-  const totalNpnKg = state.items.filter(x => x.feedId === 'urea' || x.feedId === 'slow_urea' || x.feedId === 'anionic_salt').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
-  const totalFatKg = state.items.filter(x => x.feedId === 'veg_oil' || x.feedId === 'bypass_fat').reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+  const totalNpnKg = state.items.filter(x => x.active !== false && (x.feedId === 'urea' || x.feedId === 'slow_urea' || x.feedId === 'anionic_salt')).reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
+  const totalFatKg = state.items.filter(x => x.active !== false && (x.feedId === 'veg_oil' || x.feedId === 'bypass_fat')).reduce((s, x) => s + Math.max(0, Number(x.kg) || 0), 0);
   const npnSafeCap = req.dmiReq * 0.005;
   if (totalNpnKg > npnSafeCap + 0.001) notes.push(`Yüksek üre/NPN (${fmt(totalNpnKg, 2)} kg/gün): güvenli üst sınır DMI'nin %0,5'i (${fmt(npnSafeCap, 3)} kg/gün); amonyak toksisitesi riskine dikkat edin.`);
   if (totalFatKg > 0.50 * bwScale + 0.01) notes.push(`Yüksek ek yağ (${fmt(totalFatKg, 2)} kg/gün): toplam ek yağ ~${fmt(0.50 * bwScale, 2)} kg/gün üzerine çıktığında rumen lif sindirimi düşebilir.`);
@@ -625,27 +667,35 @@ function renderResults(updateCellsOnly = false) {
   if (updateCellsOnly) {
     state.items.forEach(it => {
       const f = getFeed(it.feedId);
-      const kg = Number(it.kg) || 0;
-      const rowDm = kg * ((Number(f.dm) || 0) / 100);
+      const kg = Math.max(0, Number(it.kg) || 0);
+      const isActive = it.active !== false;
+      const dmFrac = Math.max(0.01, (Number(f.dm) || 100) / 100);
+      const rowDm = kg * dmFrac;
+      const effKg = isActive ? kg : 0;
+      const effDm = isActive ? rowDm : 0;
       const sid = String(it.id);
       const tmrEl = Array.from(document.querySelectorAll('[data-tmr]')).find(el => el.dataset.tmr === sid);
-      const dmEl = Array.from(document.querySelectorAll('[data-dm]')).find(el => el.dataset.dm === sid);
       const shEl = Array.from(document.querySelectorAll('[data-share]')).find(el => el.dataset.share === sid);
       const coEl = Array.from(document.querySelectorAll('[data-cost]')).find(el => el.dataset.cost === sid);
-      if (tmrEl) tmrEl.textContent = fmt(kg * heads, 1);
-      if (dmEl) dmEl.textContent = fmt(rowDm, 2);
-      if (shEl) shEl.textContent = '%' + fmt(sup.dm > 0 ? (rowDm / sup.dm) * 100 : 0, 1);
-      if (coEl) coEl.textContent = fmt(kg * ((Number(f.price) || 0) + (Number(f.freight) || 0)), 2) + ' ₺';
-      Array.from(document.querySelectorAll('.rt-price')).filter(el => el.dataset.id === String(it.id)).forEach(inp => {
+      if (tmrEl) tmrEl.textContent = fmt(effKg * heads, 1);
+      if (shEl) shEl.textContent = '%' + fmt(sup.dm > 0 ? (effDm / sup.dm) * 100 : 0, 1);
+      if (coEl) coEl.textContent = fmt(effKg * ((Number(f.price) || 0) + (Number(f.freight) || 0)), 2) + ' ₺';
+      Array.from(document.querySelectorAll('.rt-kg')).filter(el => el.dataset.id === sid).forEach(inp => {
+        if (inp !== document.activeElement && Math.abs(Number(inp.value) - kg) > 1e-6) inp.value = kg;
+      });
+      Array.from(document.querySelectorAll('.rt-dm')).filter(el => el.dataset.id === sid).forEach(inp => {
+        const roundedDm = Number(rowDm.toFixed(2));
+        if (inp !== document.activeElement && Math.abs(Number(inp.value) - roundedDm) > 1e-6) inp.value = roundedDm;
+      });
+      Array.from(document.querySelectorAll('.rt-price')).filter(el => el.dataset.id === sid).forEach(inp => {
         if (inp !== document.activeElement && Number(inp.value) !== Number(f.price)) inp.value = Number(f.price);
       });
-      Array.from(document.querySelectorAll('.rt-freight')).filter(el => el.dataset.id === String(it.id)).forEach(inp => {
+      Array.from(document.querySelectorAll('.rt-freight')).filter(el => el.dataset.id === sid).forEach(inp => {
         if (inp !== document.activeElement && Number(inp.value) !== (Number(f.freight) || 0)) inp.value = Number(f.freight) || 0;
       });
       const fdEl = Array.from(document.querySelectorAll('[data-freight-dm]')).find(el => el.dataset.freightDm === sid);
       if (fdEl) {
         const fr = Number(f.freight) || 0;
-        const dmFrac = Math.max(0.05, (Number(f.dm) || 100) / 100);
         fdEl.classList.toggle('hidden', fr <= 0);
         fdEl.textContent = `KM: ${fmt(fr / dmFrac, 2)} ₺`;
       }
@@ -693,7 +743,71 @@ function renderResults(updateCellsOnly = false) {
   renderEnvAgeImpact(req);
   renderAnimalAdvisory();
   renderEconBcsPanel(req, sup, heads, isLact);
+  renderScenarioPanel();
   updateCharts(req, sup);
+}
+
+function renderScenarioPanel() {
+  const scA = state.scenarios && state.scenarios.A;
+  const scB = state.scenarios && state.scenarios.B;
+  const formatSlotMeta = (sc) => {
+    if (!sc) return 'Henüz kaydedilmedi';
+    const r = calculateRation(sc.animal, sc.items, state.feeds);
+    const t = sc.savedAt ? new Date(sc.savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const h = Math.max(1, Math.round(Number(sc.animal.headCount) || 1));
+    return `${h} baş · ${fmt(r.sup.cost, 2)} ₺/baş${t ? ' · ' + t : ''}`;
+  };
+
+  for (const [slot, sc] of [['a', scA], ['b', scB]]) {
+    const metaEl = document.getElementById(`sc-${slot}-meta`);
+    const loadBtn = document.getElementById(`btn-load-sc-${slot}`);
+    const clearBtn = document.getElementById(`btn-clear-sc-${slot}`);
+    if (metaEl) metaEl.textContent = formatSlotMeta(sc);
+    if (loadBtn) loadBtn.classList.toggle('hidden', !sc);
+    if (clearBtn) clearBtn.classList.toggle('hidden', !sc);
+  }
+
+  const wrap = document.getElementById('sc-compare-wrap');
+  const tbody = document.getElementById('sc-compare-tbody');
+  if (!wrap || !tbody) return;
+  const cmp = compareScenarios();
+  if (!cmp) {
+    wrap.classList.add('hidden');
+    tbody.innerHTML = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
+
+  const diffBadge = (val, dec, unit, goodDir = 'neutral') => {
+    const sign = val > 0 ? '+' : '';
+    let cls = 'text-slate-600';
+    if (Math.abs(val) > 1e-6) {
+      if (goodDir === 'up') cls = val > 0 ? 'text-[#047857] font-bold' : 'text-rose-700 font-bold';
+      else if (goodDir === 'down') cls = val < 0 ? 'text-[#047857] font-bold' : 'text-rose-700 font-bold';
+      else cls = 'text-[#0f172a] font-semibold';
+    }
+    return `<span class="${cls}">${sign}${fmt(val, dec)}${unit ? ' ' + unit : ''}</span>`;
+  };
+
+  const rows = [
+    ['Kuru Madde Tüketimi (DMI)', `${fmt(cmp.a.sup.dm, 2)} kg`, `${fmt(cmp.b.sup.dm, 2)} kg`, diffBadge(cmp.diff.dm, 2, 'kg')],
+    ['Net Enerji (NEl)', `${fmt(cmp.a.sup.nel, 2)} Mcal`, `${fmt(cmp.b.sup.nel, 2)} Mcal`, diffBadge(cmp.diff.nel, 2, 'Mcal')],
+    ['Metabolize Protein (MP)', `${fmt(cmp.a.sup.mp, 0)} g`, `${fmt(cmp.b.sup.mp, 0)} g`, diffBadge(cmp.diff.mp, 0, 'g')],
+    ['Desteklenen Süt (NEl)', `${fmt(cmp.a.sup.milkFromNel, 1)} kg`, `${fmt(cmp.b.sup.milkFromNel, 1)} kg`, diffBadge(cmp.diff.milkFromNel, 1, 'kg', 'up')],
+    ['Ham Yağ (EE % KM)', `%${fmt(cmp.a.sup.eePct, 2)}`, `%${fmt(cmp.b.sup.eePct, 2)}`, diffBadge(cmp.diff.eePct, 2, '%')],
+    ['DCAD', `${cmp.a.sup.dcad >= 0 ? '+' : ''}${fmt(cmp.a.sup.dcad, 0)} mEq`, `${cmp.b.sup.dcad >= 0 ? '+' : ''}${fmt(cmp.b.sup.dcad, 0)} mEq`, diffBadge(cmp.diff.dcad, 0, 'mEq')],
+    ['1 Baş Günlük Maliyet', `${fmt(cmp.a.sup.cost, 2)} ₺`, `${fmt(cmp.b.sup.cost, 2)} ₺`, diffBadge(cmp.diff.cost, 2, '₺', 'down')],
+    ['Elde Kalan (IOFC / baş / gün)', `${cmp.a.sup.econ.iofcHead >= 0 ? '+' : ''}${fmt(cmp.a.sup.econ.iofcHead, 2)} ₺`, `${cmp.b.sup.econ.iofcHead >= 0 ? '+' : ''}${fmt(cmp.b.sup.econ.iofcHead, 2)} ₺`, diffBadge(cmp.diff.iofcHead, 2, '₺', 'up')],
+    ['Aylık Grup Maliyeti (30 Gün)', `${fmt(cmp.a.groupMonthlyCost, 0)} ₺`, `${fmt(cmp.b.groupMonthlyCost, 0)} ₺`, diffBadge(cmp.diff.groupMonthlyCost, 0, '₺', 'down')]
+  ];
+  tbody.innerHTML = rows.map(([lbl, aVal, bVal, dHtml]) => `
+    <tr>
+      <td class="py-2 px-2.5 font-medium text-slate-800">${lbl}</td>
+      <td class="py-2 px-2.5 text-right text-slate-600 tabular-nums">${aVal}</td>
+      <td class="py-2 px-2.5 text-right font-semibold text-[#0f172a] tabular-nums">${bVal}</td>
+      <td class="py-2 px-2.5 text-right tabular-nums">${dHtml}</td>
+    </tr>
+  `).join('');
 }
 
 function renderEconBcsPanel(req, sup, heads, isLact) {
@@ -1312,7 +1426,7 @@ function buildExportData() {
   const dateIso = now.toISOString().slice(0, 10);
   const dateTr = now.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
 
-  const feedRows = state.items.map(it => {
+  const feedRows = state.items.filter(it => it.active !== false).map(it => {
     const f = getFeed(it.feedId);
     const kg = Math.max(0, Number(it.kg) || 0);
     const dmPct = Number(f.dm) || 0;
@@ -2005,6 +2119,31 @@ const syncMilkPrice = (val) => {
   const sumMp = document.getElementById('sum-milk-price');
   if (inMp) inMp.addEventListener(evt, e => syncMilkPrice(e.target.value));
   if (sumMp) sumMp.addEventListener(evt, e => syncMilkPrice(e.target.value));
+});
+
+['A', 'B'].forEach(slot => {
+  const lo = slot.toLowerCase();
+  const btnSave = document.getElementById(`btn-save-sc-${lo}`);
+  const btnLoad = document.getElementById(`btn-load-sc-${lo}`);
+  const btnClear = document.getElementById(`btn-clear-sc-${lo}`);
+  if (btnSave) btnSave.addEventListener('click', () => {
+    saveScenario(slot, `Senaryo ${slot}`);
+    renderScenarioPanel();
+    toast(`Mevcut rasyon Senaryo ${slot} olarak kaydedildi.`);
+  });
+  if (btnLoad) btnLoad.addEventListener('click', () => {
+    const sc = state.scenarios && state.scenarios[slot];
+    if (!sc) return;
+    state.animal = { ...PRESETS.mid20.animal, ...deepClone(sc.animal) };
+    state.items = deepClone(sc.items).map(it => ({ ...it, id: it.id || makeId() }));
+    updateAll();
+    toast(`Senaryo ${slot} yüklendi.`);
+  });
+  if (btnClear) btnClear.addEventListener('click', () => {
+    clearScenario(slot);
+    renderScenarioPanel();
+    toast(`Senaryo ${slot} temizlendi.`);
+  });
 });
 
 document.getElementById('btn-load-defaults').addEventListener('click', () => {
