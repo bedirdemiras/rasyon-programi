@@ -16,7 +16,7 @@
       height: 100%;
       overflow: hidden;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background-color: #d9e6dc;
+      background: radial-gradient(circle at 50% 42%, #fafcfa 0%, #eff3f0 68%, #e4ebe6 100%);
       color: #0f172a;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -33,57 +33,46 @@
       touch-action: manipulation;
     }
 
-    #cow-fallback,
     #cow-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-    }
-
-    #cow-fallback {
-      object-fit: cover;
-      object-position: 50% 47%;
-      transform: scale(1.06);
-      transform-origin: 50% 47%;
-    }
-
-    #cow-canvas {
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.45s ease;
     }
 
     #cow-canvas.is-ready {
       opacity: 1;
     }
 
-    /* Edge-only scrims keep top bar and bottom dock crisp without dimming the cow */
-    .scrim-top,
-    .scrim-bottom {
+    .cow-loader {
       position: fixed;
-      left: 0;
-      right: 0;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.16);
+      transition: opacity 0.3s ease;
       pointer-events: none;
-      z-index: 5;
     }
 
-    .scrim-top {
-      top: 0;
-      height: 112px;
-      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.24), rgba(15, 23, 42, 0));
-    }
-
-    .scrim-bottom {
-      bottom: 0;
-      height: 150px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.14) 55%, rgba(15, 23, 42, 0));
+    .cow-loader.is-hidden {
+      opacity: 0;
     }
 
     /* Floating minimal top bar */
     .top-bar {
       position: fixed;
-      top: max(0.85rem, env(safe-area-inset-top));
+      top: max(0.9rem, env(safe-area-inset-top));
       left: max(1rem, env(safe-area-inset-left));
       right: max(1rem, env(safe-area-inset-right));
       z-index: 10;
@@ -103,13 +92,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      padding: 0.48rem 0.85rem;
+      padding: 0.48rem 0.9rem;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 6px 22px -10px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 22px -12px rgba(15, 23, 42, 0.2);
       max-width: calc(100vw - 175px);
     }
 
@@ -141,15 +130,15 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      padding: 0.56rem 1.15rem;
+      padding: 0.56rem 1.2rem;
       border-radius: 999px;
       background: #1e3a5f;
       color: #ffffff;
       text-decoration: none;
       font-size: 0.84rem;
       font-weight: 650;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(30, 58, 95, 0.2);
+      box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.35);
       white-space: nowrap;
       flex-shrink: 0;
       transition: background-color 0.16s ease, transform 0.12s ease;
@@ -164,7 +153,7 @@
     }
 
     .cta:focus-visible {
-      outline: 2px solid #ffffff;
+      outline: 2px solid #1e3a5f;
       outline-offset: 2px;
     }
 
@@ -187,8 +176,7 @@
       font-size: 11.5px;
       font-weight: 500;
       letter-spacing: 0.01em;
-      color: rgba(255, 255, 255, 0.94);
-      text-shadow: 0 1px 6px rgba(15, 23, 42, 0.55);
+      color: #64748b;
       transition: opacity 0.45s ease;
       height: 1.2em;
     }
@@ -208,11 +196,11 @@
       -ms-overflow-style: none;
       padding: 0.42rem;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 36px -16px rgba(15, 23, 42, 0.24);
     }
 
     .tab-dock::-webkit-scrollbar {
@@ -267,11 +255,6 @@
     }
 
     @media (max-width: 720px) {
-      #cow-fallback {
-        object-position: 38% 47%;
-        transform-origin: 38% 47%;
-      }
-
       .brand-pill {
         padding: 0.42rem 0.7rem;
         max-width: calc(100vw - 150px);
@@ -298,6 +281,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       #cow-canvas,
+      .cow-loader,
       .cta,
       .dock-tab,
       .dock-num,
@@ -312,12 +296,10 @@
 </head>
 <body>
   <main class="cow-stage" id="cow-stage">
-    <img id="cow-fallback" src="assets/cow-center.jpg" alt="Süt ineği" decoding="async" />
-    <canvas id="cow-canvas" aria-hidden="true"></canvas>
+    <canvas id="cow-canvas" aria-label="İmleci takip eden 3B Holstein süt ineği"></canvas>
   </main>
 
-  <div class="scrim-top" aria-hidden="true"></div>
-  <div class="scrim-bottom" aria-hidden="true"></div>
+  <div id="cow-loader" class="cow-loader">3B model yükleniyor…</div>
 
   <header class="top-bar">
     <div class="brand-pill">
@@ -351,6 +333,6 @@
     </nav>
   </div>
 
-  <script type="module" src="cowMotion.js"></script>
+  <script type="module" src="cow3d.js"></script>
 </body>
 </html>
