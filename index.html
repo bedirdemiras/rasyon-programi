@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Süt Sığırı Rasyon Sistemi — NASEM 2021</title>
   <style>
     *, *::before, *::after {
@@ -12,35 +12,25 @@
     }
 
     html, body {
-      min-height: 100%;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background-color: #f7f8fa;
-      color: #111827;
+      background-color: #d9e6dc;
+      color: #0f172a;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    .landing {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 1.25rem;
-      gap: 1.5rem;
-    }
-
     .cow-stage {
-      position: relative;
-      width: min(440px, 88vw);
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      border: 1px solid #e5e7eb;
-      background: #ffffff;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
       overflow: hidden;
-      box-shadow: 0 12px 32px -16px rgba(17, 24, 39, 0.14);
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     #cow-fallback,
@@ -50,77 +40,119 @@
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    #cow-fallback {
       object-fit: cover;
+      object-position: 50% 47%;
+      transform: scale(1.06);
+      transform-origin: 50% 47%;
     }
 
     #cow-canvas {
       opacity: 0;
-      transition: opacity 0.28s ease;
-      transform: scale(1.015);
-      will-change: transform;
+      transition: opacity 0.35s ease;
     }
 
     #cow-canvas.is-ready {
       opacity: 1;
     }
 
-    .intro {
+    /* Edge-only scrims keep top bar and bottom dock crisp without dimming the cow */
+    .scrim-top,
+    .scrim-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .scrim-top {
+      top: 0;
+      height: 112px;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.24), rgba(15, 23, 42, 0));
+    }
+
+    .scrim-bottom {
+      bottom: 0;
+      height: 150px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.14) 55%, rgba(15, 23, 42, 0));
+    }
+
+    /* Floating minimal top bar */
+    .top-bar {
+      position: fixed;
+      top: max(0.85rem, env(safe-area-inset-top));
+      left: max(1rem, env(safe-area-inset-left));
+      right: max(1rem, env(safe-area-inset-right));
+      z-index: 10;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
+      justify-content: space-between;
       gap: 0.75rem;
-      max-width: 30rem;
+      pointer-events: none;
     }
 
-    .title-row {
-      display: flex;
-      flex-wrap: wrap;
+    .brand-pill,
+    .cta {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 22px -10px rgba(15, 23, 42, 0.28);
+      max-width: calc(100vw - 175px);
     }
 
-    h1 {
-      font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    .brand-title {
+      font-size: 0.88rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #111827;
-      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .badge {
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-      background: #f3f4f6;
-      color: #374151;
-      border: 1px solid #e5e7eb;
-    }
-
-    .subtitle {
-      font-size: 0.875rem;
-      color: #6b7280;
-      line-height: 1.5;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(30, 58, 95, 0.08);
+      color: #1e3a5f;
+      border: 1px solid rgba(30, 58, 95, 0.16);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cta {
-      margin-top: 0.25rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
+      padding: 0.56rem 1.15rem;
+      border-radius: 999px;
       background: #1e3a5f;
       color: #ffffff;
       text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 0.7rem 1.75rem;
-      border-radius: 8px;
-      border: 1px solid #1e3a5f;
-      transition: background-color 0.15s ease, transform 0.12s ease;
+      font-size: 0.84rem;
+      font-weight: 650;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, transform 0.12s ease;
     }
 
     .cta:hover {
@@ -128,18 +160,36 @@
     }
 
     .cta:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .cta:focus-visible {
-      outline: 2px solid #1e3a5f;
-      outline-offset: 3px;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* Floating bottom dock with direct tab links */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.85rem;
+      pointer-events: none;
     }
 
     .hint {
       font-size: 11.5px;
-      color: #9ca3af;
-      transition: opacity 0.4s ease;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 6px rgba(15, 23, 42, 0.55);
+      transition: opacity 0.45s ease;
       height: 1.2em;
     }
 
@@ -147,9 +197,110 @@
       opacity: 0;
     }
 
+    .tab-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      max-width: min(100%, 980px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0.42rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.36);
+    }
+
+    .tab-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.52rem 0.85rem;
+      border-radius: 11px;
+      text-decoration: none;
+      color: #1f2937;
+      font-size: 0.81rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .dock-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 6px;
+      background: rgba(30, 58, 95, 0.09);
+      color: #1e3a5f;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-tab:hover,
+    .dock-tab:focus-visible {
+      background: #1e3a5f;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .dock-tab:hover .dock-num,
+    .dock-tab:focus-visible .dock-num {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .dock-tab:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 720px) {
+      #cow-fallback {
+        object-position: 38% 47%;
+        transform-origin: 38% 47%;
+      }
+
+      .brand-pill {
+        padding: 0.42rem 0.7rem;
+        max-width: calc(100vw - 150px);
+      }
+
+      .brand-title {
+        font-size: 0.78rem;
+      }
+
+      .badge {
+        display: none;
+      }
+
+      .cta {
+        padding: 0.48rem 0.9rem;
+        font-size: 0.78rem;
+      }
+
+      .dock-tab {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.78rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #cow-canvas,
       .cta,
+      .dock-tab,
+      .dock-num,
       .hint {
         transition: none;
       }
@@ -160,22 +311,45 @@
   </style>
 </head>
 <body>
-  <main class="landing">
-    <div id="cow-stage" class="cow-stage">
-      <img id="cow-fallback" src="assets/cow-center.jpg" alt="Süt ineği" decoding="async" />
-      <canvas id="cow-canvas" aria-hidden="true"></canvas>
-    </div>
-
-    <div class="intro">
-      <div class="title-row">
-        <h1>Süt Sığırı Rasyon Sistemi</h1>
-        <span class="badge">NASEM 2021</span>
-      </div>
-      <p class="subtitle">Çevrimdışı besin madde dengesi, IOFC ve TMR çalışma masası</p>
-      <a href="app.html" class="cta">Rasyona Başla →</a>
-      <p id="cow-hint" class="hint">İmleci hareket ettirin</p>
-    </div>
+  <main class="cow-stage" id="cow-stage">
+    <img id="cow-fallback" src="assets/cow-center.jpg" alt="Süt ineği" decoding="async" />
+    <canvas id="cow-canvas" aria-hidden="true"></canvas>
   </main>
+
+  <div class="scrim-top" aria-hidden="true"></div>
+  <div class="scrim-bottom" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand-pill">
+      <h1 class="brand-title">Süt Sığırı Rasyon Sistemi</h1>
+      <span class="badge">NASEM 2021</span>
+    </div>
+    <a href="app.html#animal" class="cta">Rasyona Başla →</a>
+  </header>
+
+  <div class="bottom-dock">
+    <p id="cow-hint" class="hint">İmleci hareket ettirin</p>
+    <nav class="tab-dock" aria-label="Bölüm Sekmeleri">
+      <a href="app.html#animal" class="dock-tab" data-tab="animal">
+        <span class="dock-num">1</span><span>Hayvan ve Ortam</span>
+      </a>
+      <a href="app.html#ration" class="dock-tab" data-tab="ration">
+        <span class="dock-num">2</span><span>Rasyon Bileşenleri</span>
+      </a>
+      <a href="app.html#summary" class="dock-tab" data-tab="summary">
+        <span class="dock-num">3</span><span>Rasyon Özeti ve Analiz</span>
+      </a>
+      <a href="app.html#library" class="dock-tab" data-tab="library">
+        <span class="dock-num">4</span><span>Yem Veri Tabanı</span>
+      </a>
+      <a href="app.html#presets" class="dock-tab" data-tab="presets">
+        <span class="dock-num">5</span><span>Referanslar</span>
+      </a>
+      <a href="app.html#help" class="dock-tab" data-tab="help">
+        <span class="dock-num">6</span><span>Yardım &amp; Kılavuz</span>
+      </a>
+    </nav>
+  </div>
 
   <script type="module" src="cowMotion.js"></script>
 </body>

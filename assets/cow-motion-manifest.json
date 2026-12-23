@@ -1,12 +1,14 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "engine": "oil-motion-2d-pointer",
+  "mode": "fullscreen-cover",
   "atlas": "assets/cow-atlas.webp",
   "fallback": "assets/cow-center.jpg",
   "columns": 3,
   "rows": 3,
-  "cellSize": 512,
-  "headAnchor": [0.30, 0.34],
-  "smoothTime": 0.12,
-  "maxSpeed": 6.5
+  "cellSize": 768,
+  "headAnchor": [0.29, 0.34],
+  "smoothTime": 0.20,
+  "cameraSmoothTime": 0.34,
+  "maxSpeed": 5.0
 }

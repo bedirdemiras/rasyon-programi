@@ -2094,19 +2094,49 @@ function updateAll() {
   renderResults(false);
 }
 
+const VALID_TABS = new Set(['animal', 'ration', 'summary', 'library', 'presets', 'help']);
+
+function readTabFromLocation() {
+  try {
+    const hashTab = (window.location.hash || '').replace(/^#/, '').trim();
+    if (VALID_TABS.has(hashTab)) return hashTab;
+    const paramTab = new URLSearchParams(window.location.search).get('tab');
+    if (paramTab && VALID_TABS.has(paramTab.trim())) return paramTab.trim();
+  } catch (_) {}
+  return null;
+}
+
+function syncUrlTabHash(tab) {
+  try {
+    if (VALID_TABS.has(tab) && window.location.hash !== '#' + tab) {
+      history.replaceState(null, '', '#' + tab);
+    }
+  } catch (_) {}
+}
+
 // Events
 document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
   state.activeTab = btn.dataset.tab;
+  syncUrlTabHash(state.activeTab);
   save();
   renderTabs();
 }));
 document.querySelectorAll('.go-tab-btn').forEach(btn => btn.addEventListener('click', () => {
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   state.activeTab = btn.dataset.goTab;
+  syncUrlTabHash(state.activeTab);
   save();
   renderTabs();
   window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
 }));
+window.addEventListener('hashchange', () => {
+  const nextTab = readTabFromLocation();
+  if (nextTab && nextTab !== state.activeTab) {
+    state.activeTab = nextTab;
+    save();
+    renderTabs();
+  }
+});
 document.querySelectorAll('.js-export-print').forEach(btn => btn.addEventListener('click', () => {
   _printingTmrCard = false;
   buildPrintReport();
@@ -2845,6 +2875,11 @@ if (helpSearch) {
 // Initialize application state & UI
 setSaveWarningHandler(() => toast('Uyarı: Tarayıcı depolaması dolu veya kapalı; değişiklikler kalıcı kaydedilemedi.'));
 const loadRes = load();
+const initialUrlTab = readTabFromLocation();
+if (initialUrlTab) {
+  state.activeTab = initialUrlTab;
+  save();
+}
 syncPriceUpdatedLabel();
 if (loadRes.droppedCount > 0) {
   setTimeout(() => toast(`${loadRes.droppedCount} geçersiz yem satırı temizlendi.`), 300);
