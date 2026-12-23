@@ -1,11 +1,32 @@
 /**
- * Oil Motion 2D Pointer-Follow Cow Animator (Full-Screen Fluid Runtime)
- * Two-layer critically-damped `smoothDamp` physics (gaze + camera parallax)
- * ported from `.agents/skills/oil-motion/assets/interactive-motion.ts`,
- * with exact Porter-Duff bilinear blending over pre-sliced 768px WebP tiles.
+ * Oil Motion 2D Polar 24-FPS Cow Animator
+ * - Snappy critically-damped `smoothDamp` physics (gaze 0.085s, camera parallax 0.18s)
+ * - Asymmetric viewport-edge pointer normalization so all quadrants (including top-right) reach r = 1.0
+ * - 8 directions x 24 progressive frames (192 frames total) composited over 1536px master plate
  */
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const softBlend = (t) => {
+  const u = clamp(t, 0, 1);
+  return u * u * (3 - 2 * u);
+};
+
+export const DIRECTION_DEFS = [
+  { key: 'right',      angleDeg: 0,   atlas: 'assets/motion/dir_right.webp' },
+  { key: 'down-right', angleDeg: 45,  atlas: 'assets/motion/dir_down_right.webp' },
+  { key: 'down',       angleDeg: 90,  atlas: 'assets/motion/dir_down.webp' },
+  { key: 'down-left',  angleDeg: 135, atlas: 'assets/motion/dir_down_left.webp' },
+  { key: 'left',       angleDeg: 180, atlas: 'assets/motion/dir_left.webp' },
+  { key: 'up-left',    angleDeg: 225, atlas: 'assets/motion/dir_up_left.webp' },
+  { key: 'up',         angleDeg: 270, atlas: 'assets/motion/dir_up.webp' },
+  { key: 'up-right',   angleDeg: 315, atlas: 'assets/motion/dir_up_right.webp' }
+];
+
+// Load priority puts upper/side interactive directions first
+const LOAD_PRIORITY_KEYS = [
+  'up-right', 'up', 'right', 'left', 'up-left', 'down-right', 'down', 'down-left'
+];
 
 export function smoothDamp(current, target, velocity, smoothTime, maxSpeed, deltaTime) {
   const safeTime = Math.max(0.0001, smoothTime);
@@ -27,34 +48,43 @@ export function smoothDamp(current, target, velocity, smoothTime, maxSpeed, delt
   return [nextPosition, nextVelocity];
 }
 
-// Strictly monotonic smooth blend across [0, 1] with zero dead zones
-const softBlend = (t) => {
-  const u = clamp(t, 0, 1);
-  return 0.6 * u + 0.4 * (u * u * (3 - 2 * u));
-};
-
 /**
- * Compute continuous bilinear tile weights in fixed top-left -> bottom-right order.
- * Eliminates threshold pops across sector midpoints (0.5) and cardinal axes (0).
+ * Map normalized gaze vector (posX, posY) in unit disk to adjacent 45-deg sectors
+ * and 24-frame radial index [0..23].
  */
-export function computeTileWeights(posX, posY) {
-  const gx = clamp(posX + 1, 0, 2);
-  const gy = clamp(posY + 1, 0, 2);
+export function computePolarLookup(posX, posY) {
+  const rawR = clamp(Math.hypot(posX, posY), 0, 1);
+  const r = rawR >= 0.998 ? 1 : rawR;
+  const rawDeg = r > 1e-6 ? (Math.atan2(posY, posX) * 180) / Math.PI : 0;
+  const angleDeg = ((rawDeg % 360) + 360) % 360;
 
-  const c0 = Math.min(1, Math.floor(gx));
-  const c1 = Math.min(2, c0 + 1);
-  const r0 = Math.min(1, Math.floor(gy));
-  const r1 = Math.min(2, r0 + 1);
+  const sector = (angleDeg / 45) % 8;
+  const idxA = Math.floor(sector) % 8;
+  const idxB = (idxA + 1) % 8;
+  const angT = softBlend(sector - Math.floor(sector));
 
-  const fx = softBlend(gx - c0);
-  const fy = softBlend(gy - r0);
+  const frameFloat = r * 23;
+  const f0 = clamp(Math.floor(frameFloat), 0, 23);
+  const f1 = clamp(f0 + 1, 0, 23);
+  const ft = frameFloat - f0;
 
-  return [
-    { c: c0, r: r0, w: (1 - fx) * (1 - fy) },
-    { c: c1, r: r0, w: fx * (1 - fy) },
-    { c: c0, r: r1, w: (1 - fx) * fy },
-    { c: c1, r: r1, w: fx * fy }
-  ];
+  const dirA = DIRECTION_DEFS[idxA].key;
+  const dirB = DIRECTION_DEFS[idxB].key;
+  const primaryDir = angT > 0.5 ? dirB : dirA;
+
+  return {
+    r,
+    angleDeg,
+    dirA,
+    dirB,
+    primaryDir,
+    angT,
+    frameFloat,
+    f0,
+    f1,
+    ft,
+    frameIndex: Math.round(frameFloat)
+  };
 }
 
 export function initCowMotion(options = {}) {
@@ -67,14 +97,17 @@ export function initCowMotion(options = {}) {
   if (!ctx) return null;
 
   const manifest = {
-    atlasUrl: options.atlasUrl || 'assets/cow-atlas.webp',
-    columns: 3,
-    rows: 3,
-    cellSize: 768,
+    masterUrl: options.masterUrl || 'assets/cow-master.webp',
+    roi: { x: 0.0, y: 0.02, w: 0.58, h: 0.96 },
+    frameWidth: 360,
+    frameHeight: 600,
+    columns: 6,
+    rows: 4,
+    framesPerTransition: 24,
     headAnchor: [0.29, 0.34],
-    smoothTime: 0.20,
-    cameraSmoothTime: 0.34,
-    maxSpeed: 5.0,
+    smoothTime: 0.070,
+    cameraSmoothTime: 0.16,
+    maxSpeed: 16.0,
     bleed: 1.06,
     ...options
   };
@@ -83,7 +116,7 @@ export function initCowMotion(options = {}) {
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 
-  // Layer 1: Gaze / head orientation state
+  // Layer 1: Snappy gaze physics
   let posX = 0;
   let posY = 0;
   let velX = 0;
@@ -91,7 +124,7 @@ export function initCowMotion(options = {}) {
   let targetX = 0;
   let targetY = 0;
 
-  // Layer 2: Slower camera parallax state
+  // Layer 2: Subtle camera parallax
   let camX = 0;
   let camY = 0;
   let camVelX = 0;
@@ -99,7 +132,7 @@ export function initCowMotion(options = {}) {
   let camTargetX = 0;
   let camTargetY = 0;
 
-  // Cached viewport + cover geometry (zero layout reads inside rAF)
+  // Cached viewport + cover geometry (zero layout thrash inside rAF)
   let vw = 0;
   let vh = 0;
   let dpr = 1;
@@ -110,18 +143,30 @@ export function initCowMotion(options = {}) {
   let baseDy = 0;
   let headScreenX = 0;
   let headScreenY = 0;
-  let pointerRadius = 320;
+  let reachLeft = 200;
+  let reachRight = 400;
+  let reachUp = 150;
+  let reachDown = 350;
 
   let startTime = 0;
   let lastTime = 0;
   let raf = 0;
-  let atlasReady = false;
+  let masterReady = false;
+  let loadedDirs = 0;
   let hintHidden = false;
   let destroyed = false;
-  let tileCanvases = null;
 
-  const atlasImg = new Image();
-  atlasImg.decoding = 'async';
+  const masterImg = new Image();
+  masterImg.decoding = 'async';
+
+  const dirImages = new Map();
+  const dirReady = new Map();
+
+  // Reusable ROI offscreen canvas prevents feathered edge double-darkening during blends
+  const roiScratch = document.createElement('canvas');
+  roiScratch.width = manifest.frameWidth;
+  roiScratch.height = manifest.frameHeight;
+  const roiCtx = roiScratch.getContext('2d');
 
   const syncViewport = () => {
     vw = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1024);
@@ -145,56 +190,37 @@ export function initCowMotion(options = {}) {
 
     headScreenX = baseDx + baseSize * manifest.headAnchor[0];
     headScreenY = baseDy + baseSize * manifest.headAnchor[1];
-    pointerRadius = Math.max(220, Math.min(vw, vh) * 0.44);
+
+    // Asymmetric reaches guarantee every viewport corner hits r = 1.0 cleanly
+    reachRight = Math.max(140, (vw - headScreenX) * 0.78);
+    reachLeft = Math.max(140, headScreenX * 0.78);
+    reachDown = Math.max(140, (vh - headScreenY) * 0.78);
+    reachUp = Math.max(100, headScreenY * 0.75);
   };
 
-  const sliceAtlas = () => {
-    const { columns, rows, cellSize } = manifest;
-    const slices = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < columns; c++) {
-        const tile = document.createElement('canvas');
-        tile.width = cellSize;
-        tile.height = cellSize;
-        const tctx = tile.getContext('2d', { alpha: false });
-        tctx.imageSmoothingEnabled = true;
-        tctx.imageSmoothingQuality = 'high';
-        tctx.drawImage(
-          atlasImg,
-          c * cellSize,
-          r * cellSize,
-          cellSize,
-          cellSize,
-          0,
-          0,
-          cellSize,
-          cellSize
-        );
-        slices.push(tile);
-      }
-    }
-    tileCanvases = slices;
+  const drawFrameFromDir = (targetCtx, dirKey, frameIdx, dx, dy, dw, dh) => {
+    const img = dirImages.get(dirKey);
+    const col = frameIdx % manifest.columns;
+    const row = Math.floor(frameIdx / manifest.columns);
+    const sx = col * manifest.frameWidth;
+    const sy = row * manifest.frameHeight;
+    targetCtx.drawImage(img, sx, sy, manifest.frameWidth, manifest.frameHeight, dx, dy, dw, dh);
   };
 
   const render = (now = 0) => {
-    if (!atlasReady || !tileCanvases || destroyed) return;
+    if (!masterReady || destroyed) return;
     if (!vw || !vh) syncViewport();
 
     if (!startTime && now) startTime = now;
     const elapsed = startTime && now ? (now - startTime) / 1000 : 0;
-    const breathScale = reducedMotion ? 1 : 1 + Math.sin(elapsed * 1.15) * 0.0035;
+    const breathScale = reducedMotion ? 1 : 1 + Math.sin(elapsed * 1.15) * 0.0032;
     const size = baseSize * breathScale;
 
     const uncappedDx = baseDx - (size - baseSize) * focalX;
     const uncappedDy = baseDy - (size - baseSize) * focalY;
 
-    const leftBleed = -uncappedDx;
-    const rightBleed = uncappedDx + size - vw;
-    const topBleed = -uncappedDy;
-    const bottomBleed = uncappedDy + size - vh;
-
-    const panLimitX = Math.max(0, Math.min(22, leftBleed, rightBleed));
-    const panLimitY = Math.max(0, Math.min(18, topBleed, bottomBleed));
+    const panLimitX = Math.max(0, Math.min(20, -uncappedDx, uncappedDx + size - vw));
+    const panLimitY = Math.max(0, Math.min(16, -uncappedDy, uncappedDy + size - vh));
 
     const panX = reducedMotion ? 0 : -camX * panLimitX;
     const panY = reducedMotion ? 0 : -camY * panLimitY;
@@ -205,23 +231,60 @@ export function initCowMotion(options = {}) {
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-
-    const tiles = computeTileWeights(posX, posY);
-    let accum = 0;
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      if (tile.w <= 0.0005) continue;
-      accum += tile.w;
-      ctx.globalAlpha = tile.w / accum;
-      ctx.drawImage(tileCanvases[tile.r * 3 + tile.c], dx, dy, drawSize, drawSize);
-    }
     ctx.globalAlpha = 1;
+    ctx.drawImage(masterImg, dx, dy, drawSize, drawSize);
+
+    const lookup = computePolarLookup(posX, posY);
+    if (reducedMotion || lookup.r <= 0.005) return;
+
+    const candidates = [];
+    const pushDir = (dirKey, dirW) => {
+      if (dirW <= 0.005 || !dirReady.get(dirKey)) return;
+      if (lookup.ft <= 0.02 || lookup.f0 === lookup.f1) {
+        candidates.push({ dirKey, frame: lookup.f0, w: dirW });
+      } else if (lookup.ft >= 0.98) {
+        candidates.push({ dirKey, frame: lookup.f1, w: dirW });
+      } else {
+        candidates.push({ dirKey, frame: lookup.f0, w: dirW * (1 - lookup.ft) });
+        candidates.push({ dirKey, frame: lookup.f1, w: dirW * lookup.ft });
+      }
+    };
+
+    pushDir(lookup.dirA, 1 - lookup.angT);
+    pushDir(lookup.dirB, lookup.angT);
+
+    if (candidates.length === 0) return;
+
+    const { roi, frameWidth, frameHeight } = manifest;
+    const roiDx = dx + roi.x * drawSize;
+    const roiDy = dy + roi.y * drawSize;
+    const roiDw = roi.w * drawSize;
+    const roiDh = roi.h * drawSize;
+
+    if (candidates.length === 1) {
+      drawFrameFromDir(ctx, candidates[0].dirKey, candidates[0].frame, roiDx, roiDy, roiDw, roiDh);
+      return;
+    }
+
+    // Compose multi-frame blend into clean ROI buffer first so edge feathering stays exact
+    roiCtx.clearRect(0, 0, frameWidth, frameHeight);
+    roiCtx.imageSmoothingEnabled = true;
+    roiCtx.imageSmoothingQuality = 'high';
+    let accum = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      const item = candidates[i];
+      accum += item.w;
+      roiCtx.globalAlpha = item.w / accum;
+      drawFrameFromDir(roiCtx, item.dirKey, item.frame, 0, 0, frameWidth, frameHeight);
+    }
+    roiCtx.globalAlpha = 1;
+    ctx.drawImage(roiScratch, roiDx, roiDy, roiDw, roiDh);
   };
 
   const tick = (now) => {
     raf = 0;
     if (destroyed || document.hidden) return;
-    const deltaTime = lastTime ? Math.min((now - lastTime) / 1000, 1 / 24) : 1 / 60;
+    const deltaTime = lastTime ? Math.min((now - lastTime) / 1000, 1 / 8) : 1 / 60;
     lastTime = now;
 
     if (reducedMotion) {
@@ -244,7 +307,7 @@ export function initCowMotion(options = {}) {
       camTargetX,
       camVelX,
       manifest.cameraSmoothTime,
-      manifest.maxSpeed * 0.6,
+      manifest.maxSpeed * 0.45,
       deltaTime
     );
     [camY, camVelY] = smoothDamp(
@@ -252,7 +315,7 @@ export function initCowMotion(options = {}) {
       camTargetY,
       camVelY,
       manifest.cameraSmoothTime,
-      manifest.maxSpeed * 0.6,
+      manifest.maxSpeed * 0.45,
       deltaTime
     );
 
@@ -261,7 +324,7 @@ export function initCowMotion(options = {}) {
   };
 
   const startLoop = () => {
-    if (!raf && !destroyed && atlasReady && !reducedMotion && !document.hidden) {
+    if (!raf && !destroyed && masterReady && !reducedMotion && !document.hidden) {
       lastTime = 0;
       raf = requestAnimationFrame(tick);
     }
@@ -278,12 +341,19 @@ export function initCowMotion(options = {}) {
   const updatePointerTarget = (clientX, clientY) => {
     if (reducedMotion) return;
     if (!vw || !vh) syncViewport();
-    const nx = Math.tanh((clientX - headScreenX) / pointerRadius);
-    const ny = Math.tanh((clientY - headScreenY) / pointerRadius);
-    targetX = nx;
-    targetY = ny;
-    camTargetX = nx * 0.65;
-    camTargetY = ny * 0.65;
+
+    let rawX = clamp((clientX - headScreenX) / (clientX >= headScreenX ? reachRight : reachLeft), -1, 1);
+    let rawY = clamp((clientY - headScreenY) / (clientY >= headScreenY ? reachDown : reachUp), -1, 1);
+    const len = Math.hypot(rawX, rawY);
+    if (len > 1) {
+      rawX /= len;
+      rawY /= len;
+    }
+
+    targetX = rawX;
+    targetY = rawY;
+    camTargetX = rawX * 0.6;
+    camTargetY = rawY * 0.6;
 
     if (!hintHidden && hint) {
       hintHidden = true;
@@ -312,24 +382,34 @@ export function initCowMotion(options = {}) {
     render(performance.now());
   };
   const onVisibilityChange = () => {
-    if (document.hidden) {
-      stopLoop();
-    } else {
-      startLoop();
-    }
+    if (document.hidden) stopLoop();
+    else startLoop();
   };
 
   syncViewport();
 
-  atlasImg.addEventListener('load', () => {
-    sliceAtlas();
-    atlasReady = true;
+  masterImg.addEventListener('load', () => {
+    masterReady = true;
     canvas.classList.add('is-ready');
     render(performance.now());
     startLoop();
   });
+  masterImg.src = manifest.masterUrl;
 
-  atlasImg.src = manifest.atlasUrl;
+  for (const key of LOAD_PRIORITY_KEYS) {
+    const def = DIRECTION_DEFS.find((d) => d.key === key);
+    if (!def) continue;
+    dirReady.set(def.key, false);
+    const img = new Image();
+    img.decoding = 'async';
+    img.addEventListener('load', () => {
+      dirReady.set(def.key, true);
+      loadedDirs++;
+      render(performance.now());
+    });
+    img.src = def.atlas;
+    dirImages.set(def.key, img);
+  }
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -342,12 +422,17 @@ export function initCowMotion(options = {}) {
   return {
     setGaze(nx, ny, snap = false) {
       if (destroyed) return;
-      const cx = clamp(Number(nx) || 0, -1, 1);
-      const cy = clamp(Number(ny) || 0, -1, 1);
+      let cx = Number(nx) || 0;
+      let cy = Number(ny) || 0;
+      const len = Math.hypot(cx, cy);
+      if (len > 1) {
+        cx /= len;
+        cy /= len;
+      }
       targetX = cx;
       targetY = cy;
-      camTargetX = cx * 0.65;
-      camTargetY = cy * 0.65;
+      camTargetX = cx * 0.6;
+      camTargetY = cy * 0.6;
       if (snap && !reducedMotion) {
         posX = cx;
         posY = cy;
@@ -363,6 +448,7 @@ export function initCowMotion(options = {}) {
       }
     },
     getState() {
+      const lookup = computePolarLookup(posX, posY);
       return {
         nx: Number(posX.toFixed(4)),
         ny: Number(posY.toFixed(4)),
@@ -370,7 +456,13 @@ export function initCowMotion(options = {}) {
         camY: Number(camY.toFixed(4)),
         targetX: Number(targetX.toFixed(4)),
         targetY: Number(targetY.toFixed(4)),
-        atlasReady,
+        r: Number(lookup.r.toFixed(4)),
+        angleDeg: Number(lookup.angleDeg.toFixed(1)),
+        primaryDir: lookup.primaryDir,
+        frameIndex: lookup.frameIndex,
+        atlasReady: masterReady,
+        allReady: masterReady && loadedDirs === DIRECTION_DEFS.length,
+        loadedDirs,
         reducedMotion,
         vw,
         vh
