@@ -8,6 +8,11 @@
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
+const smoothstep = (e0, e1, x) => {
+  const u = clamp((x - e0) / (e1 - e0), 0, 1);
+  return u * u * (3 - 2 * u);
+};
+
 const wrapAngle = (a) => {
   let x = a;
   while (x > Math.PI) x -= Math.PI * 2;
@@ -76,7 +81,7 @@ export function computeWalkSteering(cow, cursorWorld, dt) {
   const dz = cz - cow.z;
   const dist = Math.hypot(dx, dz);
 
-  let walkTarget = cow.isWalking ? dist > 0.62 : dist > 0.92;
+  let walkTarget = cow.isWalking ? dist > 0.56 : dist > 0.88;
   if (!cow.activeCursor) walkTarget = false;
 
   let targetHeading = cow.heading;
@@ -84,7 +89,6 @@ export function computeWalkSteering(cow, cursorWorld, dt) {
     // rotY(h) forward = (cos h, -sin h) => h = atan2(-dz, dx)
     targetHeading = Math.atan2(-dz, dx);
   } else if (cow.activeCursor && dist > 0.2) {
-    // When idle close to cursor, turn slightly toward it only if way behind
     const desired = Math.atan2(-dz, dx);
     const diff = wrapAngle(desired - cow.heading);
     if (Math.abs(diff) > 1.15) {
@@ -93,12 +97,28 @@ export function computeWalkSteering(cow, cursorWorld, dt) {
   }
 
   const dHead = wrapAngle(targetHeading - cow.heading);
-  const turnSpeed = walkTarget ? 4.2 : 1.6;
-  const heading = cow.heading + clamp(dHead, -turnSpeed * dt, turnSpeed * dt);
+  const [deltaHead, nextHeadingVel] = smoothDamp(
+    0,
+    dHead,
+    cow.headingVel || 0,
+    walkTarget ? 0.24 : 0.42,
+    4.8,
+    dt
+  );
+  const heading = wrapAngle(cow.heading + deltaHead);
 
-  const walkSpeed = walkTarget ? 1.18 : 0;
-  const blend = cow.walkBlend !== undefined ? cow.walkBlend : (walkTarget ? 1 : 0);
-  const move = walkSpeed * clamp(blend, 0, 1) * dt;
+  const targetSpeed = walkTarget ? smoothstep(0.50, 1.55, dist) * 1.15 : 0;
+  const [currentSpeed, nextSpeedVel] = smoothDamp(
+    cow.currentSpeed || 0,
+    targetSpeed,
+    cow.speedVel || 0,
+    0.26,
+    4.0,
+    dt
+  );
+  const walkBlend = clamp(currentSpeed / 0.80, 0, 1);
+
+  const move = currentSpeed * dt;
   const fwdX = Math.cos(heading);
   const fwdZ = -Math.sin(heading);
 
@@ -123,6 +143,11 @@ export function computeWalkSteering(cow, cursorWorld, dt) {
     x: nextX,
     z: nextZ,
     heading,
+    headingVel: nextHeadingVel,
+    targetSpeed,
+    currentSpeed,
+    speedVel: nextSpeedVel,
+    walkBlend,
     walkTarget,
     headYawTarget,
     headPitchTarget,
@@ -567,6 +592,23 @@ export function initCow3D(options = {}) {
     29.33, 0, -41.96, 1
   ]);
 
+  const updateCameraMatrices = (driftX = 0, driftZ = 0) => {
+    const aspect = vw / vh;
+    const fov = aspect < 0.85 ? (50 * Math.PI) / 180 : (38 * Math.PI) / 180;
+    const distScale = aspect < 0.85 ? 1.48 : 1.0;
+    camPos[0] = driftX * 0.7;
+    camPos[1] = 2.25 * (aspect < 0.85 ? 1.15 : 1.0);
+    camPos[2] = 5.8 * distScale + driftZ * 0.15;
+    camTarget[0] = driftX;
+    camTarget[1] = 0.88;
+    camTarget[2] = driftZ * 0.5;
+
+    m4Perspective(projMat, fov, aspect, 0.2, 40);
+    m4LookAt(viewMat, camPos, camTarget, [0, 1, 0]);
+    m4Mul(viewProj, projMat, viewMat);
+    m4Invert(invViewProj, viewProj);
+  };
+
   const syncViewport = () => {
     vw = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1024);
     vh = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 768);
@@ -578,27 +620,14 @@ export function initCow3D(options = {}) {
       canvas.height = ph;
     }
     gl.viewport(0, 0, pw, ph);
-
-    const aspect = vw / vh;
-    const fov = aspect < 0.85 ? (50 * Math.PI) / 180 : (38 * Math.PI) / 180;
-    const distScale = aspect < 0.85 ? 1.48 : 1.0;
-    camPos[0] = 0;
-    camPos[1] = 2.25 * (aspect < 0.85 ? 1.15 : 1.0);
-    camPos[2] = 5.8 * distScale;
-    camTarget[0] = 0;
-    camTarget[1] = 0.88;
-    camTarget[2] = 0;
-
-    m4Perspective(projMat, fov, aspect, 0.2, 40);
-    m4LookAt(viewMat, camPos, camTarget, [0, 1, 0]);
-    m4Mul(viewProj, projMat, viewMat);
-    m4Invert(invViewProj, viewProj);
+    updateCameraMatrices(camDriftX, camDriftZ);
   };
 
   // Animation & cow state
   let ready = false;
   let destroyed = false;
   let raf = 0;
+  let frames = 0;
   let lastTime = 0;
   let idleTime = 0;
   let walkTime = 0;
@@ -606,17 +635,28 @@ export function initCow3D(options = {}) {
 
   let cowX = 0;
   let cowZ = 0;
+  let cowBounceY = 0;
   let cowHeading = -Math.PI * 0.34; // welcoming 3/4 facing viewer-right
+  let headingVel = 0;
   let isWalking = false;
+  let currentSpeed = 0;
+  let speedVel = 0;
   let walkBlend = 0;
-  let walkBlendVel = 0;
-  let headYaw = 0;
-  let headYawVel = 0;
-  let headPitch = 0;
-  let headPitchVel = 0;
 
+  // Overlapping action layers: head leads (0.09s), neck follows (0.16s), spine arcs (0.22s)
+  let headYaw = 0, headYawVel = 0;
+  let headPitch = 0, headPitchVel = 0;
+  let neckYaw = 0, neckYawVel = 0;
+  let neckPitch = 0, neckPitchVel = 0;
+  let spineYaw = 0, spineYawVel = 0;
+
+  // Filtered pointer & subtle cinema camera drift
   let activeCursor = false;
   let cursorWorld = { x: 0.6, y: 1.1, z: 2.0 };
+  let filtCursor = { x: 0.6, y: 1.1, z: 2.0 };
+  let filtCursorVx = 0, filtCursorVy = 0, filtCursorVz = 0;
+  let camDriftX = 0, camDriftVx = 0;
+  let camDriftZ = 0, camDriftVz = 0;
 
   // GPU / glTF data
   let gltf = null;
@@ -642,6 +682,7 @@ export function initCow3D(options = {}) {
   let clipIdle = null;
   let clipWalk = null;
   let trackTmp = new Float32Array(4);
+  let seamTmp = new Float32Array(4);
   let qLookTmp = new Float32Array(4);
   let qPitchTmp = new Float32Array(4);
   let qResTmp = new Float32Array(4);
@@ -669,13 +710,27 @@ export function initCow3D(options = {}) {
       }
     }
 
-    // Blend walk clip smoothly when moving
+    // Blend walk clip with stride-matched speed & seamless loop-boundary crossfade
     if (clipWalk && walkBlend > 0.004) {
-      walkTime = (walkTime + nowDt * 1.15) % clipWalk.duration;
+      const walkRate = 0.58 + (currentSpeed / 1.15) * 0.62;
+      walkTime = (walkTime + nowDt * walkRate) % clipWalk.duration;
+      const seamWindow = Math.min(0.055, clipWalk.duration * 0.15);
+      const seamStart = clipWalk.duration - seamWindow;
+      const seamAlpha = walkTime > seamStart ? (walkTime - seamStart) / seamWindow : 0;
+
       const w = clamp(walkBlend, 0, 1);
       for (let i = 0; i < clipWalk.tracks.length; i++) {
         const tr = clipWalk.tracks[i];
         if (sampleClipTrack(tr, walkTime, trackTmp)) {
+          if (seamAlpha > 0 && sampleClipTrack(tr, 0, seamTmp)) {
+            if (tr.path === 'rotation') {
+              qSlerp(trackTmp, trackTmp, seamTmp, seamAlpha);
+            } else {
+              for (let k = 0; k < tr.stride; k++) {
+                trackTmp[k] += (seamTmp[k] - trackTmp[k]) * seamAlpha;
+              }
+            }
+          }
           if (tr.path === 'translation') {
             if (tr.node === 50) continue; // keep hooves grounded cleanly
             curT[tr.node][0] += (trackTmp[0] - curT[tr.node][0]) * w;
@@ -690,20 +745,24 @@ export function initCow3D(options = {}) {
           }
         }
       }
+      cowBounceY = Math.abs(Math.sin((walkTime / clipWalk.duration) * Math.PI * 2)) * 0.014 * w;
+    } else {
+      cowBounceY = 0;
     }
 
-    // Additive neck + head cursor look-at (Bip01_Neck_00: 27, Bip01_Neck1_09: 14, Bip01_Head_010: 13)
-    // Sign checked against M_fix (RotX(PI)): local +Y -> world down, local +Z -> world right
-    const applyLook = (nodeIdx, frac) => {
+    // Layered overlapping follow-through: Spine (29, 28) -> Neck (27, 14) -> Head (13)
+    const applyLook = (nodeIdx, yawAng, pitchAng) => {
       if (nodeIdx >= nNodes || !curR[nodeIdx]) return;
-      qFromAxisAngle(qLookTmp, 0, 1, 0, headYaw * frac);
-      qFromAxisAngle(qPitchTmp, 0, 0, 1, -headPitch * frac);
+      qFromAxisAngle(qLookTmp, 0, 1, 0, yawAng);
+      qFromAxisAngle(qPitchTmp, 0, 0, 1, -pitchAng);
       qMul(qResTmp, qLookTmp, qPitchTmp);
       qMul(curR[nodeIdx], curR[nodeIdx], qResTmp);
     };
-    applyLook(27, 0.25);
-    applyLook(14, 0.35);
-    applyLook(13, 0.40);
+    applyLook(29, spineYaw * 0.45, 0);
+    applyLook(28, spineYaw * 0.55, 0);
+    applyLook(27, neckYaw * 0.24, neckPitch * 0.24);
+    applyLook(14, neckYaw * 0.34, neckPitch * 0.34);
+    applyLook(13, headYaw * 0.42, headPitch * 0.42);
 
     // Local TRS -> World matrix propagation (scene roots: node 55 -> children...)
     for (let i = 0; i < nNodes; i++) {
@@ -764,7 +823,7 @@ export function initCow3D(options = {}) {
     const sh = Math.sin(cowHeading);
     rotYMat[0] = ch; rotYMat[2] = -sh;
     rotYMat[8] = sh; rotYMat[10] = ch;
-    rotYMat[12] = cowX; rotYMat[13] = 0; rotYMat[14] = cowZ;
+    rotYMat[12] = cowX; rotYMat[13] = cowBounceY; rotYMat[14] = cowZ;
     m4Mul(modelMat, rotYMat, rootFix);
 
     gl.useProgram(cowProg);
@@ -800,19 +859,46 @@ export function initCow3D(options = {}) {
     lastTime = now;
 
     if (!reducedMotion) {
-      const steer = computeWalkSteering({ x: cowX, z: cowZ, heading: cowHeading, isWalking, walkBlend, activeCursor }, cursorWorld, dt);
+      [filtCursor.x, filtCursorVx] = smoothDamp(filtCursor.x, cursorWorld.x, filtCursorVx, 0.08, 12, dt);
+      [filtCursor.y, filtCursorVy] = smoothDamp(filtCursor.y, cursorWorld.y, filtCursorVy, 0.08, 12, dt);
+      [filtCursor.z, filtCursorVz] = smoothDamp(filtCursor.z, cursorWorld.z, filtCursorVz, 0.08, 12, dt);
+
+      const steer = computeWalkSteering({
+        x: cowX,
+        z: cowZ,
+        heading: cowHeading,
+        headingVel,
+        isWalking,
+        currentSpeed,
+        speedVel,
+        activeCursor
+      }, filtCursor, dt);
+
       cowX = steer.x;
       cowZ = steer.z;
       cowHeading = steer.heading;
+      headingVel = steer.headingVel;
       isWalking = steer.walkTarget;
+      currentSpeed = steer.currentSpeed;
+      speedVel = steer.speedVel;
+      walkBlend = steer.walkBlend;
 
-      [walkBlend, walkBlendVel] = smoothDamp(walkBlend, isWalking ? 1 : 0, walkBlendVel, 0.22, 6, dt);
-      [headYaw, headYawVel] = smoothDamp(headYaw, steer.headYawTarget, headYawVel, 0.09, 10, dt);
+      [headYaw, headYawVel]     = smoothDamp(headYaw,   steer.headYawTarget,   headYawVel,   0.09, 10, dt);
       [headPitch, headPitchVel] = smoothDamp(headPitch, steer.headPitchTarget, headPitchVel, 0.09, 10, dt);
+      [neckYaw, neckYawVel]     = smoothDamp(neckYaw,   steer.headYawTarget,   neckYawVel,   0.16,  8, dt);
+      [neckPitch, neckPitchVel] = smoothDamp(neckPitch, steer.headPitchTarget, neckPitchVel, 0.16,  8, dt);
+
+      const spineTarget = steer.headYawTarget * 0.22 + clamp(-headingVel * 0.09, -0.18, 0.18) * walkBlend;
+      [spineYaw, spineYawVel] = smoothDamp(spineYaw, spineTarget, spineYawVel, 0.22, 6, dt);
+
+      [camDriftX, camDriftVx] = smoothDamp(camDriftX, cowX * 0.20, camDriftVx, 0.65, 3, dt);
+      [camDriftZ, camDriftVz] = smoothDamp(camDriftZ, cowZ * 0.12, camDriftVz, 0.65, 3, dt);
+      updateCameraMatrices(camDriftX, camDriftZ);
     }
 
     samplePose(reducedMotion ? 0 : dt);
     renderFrame();
+    frames++;
     raf = requestAnimationFrame(tick);
   };
 
@@ -976,12 +1062,14 @@ export function initCow3D(options = {}) {
     getState() {
       return {
         ready,
+        frames,
         vertexCount,
         jointCount,
         x: Number(cowX.toFixed(4)),
         z: Number(cowZ.toFixed(4)),
         heading: Number(cowHeading.toFixed(4)),
         walkBlend: Number(walkBlend.toFixed(4)),
+        currentSpeed: Number(currentSpeed.toFixed(4)),
         headYaw: Number(headYaw.toFixed(4)),
         headPitch: Number(headPitch.toFixed(4)),
         vw,
