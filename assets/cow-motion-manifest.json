@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "engine": "oil-motion-2d-pointer",
+  "atlas": "assets/cow-atlas.webp",
+  "fallback": "assets/cow-center.jpg",
+  "columns": 3,
+  "rows": 3,
+  "cellSize": 512,
+  "headAnchor": [0.30, 0.34],
+  "smoothTime": 0.12,
+  "maxSpeed": 6.5
+}
