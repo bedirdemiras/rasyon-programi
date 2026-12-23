@@ -107,7 +107,7 @@ export function computeWalkSteering(cow, cursorWorld, dt) {
   );
   const heading = wrapAngle(cow.heading + deltaHead);
 
-  const targetSpeed = walkTarget ? smoothstep(0.50, 1.55, dist) * 1.15 : 0;
+  const targetSpeed = walkTarget ? smoothstep(0.50, 1.65, dist) * 0.86 : 0;
   const [currentSpeed, nextSpeedVel] = smoothDamp(
     cow.currentSpeed || 0,
     targetSpeed,
@@ -342,7 +342,7 @@ function readAccessorFloat(json, bin, idx) {
   return { data: new Float32Array(bytes.buffer), count: acc.count, stride: compCount };
 }
 
-function extractClip(json, bin, animIndex) {
+export function extractClip(json, bin, animIndex) {
   const anim = json.animations[animIndex];
   if (!anim) return { duration: 1, tracks: [] };
   const tracks = [];
@@ -363,6 +363,76 @@ function extractClip(json, bin, animIndex) {
     });
   }
   return { duration: Math.max(0.01, duration), tracks };
+}
+
+/**
+ * Distribute end-to-start loop mismatch smoothly across [0, duration] so looping clips
+ * transition seamlessly with zero angular pop or foot stutter.
+ */
+export function makeClipCyclic(clip) {
+  if (!clip || !clip.tracks) return clip;
+  const qEndInv = new Float32Array(4);
+  const qStart = new Float32Array(4);
+  const qDelta = new Float32Array(4);
+  const qCorr = new Float32Array(4);
+  const qCur = new Float32Array(4);
+  const qOut = new Float32Array(4);
+  const qId = [0, 0, 0, 1];
+
+  for (let tIdx = 0; tIdx < clip.tracks.length; tIdx++) {
+    const tr = clip.tracks[tIdx];
+    const times = tr.times;
+    const vals = tr.values;
+    const n = times.length;
+    if (n < 2) continue;
+    const t0 = times[0];
+    const span = times[n - 1] - t0;
+    if (span <= 1e-6) continue;
+
+    if (tr.stride === 4) {
+      const eOff = (n - 1) * 4;
+      const l0 = Math.hypot(vals[0], vals[1], vals[2], vals[3]) || 1;
+      const l1 = Math.hypot(vals[eOff], vals[eOff + 1], vals[eOff + 2], vals[eOff + 3]) || 1;
+      qStart[0] = vals[0] / l0; qStart[1] = vals[1] / l0; qStart[2] = vals[2] / l0; qStart[3] = vals[3] / l0;
+      const ex = vals[eOff] / l1, ey = vals[eOff + 1] / l1, ez = vals[eOff + 2] / l1, ew = vals[eOff + 3] / l1;
+      qEndInv[0] = -ex; qEndInv[1] = -ey; qEndInv[2] = -ez; qEndInv[3] = ew;
+      qMul(qDelta, qEndInv, qStart);
+      if (qDelta[3] < 0) {
+        qDelta[0] = -qDelta[0]; qDelta[1] = -qDelta[1]; qDelta[2] = -qDelta[2]; qDelta[3] = -qDelta[3];
+      }
+      if (qDelta[3] > 0.9999999) continue;
+
+      for (let i = 0; i < n; i++) {
+        const o = i * 4;
+        if (i === n - 1) {
+          const sign = (vals[o] * qStart[0] + vals[o + 1] * qStart[1] + vals[o + 2] * qStart[2] + vals[o + 3] * qStart[3]) < 0 ? -1 : 1;
+          vals[o] = qStart[0] * sign; vals[o + 1] = qStart[1] * sign; vals[o + 2] = qStart[2] * sign; vals[o + 3] = qStart[3] * sign;
+          continue;
+        }
+        const u = clamp((times[i] - t0) / span, 0, 1);
+        qSlerp(qCorr, qId, qDelta, u);
+        const li = Math.hypot(vals[o], vals[o + 1], vals[o + 2], vals[o + 3]) || 1;
+        qCur[0] = vals[o] / li; qCur[1] = vals[o + 1] / li; qCur[2] = vals[o + 2] / li; qCur[3] = vals[o + 3] / li;
+        qMul(qOut, qCur, qCorr);
+        const lo = Math.hypot(qOut[0], qOut[1], qOut[2], qOut[3]) || 1;
+        vals[o] = qOut[0] / lo; vals[o + 1] = qOut[1] / lo; vals[o + 2] = qOut[2] / lo; vals[o + 3] = qOut[3] / lo;
+      }
+    } else if (tr.stride === 3) {
+      const eOff = (n - 1) * 3;
+      const d0 = vals[0] - vals[eOff];
+      const d1 = vals[1] - vals[eOff + 1];
+      const d2 = vals[2] - vals[eOff + 2];
+      if (Math.abs(d0) + Math.abs(d1) + Math.abs(d2) < 1e-6) continue;
+      for (let i = 0; i < n; i++) {
+        const u = clamp((times[i] - t0) / span, 0, 1);
+        const o = i * 3;
+        vals[o] += d0 * u;
+        vals[o + 1] += d1 * u;
+        vals[o + 2] += d2 * u;
+      }
+    }
+  }
+  return clip;
 }
 
 function sampleClipTrack(track, t, out) {
@@ -446,32 +516,72 @@ varying vec2 vUv;
 varying vec3 vWorldNormal;
 varying vec3 vWorldPos;
 
+float D_GGX(float NdotH, float r) {
+  float a = r * r;
+  float a2 = a * a;
+  float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+  return a2 / max(3.14159265 * d * d, 0.0001);
+}
+
+float G_Schlick(float NdotV, float r) {
+  float k = (r + 1.0);
+  k = (k * k) / 8.0;
+  return NdotV / (NdotV * (1.0 - k) + k);
+}
+
 void main() {
   vec3 albedo = pow(texture2D(uTex, vUv).rgb, vec3(2.2));
   vec3 N = normalize(vWorldNormal);
   if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(uCamPos - vWorldPos);
+  float NdotV = max(dot(N, V), 0.001);
 
-  // Soft Swiss studio 3-point lighting
+  // Adaptive roughness: glossy moist muzzle & dark eyes vs soft velvet cowhide fur
+  float isMuzzle = smoothstep(0.08, 0.22, albedo.r - albedo.b) * smoothstep(0.75, 0.35, albedo.g);
+  float isEye = smoothstep(0.055, 0.018, dot(albedo, vec3(0.3, 0.59, 0.11))) * smoothstep(1.15, 1.55, vWorldPos.y);
+  float gloss = clamp(isMuzzle + isEye, 0.0, 1.0);
+  float roughness = mix(0.78, 0.30, gloss);
+  float F0 = mix(0.025, 0.055, gloss);
+
+  // Warm studio 3-point softbox lighting
   vec3 keyDir = normalize(vec3(0.55, 0.78, 0.65));
-  vec3 fillDir = normalize(vec3(-0.65, 0.35, 0.45));
-  vec3 rimDir = normalize(vec3(-0.2, 0.55, -0.82));
+  vec3 fillDir = normalize(vec3(-0.70, 0.32, 0.42));
+  vec3 rimDir = normalize(vec3(-0.18, 0.52, -0.84));
 
-  float key = max(dot(N, keyDir), 0.0);
-  float fill = max(dot(N, fillDir), 0.0);
+  // Soft wrap diffuse simulates subsurface bounce in short coat & muzzle skin
+  float wrap = mix(0.14, 0.28, isMuzzle);
+  float keyDiff = clamp((dot(N, keyDir) + wrap) / (1.0 + wrap), 0.0, 1.0);
+  float fillDiff = max(dot(N, fillDir), 0.0);
+
+  // Ground / belly ambient occlusion + warm floor bounce
+  float heightAo = mix(0.70, 1.0, smoothstep(0.05, 0.92, vWorldPos.y));
+  float underAo = mix(0.78, 1.0, clamp(N.y * 0.5 + 0.55, 0.0, 1.0));
+  float ao = mix(1.0, heightAo * underAo, 0.65);
+
   float hemi = N.y * 0.5 + 0.5;
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.45 + 0.55 * max(dot(N, rimDir), 0.0));
+  vec3 floorBounce = vec3(0.90, 0.93, 0.89) * max(-N.y, 0.0) * smoothstep(1.35, 0.0, vWorldPos.y) * 0.18;
 
+  // Cook-Torrance GGX specular from key softbox
   vec3 H = normalize(keyDir + V);
-  float spec = pow(max(dot(N, H), 0.0), 28.0) * 0.14;
+  float NdotL = max(dot(N, keyDir), 0.0);
+  float NdotH = max(dot(N, H), 0.0);
+  float HdotV = max(dot(H, V), 0.0);
+  float F = F0 + (1.0 - F0) * pow(1.0 - HdotV, 5.0);
+  float spec = (D_GGX(NdotH, roughness) * G_Schlick(NdotV, roughness) * G_Schlick(NdotL, roughness) * F) /
+               max(4.0 * NdotV * max(NdotL, 0.05), 0.001);
+  spec = clamp(spec * NdotL * 0.65, 0.0, 0.85);
 
-  vec3 light =
-    mix(vec3(0.32, 0.34, 0.33), vec3(0.68, 0.72, 0.74), hemi) * 0.72 +
-    vec3(1.0, 0.98, 0.94) * key * 0.88 +
-    vec3(0.76, 0.84, 0.90) * fill * 0.32;
+  // Short-fur velvet grazing sheen
+  float velvet = pow(1.0 - NdotV, 3.6) * (0.14 * (1.0 - gloss)) * (0.5 + 0.5 * N.y);
+  float rim = pow(1.0 - NdotV, 3.2) * max(dot(N, rimDir), 0.0) * 0.20;
 
-  vec3 col = albedo * light + vec3(spec) + vec3(0.95, 0.98, 0.96) * rim * 0.24;
-  // Filmic curve + sRGB encode
+  vec3 envAmbient = mix(vec3(0.28, 0.31, 0.30), vec3(0.68, 0.72, 0.74), hemi) * 0.70 * ao;
+  vec3 directLight =
+    vec3(1.00, 0.98, 0.94) * keyDiff * 0.90 +
+    vec3(0.76, 0.84, 0.91) * fillDiff * 0.30;
+
+  vec3 col = albedo * (envAmbient + directLight + floorBounce) + vec3(1.0, 0.98, 0.95) * spec + vec3(0.94, 0.97, 0.95) * (velvet + rim);
+  // ACES Filmic curve + sRGB encode
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
   gl_FragColor = vec4(col, 1.0);
@@ -484,26 +594,44 @@ attribute vec2 aQuad;
 uniform mat4 uViewProj;
 uniform vec2 uCowPos;
 uniform float uHeading;
-varying vec2 vLocal;
+varying vec2 vBodyLocal;
+varying vec2 vWorldXZ;
 void main() {
-  vLocal = aQuad;
-  float lx = aQuad.x * 1.48;
-  float lz = aQuad.y * 0.76;
+  vBodyLocal = aQuad;
+  float lx = aQuad.x * 1.80;
+  float lz = aQuad.y * 1.45;
   float ch = cos(uHeading);
   float sh = sin(uHeading);
   float wx = uCowPos.x + lx * ch + lz * sh;
   float wz = uCowPos.y - lx * sh + lz * ch;
+  vWorldXZ = vec2(wx, wz);
   gl_Position = uViewProj * vec4(wx, 0.004, wz, 1.0);
 }
 `;
 
 const SHADOW_FS = `
 precision highp float;
-varying vec2 vLocal;
+uniform vec3 uHooves[4];
+varying vec2 vBodyLocal;
+varying vec2 vWorldXZ;
 void main() {
-  float d = length(vLocal * vec2(1.0, 1.08));
-  float a = smoothstep(1.0, 0.08, d) * 0.24;
-  gl_FragColor = vec4(0.08, 0.14, 0.12, a);
+  // Soft directional cast shadow slightly opposite key light
+  vec2 bodyOff = vBodyLocal * vec2(1.16, 1.65) + vec2(0.18, 0.22);
+  float dBody = length(bodyOff);
+  float bodyA = smoothstep(1.0, 0.12, dBody) * 0.15;
+
+  // Tight dynamic contact AO shadows beneath each of the 4 hooves
+  float hoofA = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 diff = vWorldXZ - uHooves[i].xz;
+    float h = clamp(uHooves[i].y, 0.0, 1.0);
+    float rad = 0.13 + h * 0.42;
+    float w = exp(-dot(diff, diff) / (rad * rad)) * (0.34 / (1.0 + h * 5.0));
+    hoofA += w;
+  }
+
+  float a = clamp(bodyA + hoofA, 0.0, 0.46);
+  gl_FragColor = vec4(0.07, 0.11, 0.10, a);
 }
 `;
 
@@ -562,7 +690,8 @@ export function initCow3D(options = {}) {
     shQuad: gl.getAttribLocation(shadowProg, 'aQuad'),
     shViewProj: gl.getUniformLocation(shadowProg, 'uViewProj'),
     shCowPos: gl.getUniformLocation(shadowProg, 'uCowPos'),
-    shHeading: gl.getUniformLocation(shadowProg, 'uHeading')
+    shHeading: gl.getUniformLocation(shadowProg, 'uHeading'),
+    shHooves: gl.getUniformLocation(shadowProg, 'uHooves[0]')
   };
 
   // Contact shadow quad
@@ -630,7 +759,13 @@ export function initCow3D(options = {}) {
   let frames = 0;
   let lastTime = 0;
   let idleTime = 0;
+  let idle2Time = 0;
+  let eatTime = 0;
   let walkTime = 0;
+  let idleElapsed = 0;
+  let timeSinceMove = 0;
+  let grazeBlend = 0;
+  let grazeVel = 0;
   let hintHidden = false;
 
   let cowX = 0;
@@ -680,13 +815,38 @@ export function initCow3D(options = {}) {
   let localMats = [];
   let jointUniforms = null;
   let clipIdle = null;
+  let clipIdle2 = null;
+  let clipEat = null;
   let clipWalk = null;
   let trackTmp = new Float32Array(4);
-  let seamTmp = new Float32Array(4);
   let qLookTmp = new Float32Array(4);
   let qPitchTmp = new Float32Array(4);
   let qResTmp = new Float32Array(4);
   let mInvMesh = new Float32Array(16);
+  const HOOF_NODES = [15, 21, 30, 36]; // L_Finger, R_Finger, L_Toe, R_Toe
+  const hoofWorld = new Float32Array(12);
+
+  const blendClipIntoPose = (clip, time, weight) => {
+    if (!clip || weight <= 0.002) return;
+    const w = clamp(weight, 0, 1);
+    for (let i = 0; i < clip.tracks.length; i++) {
+      const tr = clip.tracks[i];
+      if (tr.node === 50 && tr.path === 'translation') continue; // keep hooves grounded
+      if (sampleClipTrack(tr, time, trackTmp)) {
+        if (tr.path === 'translation') {
+          curT[tr.node][0] += (trackTmp[0] - curT[tr.node][0]) * w;
+          curT[tr.node][1] += (trackTmp[1] - curT[tr.node][1]) * w;
+          curT[tr.node][2] += (trackTmp[2] - curT[tr.node][2]) * w;
+        } else if (tr.path === 'rotation') {
+          qSlerp(curR[tr.node], curR[tr.node], trackTmp, w);
+        } else if (tr.path === 'scale') {
+          curS[tr.node][0] += (trackTmp[0] - curS[tr.node][0]) * w;
+          curS[tr.node][1] += (trackTmp[1] - curS[tr.node][1]) * w;
+          curS[tr.node][2] += (trackTmp[2] - curS[tr.node][2]) * w;
+        }
+      }
+    }
+  };
 
   const samplePose = (nowDt) => {
     const nNodes = gltf.nodes.length;
@@ -696,65 +856,53 @@ export function initCow3D(options = {}) {
       curS[i][0] = baseS[i][0]; curS[i][1] = baseS[i][1]; curS[i][2] = baseS[i][2];
     }
 
-    // Idle clip baseline
+    idleElapsed += nowDt;
     if (clipIdle) {
       idleTime = (idleTime + nowDt) % clipIdle.duration;
-      for (let i = 0; i < clipIdle.tracks.length; i++) {
-        const tr = clipIdle.tracks[i];
-        if (tr.node === 50 && tr.path === 'translation') continue; // keep grounded root
-        if (sampleClipTrack(tr, idleTime, trackTmp)) {
-          if (tr.path === 'translation') { curT[tr.node][0] = trackTmp[0]; curT[tr.node][1] = trackTmp[1]; curT[tr.node][2] = trackTmp[2]; }
-          else if (tr.path === 'rotation') { curR[tr.node][0] = trackTmp[0]; curR[tr.node][1] = trackTmp[1]; curR[tr.node][2] = trackTmp[2]; curR[tr.node][3] = trackTmp[3]; }
-          else if (tr.path === 'scale') { curS[tr.node][0] = trackTmp[0]; curS[tr.node][1] = trackTmp[1]; curS[tr.node][2] = trackTmp[2]; }
-        }
-      }
+      blendClipIntoPose(clipIdle, idleTime, 1);
+    }
+    if (clipIdle2) {
+      idle2Time = (idle2Time + nowDt) % clipIdle2.duration;
+      const idleMix = 0.5 - 0.5 * Math.cos(idleElapsed * 0.45);
+      blendClipIntoPose(clipIdle2, idle2Time, idleMix * 0.65);
+    }
+    if (clipEat && grazeBlend > 0.004) {
+      eatTime = (eatTime + nowDt) % clipEat.duration;
+      blendClipIntoPose(clipEat, eatTime, grazeBlend * (1 - walkBlend));
     }
 
-    // Blend walk clip with stride-matched speed & seamless loop-boundary crossfade
+    // Smoothly blend cyclic walk clip at realistic 650 kg dairy cow cadence
     if (clipWalk && walkBlend > 0.004) {
-      const walkRate = 0.58 + (currentSpeed / 1.15) * 0.62;
+      const walkRate = 0.42 + (currentSpeed / 0.86) * 0.40;
       walkTime = (walkTime + nowDt * walkRate) % clipWalk.duration;
-      const seamWindow = Math.min(0.055, clipWalk.duration * 0.15);
-      const seamStart = clipWalk.duration - seamWindow;
-      const seamAlpha = walkTime > seamStart ? (walkTime - seamStart) / seamWindow : 0;
-
-      const w = clamp(walkBlend, 0, 1);
-      for (let i = 0; i < clipWalk.tracks.length; i++) {
-        const tr = clipWalk.tracks[i];
-        if (sampleClipTrack(tr, walkTime, trackTmp)) {
-          if (seamAlpha > 0 && sampleClipTrack(tr, 0, seamTmp)) {
-            if (tr.path === 'rotation') {
-              qSlerp(trackTmp, trackTmp, seamTmp, seamAlpha);
-            } else {
-              for (let k = 0; k < tr.stride; k++) {
-                trackTmp[k] += (seamTmp[k] - trackTmp[k]) * seamAlpha;
-              }
-            }
-          }
-          if (tr.path === 'translation') {
-            if (tr.node === 50) continue; // keep hooves grounded cleanly
-            curT[tr.node][0] += (trackTmp[0] - curT[tr.node][0]) * w;
-            curT[tr.node][1] += (trackTmp[1] - curT[tr.node][1]) * w;
-            curT[tr.node][2] += (trackTmp[2] - curT[tr.node][2]) * w;
-          } else if (tr.path === 'rotation') {
-            qSlerp(curR[tr.node], curR[tr.node], trackTmp, w);
-          } else if (tr.path === 'scale') {
-            curS[tr.node][0] += (trackTmp[0] - curS[tr.node][0]) * w;
-            curS[tr.node][1] += (trackTmp[1] - curS[tr.node][1]) * w;
-            curS[tr.node][2] += (trackTmp[2] - curS[tr.node][2]) * w;
-          }
-        }
-      }
-      cowBounceY = Math.abs(Math.sin((walkTime / clipWalk.duration) * Math.PI * 2)) * 0.014 * w;
+      blendClipIntoPose(clipWalk, walkTime, walkBlend);
+      cowBounceY = Math.abs(Math.sin((walkTime / clipWalk.duration) * Math.PI * 2)) * 0.012 * walkBlend;
     } else {
       cowBounceY = 0;
     }
 
+    // Subtle organic ear flick every ~4.8s while standing/grazing
+    const earCycle = idleElapsed % 4.8;
+    if (earCycle < 0.45) {
+      const dtEar = (earCycle - 0.22) * 8.0;
+      const flick = Math.exp(-dtEar * dtEar) * 0.20 * (1 - walkBlend * 0.6);
+      if (curR[4]) {
+        qFromAxisAngle(qLookTmp, 0, 1, 0, flick);
+        qMul(curR[4], curR[4], qLookTmp);
+      }
+      if (curR[6]) {
+        qFromAxisAngle(qLookTmp, 0, 1, 0, -flick * 0.75);
+        qMul(curR[6], curR[6], qLookTmp);
+      }
+    }
+
+    // Attenuate manual cursor look-at cleanly when grazing down
+    const lookGain = 1 - grazeBlend * 0.85;
     // Layered overlapping follow-through: Spine (29, 28) -> Neck (27, 14) -> Head (13)
     const applyLook = (nodeIdx, yawAng, pitchAng) => {
       if (nodeIdx >= nNodes || !curR[nodeIdx]) return;
-      qFromAxisAngle(qLookTmp, 0, 1, 0, yawAng);
-      qFromAxisAngle(qPitchTmp, 0, 0, 1, -pitchAng);
+      qFromAxisAngle(qLookTmp, 0, 1, 0, yawAng * lookGain);
+      qFromAxisAngle(qPitchTmp, 0, 0, 1, -pitchAng * lookGain);
       qMul(qResTmp, qLookTmp, qPitchTmp);
       qMul(curR[nodeIdx], curR[nodeIdx], qResTmp);
     };
@@ -798,7 +946,24 @@ export function initCow3D(options = {}) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // 1. Soft procedural contact shadow directly underneath cow
+    m4Identity(rotYMat);
+    const ch = Math.cos(cowHeading);
+    const sh = Math.sin(cowHeading);
+    rotYMat[0] = ch; rotYMat[2] = -sh;
+    rotYMat[8] = sh; rotYMat[10] = ch;
+    rotYMat[12] = cowX; rotYMat[13] = cowBounceY; rotYMat[14] = cowZ;
+    m4Mul(modelMat, rotYMat, rootFix);
+
+    // Update exact world positions of the 4 hooves for grounded contact shadows
+    for (let h = 0; h < 4; h++) {
+      const wm = worldMats[HOOF_NODES[h]];
+      const hx = wm[12], hy = wm[13], hz = wm[14];
+      hoofWorld[h * 3]     = modelMat[0] * hx + modelMat[4] * hy + modelMat[8] * hz + modelMat[12];
+      hoofWorld[h * 3 + 1] = modelMat[1] * hx + modelMat[5] * hy + modelMat[9] * hz + modelMat[13];
+      hoofWorld[h * 3 + 2] = modelMat[2] * hx + modelMat[6] * hy + modelMat[10] * hz + modelMat[14];
+    }
+
+    // 1. Dynamic 4-hoof contact AO shadows + directional body cast shadow
     gl.useProgram(shadowProg);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -810,6 +975,7 @@ export function initCow3D(options = {}) {
     gl.uniformMatrix4fv(locs.shViewProj, false, viewProj);
     gl.uniform2f(locs.shCowPos, cowX, cowZ);
     gl.uniform1f(locs.shHeading, cowHeading);
+    gl.uniform3fv(locs.shHooves, hoofWorld);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     // 2. Rigged & skinned Holstein cow
@@ -817,14 +983,6 @@ export function initCow3D(options = {}) {
     gl.depthMask(true);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-
-    m4Identity(rotYMat);
-    const ch = Math.cos(cowHeading);
-    const sh = Math.sin(cowHeading);
-    rotYMat[0] = ch; rotYMat[2] = -sh;
-    rotYMat[8] = sh; rotYMat[10] = ch;
-    rotYMat[12] = cowX; rotYMat[13] = cowBounceY; rotYMat[14] = cowZ;
-    m4Mul(modelMat, rotYMat, rootFix);
 
     gl.useProgram(cowProg);
     gl.uniformMatrix4fv(locs.uModel, false, modelMat);
@@ -894,6 +1052,10 @@ export function initCow3D(options = {}) {
       [camDriftX, camDriftVx] = smoothDamp(camDriftX, cowX * 0.20, camDriftVx, 0.65, 3, dt);
       [camDriftZ, camDriftVz] = smoothDamp(camDriftZ, cowZ * 0.12, camDriftVz, 0.65, 3, dt);
       updateCameraMatrices(camDriftX, camDriftZ);
+
+      timeSinceMove += dt;
+      const wantGraze = walkBlend < 0.02 && timeSinceMove > 5.5;
+      [grazeBlend, grazeVel] = smoothDamp(grazeBlend, wantGraze ? 1 : 0, grazeVel, wantGraze ? 0.9 : 0.32, 2.5, dt);
     }
 
     samplePose(reducedMotion ? 0 : dt);
@@ -935,6 +1097,7 @@ export function initCow3D(options = {}) {
     const pt = unprojectPointerToGround(clientX, clientY);
     if (!pt) return;
     activeCursor = true;
+    timeSinceMove = 0;
     cursorWorld = pt;
     if (!hintHidden && hint) {
       hintHidden = true;
@@ -1027,8 +1190,10 @@ export function initCow3D(options = {}) {
     localMats = Array.from({ length: nNodes }, () => new Float32Array(16));
     worldMats = Array.from({ length: nNodes }, () => new Float32Array(16));
 
-    clipIdle = extractClip(gltf, bin, 2); // COW IDLE 1
-    clipWalk = extractClip(gltf, bin, 4); // COW WALK
+    clipIdle  = makeClipCyclic(extractClip(gltf, bin, 2)); // COW IDLE 1
+    clipIdle2 = makeClipCyclic(extractClip(gltf, bin, 3)); // COW IDLE 2
+    clipEat   = makeClipCyclic(extractClip(gltf, bin, 1)); // COW EAT
+    clipWalk  = makeClipCyclic(extractClip(gltf, bin, 4)); // COW WALK
 
     const imgDef = gltf.images[0];
     const imgBv = gltf.bufferViews[imgDef.bufferView];
@@ -1056,6 +1221,7 @@ export function initCow3D(options = {}) {
   return {
     setCursorWorld(x, z, y = 1.1) {
       activeCursor = true;
+      timeSinceMove = 0;
       cursorWorld = { x: Number(x) || 0, y: Number(y) || 1.1, z: Number(z) || 0 };
       startLoop();
     },
